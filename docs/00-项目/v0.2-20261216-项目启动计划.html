@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>lig-git 项目启动计划（基建项目文件管理系统 · v0.2）</title>
+<style>
+  :root{
+    --bg:#f5f6f8;
+    --panel:#ffffff;
+    --ink:#1b2330;
+    --ink-2:#4a5568;
+    --ink-3:#7c8798;
+    --line:#e2e6ec;
+    --brand:#1f4e79;
+    --brand-soft:#eaf1f8;
+    --warn:#b45309;
+    --warn-soft:#fdf4e3;
+    --danger:#a8322d;
+    --danger-soft:#fbeceb;
+    --ok:#2f6b4f;
+    --ok-soft:#eaf4ef;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,Roboto,sans-serif;
+    font-size:14px;
+    line-height:1.7;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px 72px}
+  header.top{
+    background:linear-gradient(135deg,#1f4e79 0%,#2c6a9e 100%);
+    color:#fff;
+    padding:40px 0 34px;
+    margin-bottom:26px;
+  }
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.75;margin-bottom:10px}
+  h1{font-size:27px;line-height:1.35;margin:0 0 12px;font-weight:650;letter-spacing:.01em}
+  .sub{font-size:13.5px;opacity:.9;max-width:780px;margin:0}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .meta span{
+    font-size:12px;padding:4px 10px;border-radius:999px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+  }
+  section{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:26px 28px;margin-bottom:18px;
+  }
+  h2{
+    font-size:17px;margin:0 0 16px;padding-bottom:10px;
+    border-bottom:1px solid var(--line);font-weight:650;
+    display:flex;align-items:center;gap:10px;
+  }
+  h2 .num{
+    flex:0 0 auto;font-size:12px;font-weight:600;color:var(--brand);
+    background:var(--brand-soft);border-radius:6px;padding:2px 8px;letter-spacing:.04em;
+  }
+  h3{font-size:14px;margin:22px 0 8px;font-weight:650;color:var(--ink)}
+  h3:first-of-type{margin-top:0}
+  p{margin:0 0 10px;color:var(--ink-2)}
+  ul,ol{margin:0 0 10px;padding-left:20px;color:var(--ink-2)}
+  li{margin-bottom:5px}
+  strong{color:var(--ink);font-weight:640}
+  code{
+    background:#eef1f5;border:1px solid var(--line);border-radius:4px;
+    padding:1px 5px;font-size:12.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  table{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{
+    background:#f7f9fb;color:var(--ink);font-weight:640;font-size:12.5px;
+    border-top:1px solid var(--line);white-space:nowrap;
+  }
+  td{color:var(--ink-2)}
+  tbody tr:last-child td{border-bottom:none}
+  .tag{
+    display:inline-block;font-size:11.5px;line-height:1.5;padding:1px 7px;
+    border-radius:4px;border:1px solid transparent;white-space:nowrap;
+  }
+  .t-high{background:var(--danger-soft);color:var(--danger);border-color:#f0d3d1}
+  .t-mid{background:var(--warn-soft);color:var(--warn);border-color:#f0e0c4}
+  .t-low{background:var(--ok-soft);color:var(--ok);border-color:#cfe5d8}
+  .t-info{background:var(--brand-soft);color:var(--brand);border-color:#cfe0f0}
+  .t-todo{background:#f0f2f5;color:var(--ink-3);border-color:var(--line)}
+  .callout{
+    border-left:3px solid var(--brand);background:var(--brand-soft);
+    padding:12px 14px;border-radius:0 6px 6px 0;margin:14px 0;font-size:13px;color:#274a68;
+  }
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft);color:#7c4a09}
+  .callout.risk{border-left-color:var(--danger);background:var(--danger-soft);color:#7d2723}
+  .phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:12px;margin:14px 0 4px}
+  .phase{
+    border:1px solid var(--line);border-radius:8px;padding:14px;background:#fcfdfe;
+    position:relative;
+  }
+  .phase::before{
+    content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;
+    background:var(--brand);border-radius:2px;opacity:.55;
+  }
+  .phase .pid{font-size:11.5px;font-weight:700;color:var(--brand);letter-spacing:.08em}
+  .phase .pname{font-size:13.5px;font-weight:640;margin:2px 0 6px;color:var(--ink)}
+  .phase .pdesc{font-size:12.5px;color:var(--ink-3);line-height:1.6}
+  .phase .pgate{font-size:12px;margin-top:8px;color:var(--ink-2);border-top:1px dashed var(--line);padding-top:7px}
+  .flow{display:flex;flex-direction:column;gap:0;margin:16px 0 4px}
+  .flow-row{display:flex;gap:14px;align-items:flex-start}
+  .flow-dot{
+    flex:0 0 26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;
+    font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;
+    margin-top:2px;
+  }
+  .flow-body{padding-bottom:16px;flex:1}
+  .flow-body b{font-size:13.5px}
+  .flow-body p{font-size:12.5px;margin:2px 0 0}
+  .flow-row:not(:last-child) .flow-dot{position:relative}
+  .flow-row:not(:last-child) .flow-dot::after{
+    content:"";position:absolute;top:26px;left:12px;width:2px;height:calc(100% + 4px);background:var(--line);
+  }
+  .q{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:10px;background:#fcfdfe}
+  .q .qh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .q .qid{font-size:11.5px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:1px 7px;border-radius:4px}
+  .q .qt{font-size:13.5px;font-weight:640;color:var(--ink)}
+  .q .qo{font-size:12.5px;color:var(--ink-2);margin-top:6px}
+  .q .qo em{font-style:normal;color:var(--brand);font-weight:600}
+  footer{color:var(--ink-3);font-size:12px;text-align:center;margin-top:28px;line-height:1.8}
+  .chg{font-size:12.5px;color:var(--ink-3);margin:0 0 4px}
+  @media (max-width:760px){
+    section{padding:20px 18px}
+    h1{font-size:22px}
+    table{font-size:12px}
+    th,td{padding:7px 8px}
+  }
+  @media print{
+    body{background:#fff}
+    header.top{background:#1f4e79 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    section{break-inside:avoid;border:none;padding-left:0;padding-right:0}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Project Plan · v0.2 · 需求方向已确认</div>
+    <h1>lig-git 项目启动计划<br>基建项目文件管理系统（从零起步）</h1>
+    <p class="sub">产品方向已确定为「基建项目文件管理系统」，功能清单仍待细化。仓库 <code style="background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff">llgc221807/lig-git</code> 为空仓库（默认分支 main），GitHub 通道已验证可用，账号 llgc221807 具备 owner 与 admin/push 权限。团队沿用该仓库，不新建仓库。</p>
+    <div class="meta">
+      <span>版本 v0.2（替代 v0.1）</span>
+      <span>编制：项目经理</span>
+      <span>更新：2026-12-16</span>
+      <span>范围：工程起步 + 需求细化</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <h2><span class="num">00</span>本次更新说明（v0.1 → v0.2）</h2>
+  <table>
+    <thead><tr><th style="width:150px">变更项</th><th>v0.1</th><th>v0.2</th></tr></thead>
+    <tbody>
+      <tr><td>业务范围</td><td><span class="tag t-todo">待定</span> 未提供需求</td><td><span class="tag t-info">已确定方向</span> 基建项目文件管理系统；<strong>具体功能清单仍待细化</strong></td></tr>
+      <tr><td>仓库访问风险</td><td><span class="tag t-high">R-01 阻塞</span> 授权修复中、待确认获取方式</td><td><span class="tag t-low">已解除</span> 通道验证可用、owner + admin/push 正常，风险条目已删除并替换</td></tr>
+      <tr><td>仓库策略</td><td>待确认是否新建</td><td>沿用现有空仓库 <code>llgc221807/lig-git</code>，不新建</td></tr>
+      <tr><td>里程碑</td><td>M0 启动准备（以权限确认为主体）</td><td>M0 改为「启动与需求细化」，新增需求范围说明与 NFR 基线作为通过门</td></tr>
+      <tr><td>任务</td><td>20 项</td><td>24 项，新增需求工作坊、非功能需求基线、文件存储方案、需求清单细化至可开发粒度</td></tr>
+      <tr><td>计划性质</td><td colspan="2">仍为规划文档：未改动仓库、未写代码。功能细节一律不预设。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">01</span>项目前提与计划边界</h2>
+  <table>
+    <thead><tr><th style="width:130px">项目</th><th>当前状态</th></tr></thead>
+    <tbody>
+      <tr><td>产品方向</td><td><strong>基建项目文件管理系统</strong>（已由用户确定）</td></tr>
+      <tr><td>功能范围</td><td><span class="tag t-todo">待细化</span> 功能清单、角色权限、业务流程尚未提供，列为待确认项，本计划不虚构任何功能细节</td></tr>
+      <tr><td>代码仓库</td><td><code>llgc221807/lig-git</code>，空仓库：无提交、无分支，默认分支 <code>main</code>；<strong>沿用现有仓库，不新建</strong></td></tr>
+      <tr><td>仓库访问</td><td><span class="tag t-low">正常</span> GitHub 通道已验证可用；账号 <code>llgc221807</code> 为 owner，admin/push 权限正常 —— 原「授权未恢复」风险已失效</td></tr>
+      <tr><td>仓库形态影响</td><td>空仓库无历史包袱，可直接按目标规范建立首个提交，无需迁移或兼容既有代码</td></tr>
+      <tr><td>本计划范围</td><td>① 需求细化到可开发粒度；② 仓库规范与骨架；③ 技术选型（含文件存储方案）；④ 首个可运行版本；⑤ 测试与验收流程</td></tr>
+      <tr><td>明确不做</td><td>不预设功能清单与页面、不设计业务表结构、不改动仓库、不写代码</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn">
+    <strong>范围原则：</strong>方向已定但清单未定。本阶段只落地「与具体功能无关、但该产品必然需要」的工程能力（仓库规范、骨架、CI、文件与元数据存储通道、权限框架的接入点），业务实体、字段、流程等一律等需求细化后设计，避免返工。
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">02</span>产品方向与待细化项</h2>
+  <p>方向锁定为「基建项目文件管理系统」，即面向基建/工程项目场景的文件管理类系统。以下为<strong>需求澄清维度</strong>，用于组织需求工作坊；每行只提出待确认问题与下游影响，不做任何结论性假设。</p>
+  <table>
+    <thead>
+      <tr><th style="width:52px">编号</th><th style="width:130px">澄清维度</th><th>需澄清的问题（不预设答案）</th><th style="width:230px">影响的下游设计</th><th style="width:78px">责任角色</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>D-01</td><td>用户与角色</td><td>有哪些使用角色？权限粒度到系统/项目/目录/文件哪一级？是否需要外部单位参与？</td><td>权限模型、数据模型、接口鉴权</td><td>项目经理 + 架构师</td></tr>
+      <tr><td>D-02</td><td>文件范围与规模</td><td>主要文件类型、单文件体积、总量与年增长、是否含大文件或批量导入？</td><td>存储选型（本地/对象存储）、上传方案、容量规划</td><td>架构师 + DBA</td></tr>
+      <tr><td>D-03</td><td>组织维度</td><td>是否需要按项目/标段/单位/时间等维度组织与隔离？层级深度如何？</td><td>目录与元数据模型、检索结构</td><td>架构师</td></tr>
+      <tr><td>D-04</td><td>版本与留痕</td><td>是否需要文件版本、覆盖历史、操作审计与追溯？</td><td>存储命名与版本策略、审计日志</td><td>架构师 + DBA</td></tr>
+      <tr><td>D-05</td><td>检索与归档</td><td>按什么条件检索？是否需要归档、保留期、回收站？</td><td>索引设计、后台任务</td><td>后端开发</td></tr>
+      <tr><td>D-06</td><td>流程与协同</td><td>是否存在审批、流转、签收、共享等协同动作？（若无则本期不做）</td><td>接口范围、状态机、前端页面</td><td>项目经理 + 接口开发</td></tr>
+      <tr><td>D-07</td><td>访问方式</td><td>仅 Web、是否需移动端、是否需批量上传/下载客户端？</td><td>前端技术选型与工作量</td><td>前端开发</td></tr>
+      <tr><td>D-08</td><td>安全与合规</td><td>是否需等保、数据归属、水印/防泄漏、日志留存等硬性要求？</td><td>部署形态、存储加密、审计范围</td><td>架构师 + DBA</td></tr>
+      <tr><td>D-09</td><td>集成与迁移</td><td>是否对接既有系统？是否有存量文件需要导入？</td><td>接口边界、导入工具、数据迁移</td><td>接口开发 + DBA</td></tr>
+      <tr><td>D-10</td><td>交付形态</td><td>私有化部署/内网/云端？是否需要容器化交付？</td><td>环境方案、CI 产物形态</td><td>架构师</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>产出目标：</strong>工作坊后形成《需求范围说明 v0.1》——包含角色清单、核心场景（粗粒度）、范围边界（做什么/不做什么）、优先级分级。功能清单细化到可开发粒度（T-22）在 M4 前完成，作为 M5 迭代输入。
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">03</span>阶段划分与里程碑</h2>
+  <p>以相对天序（D+n）表达节奏，具体日历时间待人力投入确认后锁定。每个阶段设可判定的通过门（Gate）。</p>
+
+  <div class="phases">
+    <div class="phase">
+      <div class="pid">M0</div>
+      <div class="pname">启动与需求细化</div>
+      <div class="pdesc">D0–D3<br>协作者与权限确认、需求工作坊（D-01~D-10）、NFR 基线、首版范围锁定</div>
+      <div class="pgate">Gate：需求范围说明 v0.1 + 首个版本范围经用户确认</div>
+    </div>
+    <div class="phase">
+      <div class="pid">M1</div>
+      <div class="pname">仓库初始化与规范</div>
+      <div class="pdesc">D2–D4<br>首个提交、主干保护、分支模型、提交规范、PR/Issue 模板</div>
+      <div class="pgate">Gate：main 受保护，规范落地并被全员遵守</div>
+    </div>
+    <div class="phase">
+      <div class="pid">M2</div>
+      <div class="pname">技术选型与项目骨架</div>
+      <div class="pdesc">D4–D8<br>架构方案 + ADR（含文件存储方案）、前后端骨架、契约基线、CI</div>
+      <div class="pgate">Gate：选型经用户确认，骨架可跑通本地启动与 CI</div>
+    </div>
+    <div class="phase">
+      <div class="pid">M3</div>
+      <div class="pname">首个可运行版本</div>
+      <div class="pdesc">D8–D15<br>端到端最小链路（占位业务模块）、元数据与文件存储基线、联调</div>
+      <div class="pgate">Gate：一条命令启动、健康检查通过、CI 全绿</div>
+    </div>
+    <div class="phase">
+      <div class="pid">M4</div>
+      <div class="pname">测试、验收与需求定稿</div>
+      <div class="pdesc">D15–D18<br>冒烟与回归、验收演示、功能清单细化至可开发粒度</div>
+      <div class="pgate">Gate：验收通过 + 可开发粒度的需求清单冻结</div>
+    </div>
+    <div class="phase">
+      <div class="pid">M5</div>
+      <div class="pname">功能迭代</div>
+      <div class="pdesc">M4 后启动<br>按需求清单优先级进入业务功能迭代</div>
+      <div class="pgate">Gate：需求评审通过 + 迭代排期确认</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>M3 的「可运行」判定标准（建议）：</strong>① 新成员按 README 三条命令内完成本地启动；② 健康检查接口返回正常；③ 前端调通一个后端示例接口并正确渲染；④ 文件上传/下载通道以占位模块打通（验证存储方案可行，<strong>不代表已确定业务功能</strong>）；⑤ CI 上构建 + 静态检查 + 冒烟用例全部通过；⑥ 无硬编码密钥与明文凭据。该占位链路在 M5 由实际首功能替换。
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">04</span>关键工作内容与控制点</h2>
+
+  <h3>4.1 仓库初始化与分支 / 提交规范（M1）</h3>
+  <ul>
+    <li><strong>首个提交</strong>：README（项目定位、快速开始占位）、<code>.gitignore</code>、<code>.editorconfig</code>、LICENSE（是否需要待确认）、目录骨架占位文件。空仓库无历史，首个提交由架构师独占完成。</li>
+    <li><strong>分支模型</strong>：<code>main</code> 为唯一长期分支并开启保护（禁止直推、必须 PR、至少 1 人评审）；工作分支 <code>feat/</code>、<code>fix/</code>、<code>chore/</code>、<code>docs/</code>；发布分支视交付形态再定。</li>
+    <li><strong>提交规范</strong>：Conventional Commits（<code>feat: / fix: / docs: / refactor: / test: / chore:</code>），配提交信息检查。</li>
+    <li><strong>协作模板</strong>：PR 模板（变更说明、影响面、自测清单、截图/日志）、Issue 模板（需求/缺陷/任务）、<code>CODEOWNERS</code>。</li>
+    <li><strong>版本与标签</strong>：<code>v0.1.0</code> 起打标签，Tag 与 CHANGELOG 关联。</li>
+  </ul>
+
+  <h3>4.2 技术选型与项目骨架（M2）</h3>
+  <ul>
+    <li><strong>选型产出物</strong>：架构方案 + ADR（语言/框架、前端方案、数据库、<strong>文件存储方案：本地磁盘还是对象存储</strong>、部署形态、测试框架、依赖锁定策略），需用户确认后才进入骨架实现。</li>
+    <li><strong>存储分层原则</strong>：文件与元数据分离——元数据入库（表结构待需求确认后设计）、文件落存储层（路径/桶策略由 ADR 决定），接口只暴露文件标识，避免存储细节泄漏到业务层。</li>
+    <li><strong>骨架内容</strong>：目录分层、配置管理（环境变量 + 分环境配置）、日志与错误处理、统一响应结构、鉴权接入点（不实现业务权限规则，只留扩展位）、依赖锁定、一键启动脚本/容器化。</li>
+    <li><strong>CI 基线</strong>：安装依赖 → 静态检查/格式化 → 单元测试 → 构建；PR 触发，主干必过。</li>
+    <li><strong>契约先行</strong>：以 OpenAPI（或等价契约）作为前后端并行开发依据，配套 Mock。</li>
+  </ul>
+
+  <h3>4.3 首个可运行版本（M3）</h3>
+  <ul>
+    <li>打通「前端 → 接口 → 后端 → 元数据库 → 文件存储」最小闭环，以<strong>占位模块</strong>承载（示例资源的上传、登记、查询），不引入未经确认的业务语义。</li>
+    <li>数据库只建迁移机制与最小示例表；文件存储只验证写入/读取/删除通道与命名策略。</li>
+    <li>联调以契约为准，契约变更走评审。</li>
+  </ul>
+
+  <h3>4.4 测试、验收与需求定稿（M4）</h3>
+  <ul>
+    <li><strong>测试分层</strong>：后端单元测试 + 接口自动化（契约校验）+ 前端关键路径 + 端到端冒烟；覆盖骨架与占位链路。</li>
+    <li><strong>准入门槛</strong>：PR 需通过静态检查与单测；冒烟用例合并前跑通。</li>
+    <li><strong>验收组织</strong>：项目经理组织演示，测试出具验收结论，架构师确认技术债清单，形成 M5 输入。</li>
+    <li><strong>需求定稿</strong>：将 D-01~D-10 的澄清结论转化为可开发粒度的功能清单与优先级（T-22），与验收并行推进，避免 M5 空转。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="num">05</span>任务拆解与角色分工</h2>
+  <p>编号延续 v0.1，便于对比；新增任务为 T-20 ~ T-23。优先级 P0 为开工必需，P1 为阶段内应完成，P2 可延后。</p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:60px">编号</th>
+        <th style="width:86px">角色</th>
+        <th>任务</th>
+        <th style="width:196px">交付物</th>
+        <th style="width:96px">依赖</th>
+        <th style="width:50px">优先</th>
+        <th style="width:44px">阶段</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>T-00</td><td>项目经理</td><td>确认协作成员与权限分配、主干保护可配置性（访问已正常，转为配置动作）</td><td>协作者与权限清单</td><td>—</td><td><span class="tag t-high">P0</span></td><td>M0</td></tr>
+      <tr><td>T-20</td><td>项目经理</td><td>组织需求工作坊，逐项澄清 D-01~D-10，界定范围边界</td><td>需求范围说明 v0.1</td><td>T-00</td><td><span class="tag t-high">P0</span></td><td>M0</td></tr>
+      <tr><td>T-21</td><td>架构师 + 测试</td><td>非功能需求基线：文件规模与容量、并发、性能、可用性、合规与留存要求</td><td>NFR 清单</td><td>T-20</td><td><span class="tag t-high">P0</span></td><td>M0</td></tr>
+      <tr><td>T-01</td><td>项目经理</td><td>锁定首个版本范围与优先级，确认验收人</td><td>范围基线、验收人确认</td><td>T-20、T-21</td><td><span class="tag t-high">P0</span></td><td>M0</td></tr>
+      <tr><td>T-02</td><td>架构师</td><td>仓库规范：分支模型、提交规范、PR/Issue 模板、CODEOWNERS</td><td>协作规范 + 模板文件</td><td>T-00</td><td><span class="tag t-high">P0</span></td><td>M1</td></tr>
+      <tr><td>T-03</td><td>架构师</td><td>空仓库首个提交、目录骨架、主干保护配置</td><td>首个 commit、仓库设置</td><td>T-02</td><td><span class="tag t-high">P0</span></td><td>M1</td></tr>
+      <tr><td>T-04</td><td>架构师</td><td>架构方案 + 技术选型 ADR（2–3 个备选对比，含文件存储与部署形态）</td><td>架构方案、ADR 集</td><td>T-01、T-21</td><td><span class="tag t-high">P0</span></td><td>M2</td></tr>
+      <tr><td>T-05</td><td>架构师</td><td>CI 流水线基线、代码评审规则、技术债登记方式</td><td>CI 配置、评审清单</td><td>T-03、T-04</td><td><span class="tag t-mid">P1</span></td><td>M2</td></tr>
+      <tr><td>T-06</td><td>DBA</td><td>数据库选型建议与环境策略（元数据存储，不涉及业务表）</td><td>选型建议、环境说明</td><td>T-04</td><td><span class="tag t-mid">P1</span></td><td>M2</td></tr>
+      <tr><td>T-09</td><td>后端开发</td><td>服务骨架：配置、日志、错误处理、统一响应、健康检查、鉴权接入点</td><td>可启动的后端骨架</td><td>T-04、T-05</td><td><span class="tag t-high">P0</span></td><td>M2</td></tr>
+      <tr><td>T-11</td><td>前端开发</td><td>前端骨架：构建、路由、布局、请求层封装、开发代理</td><td>可启动的前端骨架</td><td>T-04、T-05</td><td><span class="tag t-high">P0</span></td><td>M2</td></tr>
+      <tr><td>T-13</td><td>接口开发</td><td>接口契约基线（OpenAPI）+ 命名/版本/错误码规范</td><td>契约文件、接口规范</td><td>T-04</td><td><span class="tag t-high">P0</span></td><td>M2</td></tr>
+      <tr><td>T-16</td><td>测试</td><td>测试计划与用例基线（覆盖骨架与占位链路）</td><td>测试计划、用例集</td><td>T-03</td><td><span class="tag t-high">P0</span></td><td>M2</td></tr>
+      <tr><td>T-07</td><td>DBA</td><td>迁移机制与基线脚本（仅机制 + 最小示例表，业务表待需求）</td><td>迁移框架、基线脚本、回滚说明</td><td>T-06</td><td><span class="tag t-mid">P1</span></td><td>M3</td></tr>
+      <tr><td>T-23</td><td>架构师 + DBA</td><td>文件存储方案落地：目录/桶结构、命名与去重策略、上传下载通道</td><td>存储方案实现与说明</td><td>T-04</td><td><span class="tag t-mid">P1</span></td><td>M3</td></tr>
+      <tr><td>T-10</td><td>后端开发</td><td>数据访问层接入迁移机制 + 文件上传下载占位闭环</td><td>示例接口实现</td><td>T-07、T-23、T-09</td><td><span class="tag t-mid">P1</span></td><td>M3</td></tr>
+      <tr><td>T-12</td><td>前端开发</td><td>接入示例接口与占位模块页面，完成前后端联调</td><td>联调通过的示例页</td><td>T-10、T-11</td><td><span class="tag t-mid">P1</span></td><td>M3</td></tr>
+      <tr><td>T-14</td><td>接口开发</td><td>Mock 服务与契约一致性校验接入 CI</td><td>Mock 服务、校验任务</td><td>T-13、T-05</td><td><span class="tag t-mid">P1</span></td><td>M3</td></tr>
+      <tr><td>T-15</td><td>接口开发</td><td>联调支持、接口文档发布与变更流程</td><td>接口文档、变更记录</td><td>T-12、T-14</td><td><span class="tag t-mid">P1</span></td><td>M3</td></tr>
+      <tr><td>T-17</td><td>测试</td><td>冒烟清单与自动化冒烟用例接入 CI</td><td>冒烟用例、CI 任务</td><td>T-09、T-11</td><td><span class="tag t-mid">P1</span></td><td>M3</td></tr>
+      <tr><td>T-08</td><td>DBA</td><td>数据安全基线（凭据管理、备份与恢复演练）</td><td>安全与备份基线清单</td><td>T-06</td><td><span class="tag t-low">P2</span></td><td>M3</td></tr>
+      <tr><td>T-18</td><td>测试</td><td>M4 验收执行与验收报告</td><td>验收报告、缺陷清单</td><td>T-12、T-15、T-17</td><td><span class="tag t-mid">P1</span></td><td>M4</td></tr>
+      <tr><td>T-22</td><td>项目经理 + 架构师</td><td>需求清单细化至可开发粒度并排序（M5 输入）</td><td>功能清单 + 优先级 + 验收要点</td><td>T-01、T-20</td><td><span class="tag t-mid">P1</span></td><td>M4</td></tr>
+      <tr><td>T-19</td><td>项目经理</td><td>评审组织、进度同步、风险跟踪、验收会议</td><td>评审纪要、进度周报</td><td>持续</td><td><span class="tag t-mid">P1</span></td><td>M0–M4</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">06</span>依赖关系与关键路径</h2>
+  <div class="flow">
+    <div class="flow-row">
+      <div class="flow-dot">1</div>
+      <div class="flow-body"><b>需求工作坊（T-20）+ NFR 基线（T-21）</b><p>方向已定、清单未定，这是新的起点。它决定选型维度的权重（容量、合规、访问方式）。</p></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-dot">2</div>
+      <div class="flow-body"><b>范围锁定（T-01）</b><p>确认首个版本做到哪一步，避免把未确认功能带进 M3。</p></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-dot">3</div>
+      <div class="flow-body"><b>规范先行（T-02 → T-03）</b><p>空仓库无历史，首个提交即确立目录与风格，先定规则再写代码。</p></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-dot">4</div>
+      <div class="flow-body"><b>架构与选型（T-04）经用户确认</b><p>含文件存储与部署形态决策，是骨架与存储落地的前置，未确认即开工将返工。</p></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-dot">5</div>
+      <div class="flow-body"><b>契约先行（T-13）→ 前后端并行（T-09 / T-11）</b><p>契约是并行解耦点，Mock（T-14）让前端不阻塞于后端。</p></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-dot">6</div>
+      <div class="flow-body"><b>双基线：元数据（T-07）+ 文件存储（T-23）→ 后端闭环（T-10）→ 联调（T-12）</b><p>该系统天然有「文件 + 元数据」两条存储线，二者需同步推进。</p></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-dot">7</div>
+      <div class="flow-body"><b>冒烟（T-17）→ 验收（T-18）与需求定稿（T-22）</b><p>验收结论与需求清单共同构成 M5 的输入，两条线并行收口。</p></div>
+    </div>
+  </div>
+  <div class="callout risk">
+    <strong>关键路径：</strong>T-00 → T-20 → T-21 → T-01 → T-02 → T-03 → T-04（含用户确认）→ T-09/T-11 → T-07/T-23 → T-10 → T-12 → T-17 → T-18。其中需求确认与选型确认是两处最易停留的节点。
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">07</span>风险清单</h2>
+  <p class="chg">原 R-01「仓库访问授权未恢复」已删除：GitHub 通道验证可用，owner 与 admin/push 权限正常。仓库为空是预期状态，不构成风险。</p>
+  <table>
+    <thead>
+      <tr><th style="width:50px">编号</th><th>风险</th><th style="width:58px">概率</th><th style="width:58px">影响</th><th>应对措施</th><th style="width:76px">责任人</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>R-01</td><td>需求清单未定，过早设计数据模型与页面导致返工</td>
+        <td><span class="tag t-high">高</span></td><td><span class="tag t-high">高</span></td>
+        <td>M3 只做占位链路；业务表、业务接口、业务页面一律等 T-22 清单冻结后设计；骨架预留扩展点而不预设字段</td><td>架构师</td>
+      </tr>
+      <tr>
+        <td>R-02</td><td>需求细化滞后，M5 无法按时启动</td>
+        <td><span class="tag t-high">高</span></td><td><span class="tag t-high">高</span></td>
+        <td>需求工作坊排在 M0（先于编码）；T-22 与 M4 验收并行；未澄清维度逐项挂起并明确不进入首版</td><td>项目经理</td>
+      </tr>
+      <tr>
+        <td>R-03</td><td>文件规模、容量与合规要求未明，存储选型可能推翻</td>
+        <td><span class="tag t-mid">中</span></td><td><span class="tag t-high">高</span></td>
+        <td>NFR 清单（T-21）作为选型输入前置完成；存储层做适配隔离，接口只暴露文件标识，便于本地存储与对象存储切换</td><td>架构师</td>
+      </tr>
+      <tr>
+        <td>R-04</td><td>技术选型未经确认即开工</td>
+        <td><span class="tag t-mid">中</span></td><td><span class="tag t-high">高</span></td>
+        <td>选型出 ADR 并组织评审，用户确认后再进入骨架；关键项先做小规模验证</td><td>架构师</td>
+      </tr>
+      <tr>
+        <td>R-05</td><td>空仓库多人并行首提交，冲突或规范分歧</td>
+        <td><span class="tag t-mid">中</span></td><td><span class="tag t-mid">中</span></td>
+        <td>首个提交由架构师独占完成，目录骨架落定后全员走分支 + PR</td><td>架构师</td>
+      </tr>
+      <tr>
+        <td>R-06</td><td>权限集中（仅 owner 单账号），协作者与留痕不足</td>
+        <td><span class="tag t-mid">中</span></td><td><span class="tag t-mid">中</span></td>
+        <td>T-00 明确协作者邀请与权限级别；主干保护 + PR 评审保证操作留痕；关键节点打标签备份</td><td>项目经理</td>
+      </tr>
+      <tr>
+        <td>R-07</td><td>角色人力不足或缺位（尤其 DBA、接口开发）</td>
+        <td><span class="tag t-mid">中</span></td><td><span class="tag t-mid">中</span></td>
+        <td>明确各角色备份人与最小投入；缺口通过调整顺序（先契约后实现）缓解</td><td>项目经理</td>
+      </tr>
+      <tr>
+        <td>R-08</td><td>环境与依赖不一致，本地能跑 CI 不能跑</td>
+        <td><span class="tag t-mid">中</span></td><td><span class="tag t-mid">中</span></td>
+        <td>依赖版本锁定 + 容器化/统一启动脚本；CI 与本地同一套命令</td><td>架构师</td>
+      </tr>
+      <tr>
+        <td>R-09</td><td>契约与实现漂移，联调反复</td>
+        <td><span class="tag t-mid">中</span></td><td><span class="tag t-mid">中</span></td>
+        <td>契约变更走评审；一致性校验进 CI；Mock 与实现同源</td><td>接口开发</td>
+      </tr>
+      <tr>
+        <td>R-10</td><td>「可运行」无客观判定标准，验收扯皮</td>
+        <td><span class="tag t-low">低</span></td><td><span class="tag t-mid">中</span></td>
+        <td>M3 前置固化六条判定标准（见第 03 节），验收逐项签字</td><td>测试</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">08</span>需要用户确认的问题</h2>
+  <p>原 v0.1 的「代码获取方式」问题已随访问验证解除；业务方向也已确定，剩余问题集中于<strong>需求细化与工程决策</strong>。以下按影响程度排序，前四项为开工前置。</p>
+
+  <div class="q">
+    <div class="qh"><span class="qid">Q1</span><span class="qt">需求细化的输入来源与时间</span><span class="tag t-high">P0 前置</span></div>
+    <div class="qo">是否已有产品需求文档、原型或业务方口径？预计何时可提供？若暂无文档，是否安排一次需求工作坊（覆盖 D-01~D-10）由项目经理组织、业务方参与？<br><em>建议默认：安排工作坊，先出《需求范围说明 v0.1》，功能清单在 M4 前冻结。</em></div>
+  </div>
+
+  <div class="q">
+    <div class="qh"><span class="qid">Q2</span><span class="qt">首个版本的定位</span><span class="tag t-high">P0 前置</span></div>
+    <div class="qo">M3 是仅做「工程骨架 + 占位链路」，还是希望首版就带一个可演示的真实业务场景？若带场景，是哪一个（请指定，不由团队代选）？<br><em>建议默认：M3 只做骨架 + 占位链路，首业务场景进入 M5。</em></div>
+  </div>
+
+  <div class="q">
+    <div class="qh"><span class="qid">Q3</span><span class="qt">技术栈约束</span><span class="tag t-high">P0 前置</span></div>
+    <div class="qo">语言、后端框架、前端框架、数据库、文件存储（本地/对象存储/已有存储资源）是否有强制要求或可复用的既有技术资产？<br><em>建议默认：无强制约束，架构师出 ADR（2–3 备选）后评审确定。</em></div>
+  </div>
+
+  <div class="q">
+    <div class="qh"><span class="qid">Q4</span><span class="qt">非功能硬指标</span><span class="tag t-high">P0 前置</span></div>
+    <div class="qo">文件总量、单文件上限、并发与性能预期、可用性与备份要求、合规要求（等保、数据归属、日志留存）分别是多少？<br><em>建议默认：由工作坊给出量级估算，先按最小可用投入。</em></div>
+  </div>
+
+  <div class="q">
+    <div class="qh"><span class="qid">Q5</span><span class="qt">协作者与分支保护</span><span class="tag t-mid">P1</span></div>
+    <div class="qo">是否邀请其他成员加入 <code>llgc221807/lig-git</code> 并分配权限？是否同意 <code>main</code> 开启保护（禁直推、必须 PR、至少 1 人评审、CI 必过）？<br><em>建议默认：邀请全部开发者（写权限），开启主干保护。</em></div>
+  </div>
+
+  <div class="q">
+    <div class="qh"><span class="qid">Q6</span><span class="qt">交付形态与运行环境</span><span class="tag t-mid">P1</span></div>
+    <div class="qo">私有化部署、内网、云端，还是仅本地演示？是否需要容器化交付与离线安装包？<br><em>建议默认：本地 + 容器化，暂不做生产部署。</em></div>
+  </div>
+
+  <div class="q">
+    <div class="qh"><span class="qid">Q7</span><span class="qt">人力投入与时间口径</span><span class="tag t-mid">P1</span></div>
+    <div class="qo">六个角色是专人还是兼岗？可投入比例？里程碑按自然日还是工作日？<br><em>建议默认：按相对天序推进，人力确认后映射为具体日期。</em></div>
+  </div>
+
+  <div class="q">
+    <div class="qh"><span class="qid">Q8</span><span class="qt">验收人与仓库附加项</span><span class="tag t-low">P2</span></div>
+    <div class="qo">M4 验收由谁签字、是否需要演示环境与录屏归档？仓库是否需要 LICENSE、CONTRIBUTING、标签与里程碑体系？<br><em>建议默认：用户指定验收人；先配标签与里程碑，开源相关项暂缓。</em></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">09</span>本阶段交付物清单</h2>
+  <table>
+    <thead><tr><th style="width:140px">类别</th><th>交付物</th><th style="width:96px">负责角色</th><th style="width:60px">阶段</th><th style="width:70px">状态</th></tr></thead>
+    <tbody>
+      <tr><td>项目计划</td><td>本启动计划 v0.2（任务、里程碑、风险、待确认问题）</td><td>项目经理</td><td>M0</td><td><span class="tag t-info">本次交付</span></td></tr>
+      <tr><td>需求资产</td><td>需求范围说明 v0.1（角色、核心场景、范围边界、优先级）</td><td>项目经理</td><td>M0</td><td><span class="tag t-todo">待工作坊</span></td></tr>
+      <tr><td>需求资产</td><td>非功能需求清单（容量、性能、合规、留存）</td><td>架构师 + 测试</td><td>M0</td><td><span class="tag t-todo">待启动</span></td></tr>
+      <tr><td>需求资产</td><td>功能清单（可开发粒度）+ 优先级 + 验收要点</td><td>项目经理 + 架构师</td><td>M4</td><td><span class="tag t-todo">待细化</span></td></tr>
+      <tr><td>协作规范</td><td>分支模型、提交规范、PR/Issue 模板、CODEOWNERS、评审清单</td><td>架构师</td><td>M1</td><td><span class="tag t-todo">待启动</span></td></tr>
+      <tr><td>仓库基线</td><td>首个提交、目录骨架、<code>.gitignore</code>、<code>.editorconfig</code>、README 骨架、主干保护</td><td>架构师</td><td>M1</td><td><span class="tag t-todo">待启动</span></td></tr>
+      <tr><td>架构文档</td><td>架构方案、选型 ADR（含文件存储与部署形态）、CI 基线说明</td><td>架构师</td><td>M2</td><td><span class="tag t-todo">待启动</span></td></tr>
+      <tr><td>数据基线</td><td>数据库选型与迁移机制、最小示例表、回滚说明、备份基线</td><td>DBA</td><td>M2–M3</td><td><span class="tag t-todo">待启动</span></td></tr>
+      <tr><td>存储基线</td><td>文件存储结构、命名策略、上传下载通道说明</td><td>架构师 + DBA</td><td>M3</td><td><span class="tag t-todo">待启动</span></td></tr>
+      <tr><td>后端骨架</td><td>配置/日志/错误处理/统一响应/健康检查/鉴权接入点，示例接口</td><td>后端开发</td><td>M2–M3</td><td><span class="tag t-todo">待启动</span></td></tr>
+      <tr><td>前端骨架</td><td>构建、路由、布局、请求层、开发代理，示例页面</td><td>前端开发</td><td>M2–M3</td><td><span class="tag t-todo">待启动</span></td></tr>
+      <tr><td>接口资产</td><td>OpenAPI 契约、接口规范、Mock 服务、接口文档</td><td>接口开发</td><td>M2–M3</td><td><span class="tag t-todo">待启动</span></td></tr>
+      <tr><td>测试资产</td><td>测试计划、用例基线、冒烟清单、CI 测试任务、验收报告</td><td>测试</td><td>M2–M4</td><td><span class="tag t-todo">待启动</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">10</span>下一步行动</h2>
+  <ol>
+    <li><strong>用户回复 Q1–Q4</strong>：需求输入来源、首版定位、技术栈约束、非功能硬指标——这四项决定需求细化与选型能否启动。</li>
+    <li><strong>项目经理组织需求工作坊</strong>：按 D-01~D-10 逐项澄清，产出《需求范围说明 v0.1》，功能清单不带入结论性假设。</li>
+    <li><strong>架构师并行推进文档类产出</strong>：协作规范（T-02）与选型 ADR（T-04 草案）不依赖需求细则，可与工作坊并行。</li>
+    <li><strong>DBA 先给存储与容量方法论</strong>：在 NFR 未定前先准备迁移策略与容量测算模板，不落地业务表。</li>
+    <li><strong>接口开发与测试</strong>：准备契约模板、Mock 方案与测试计划框架，避免等待期空转。</li>
+    <li><strong>需求清单冻结</strong>：M4 前完成 T-22，作为 M5 迭代的唯一排期依据。</li>
+  </ol>
+  <div class="callout">
+    本计划为规划文档：未对 <code>llgc221807/lig-git</code> 做任何改动（仓库仍为空），未编写代码。仓库首个提交待 Q5 确认协作与保护策略后由架构师执行。
+  </div>
+</section>
+
+<footer>
+  lig-git 项目启动计划 v0.2 · 基建项目文件管理系统 · 项目经理编制 · 2026-12-16<br>
+  待用户确认 Q1–Q4 后升级为 v1.0 基线版本
+</footer>
+
+</div>
+</body>
+</html>
