@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>存量档案系统整改解决方案 v1.0（2026-12-23）</title>
+<style>
+:root{
+  --ink:#1c2321;--muted:#5b6b73;--line:#dfe5e8;--bg:#f4f6f7;--card:#fff;
+  --p0:#b3261e;--p1:#c05621;--p2:#8a6d1a;--p3:#4a6572;--accent:#14495e;
+  --ok:#1d6b4f;--teal:#2a7481;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.75}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code,.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.86em}
+code{background:#eef2f4;padding:1px 5px;border-radius:3px;color:#0f3c4c;overflow-wrap:break-word}
+.layout{display:grid;grid-template-columns:262px minmax(0,1fr);gap:34px;max-width:1360px;margin:0 auto;padding:0 26px 80px}
+nav.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:26px 10px 40px 0;font-size:13.5px}
+nav.toc h2{font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin:0 0 12px}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid transparent;color:#33474f;border-radius:0 4px 4px 0}
+nav.toc a:hover{background:#e8eef0;text-decoration:none}
+nav.toc a.sub{padding-left:24px;font-size:12.5px;color:#5b6b73}
+nav.toc .cnt{float:right;color:#8b9aa1;font-size:11px}
+main{min-width:0}
+header.cover{background:linear-gradient(135deg,#0f3345 0%,#1b566b 55%,#2a7481 100%);color:#fff;padding:54px 46px 44px;border-radius:0 0 6px 6px;margin-bottom:34px}
+header.cover .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;opacity:.72;margin-bottom:14px}
+header.cover h1{font-size:34px;line-height:1.3;margin:0 0 10px;font-weight:700}
+header.cover .sub{font-size:16px;opacity:.86;margin-bottom:26px}
+header.cover .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;border-top:1px solid rgba(255,255,255,.24);padding-top:20px;font-size:13px}
+header.cover .grid b{display:block;opacity:.6;font-weight:400;font-size:11px;letter-spacing:.1em;margin-bottom:3px}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:34px 40px 40px;margin-bottom:26px}
+h2.sec{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+h2.sec .no{color:#9db0b8;font-weight:400;margin-right:10px;font-variant-numeric:tabular-nums}
+.sec-desc{color:var(--muted);font-size:13.5px;margin:0 0 26px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;margin:30px 0 12px}
+h4{font-size:13px;letter-spacing:.04em;color:var(--muted);margin:18px 0 6px;text-transform:uppercase}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+.lead{font-size:16px;line-height:1.85}
+.callout{border-left:4px solid var(--p0);background:#fdf3f2;padding:16px 20px;border-radius:0 5px 5px 0;margin:18px 0}
+.callout.ok{border-color:var(--ok);background:#f0f7f3}
+.callout.warn{border-color:#8a6d1a;background:#fbf7e8}
+.callout.info{border-color:var(--accent);background:#eef6f8}
+.callout b{color:#111}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:16px 18px;background:#fafcfc}
+.kpi .n{font-size:30px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi.p0 .n{color:var(--p0)}.kpi.p1 .n{color:var(--p1)}.kpi.p2 .n{color:var(--p2)}.kpi.p3 .n{color:var(--p3)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef3f5;font-weight:600;font-size:12.5px;color:#2c4149}
+tbody tr:nth-child(even) td{background:#fbfcfc}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+table.matrix td{text-align:center;font-variant-numeric:tabular-nums}
+table.matrix td.hot{background:#f6dcd9;font-weight:700}
+table.matrix td.warm{background:#fbf0dc}
+table.matrix td.diag{background:#eef3f5;color:#9db0b8}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:3px;color:#fff;vertical-align:1px}
+.b-P0{background:var(--p0)}.b-P1{background:var(--p1)}.b-P2{background:var(--p2)}.b-P3{background:var(--p3)}
+.role{display:inline-block;font-size:11px;padding:1px 6px;border-radius:10px;background:#e8eef0;color:#33474f;margin-right:4px;border:1px solid #d5dee2}
+.card{border:1px solid var(--line);border-left:5px solid var(--p0);border-radius:4px;margin:22px 0;background:#fff;overflow:hidden}
+.card.p1{border-left-color:var(--p1)}
+.card-h{padding:18px 22px 14px;background:#fcfdfd;border-bottom:1px solid var(--line)}
+.card-h h3{margin:6px 0 10px;font-size:17.5px;line-height:1.5}
+.card-id{display:flex;gap:10px;align-items:center}
+.card-id .mono{font-size:12px;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12.5px;color:var(--muted)}
+.meta .mi b{color:#2c4149;font-weight:600;margin-right:6px}
+.card-b{padding:6px 22px 20px}
+.card-b h4:first-child{margin-top:14px}
+ul.ev{list-style:none;padding-left:0;font-size:13px}
+ul.ev li{border-left:2px solid #d5dee2;padding:3px 0 3px 12px;margin:6px 0;color:#33474f}
+ul.ev .loc{display:block;font-family:"SFMono-Regular",Consolas,monospace;font-size:11.8px;color:#0f5c72;word-break:break-all;margin-bottom:1px}
+ul.fix,ol.path{font-size:13.5px}
+.verify{margin-top:14px;padding:10px 14px;background:#eef6f8;border-radius:4px;font-size:13px}
+.note{margin-top:12px;padding:10px 14px;background:#fbf7e8;border-left:3px solid #c9a227;font-size:12.8px;color:#5a4a12}
+.small{font-size:11.8px}
+.roles{white-space:nowrap}
+details{margin:18px 0;border:1px solid var(--line);border-radius:5px;background:#fcfdfd}
+details>summary{cursor:pointer;padding:12px 18px;font-weight:600;font-size:14px;color:#234}
+details[open]>summary{border-bottom:1px solid var(--line)}
+details .inner{padding:6px 18px 18px}
+.flow{background:#0f2a35;color:#d8e6ea;padding:22px;border-radius:5px;overflow:auto;font-family:"SFMono-Regular",Consolas,monospace;font-size:12.2px;line-height:1.7;margin:16px 0}
+.flow b{color:#7fd1c0}
+.flow i{color:#e6b17e;font-style:normal}
+.bar{display:flex;height:24px;border-radius:4px;overflow:hidden;margin:6px 0 2px;font-size:10.5px;color:#fff;background:#eef3f5}
+.bar span{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.bar .s{background:#4a6572}.bar .m{background:#2a7481}.bar .l{background:#c05621}.bar .x{background:#b3261e}
+.legend{font-size:12px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 14px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.tag{display:inline-block;font-size:11px;background:#eef3f5;border:1px solid #d5dee2;border-radius:3px;padding:1px 6px;margin:2px 3px 2px 0;color:#33474f}
+.tag.ok{background:#eaf5ef;border-color:#bcdccb;color:#1d6b4f}
+.tag.wait{background:#fbf0dc;border-color:#e6d2a8;color:#7a5c12}
+.tag.no{background:#f9e6e3;border-color:#e8c2bd;color:#8f1d15}
+.muted{color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+footer{color:var(--muted);font-size:12.5px;padding:10px 6px 40px;text-align:center}
+.top{position:fixed;right:22px;bottom:22px;background:#14495e;color:#fff;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.top:hover{text-decoration:none;background:#0d3646}
+.pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11.5px;font-weight:600;background:#e8eef0;color:#26404a;margin:0 4px 4px 0}
+.pill.red{background:#f9e6e3;color:#8f1d15}
+.pill.amber{background:#fbf0dc;color:#7a5c12}
+.pill.green{background:#eaf5ef;color:#1d6b4f}
+.phase-table td{font-size:12.8px}
+.phase-table td.ph{background:#f4f8f9;font-weight:600;white-space:nowrap}
+.lane{font-weight:600;white-space:nowrap;background:#fafcfc}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}nav.toc{display:none}.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:700px){header.cover{padding:32px 22px}header.cover h1{font-size:25px}header.cover .grid{grid-template-columns:1fr 1fr;gap:12px}section{padding:24px 18px 28px}h2.sec{font-size:20px}}
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  nav.toc,.top{display:none}
+  .layout{display:block;max-width:none;padding:0}
+  section{border:0;padding:0 0 18px;margin:0 0 16px;break-inside:auto}
+  header.cover{border-radius:0;padding:26px 20px}
+  .card{break-inside:avoid;box-shadow:none}
+  details{border:0}details>summary{list-style:none}
+  a{color:#000}
+  h2.sec{break-after:avoid}
+}
+</style>
+</head>
+<body id="top">
+<div class="layout">
+<nav class="toc">
+<h2>目录</h2>
+<a href="#s1">1 执行摘要</a>
+<a href="#s2">2 团队共识与分歧</a>
+<a href="#s3">3 0–2 周止血清单<span class="cnt">10</span></a>
+<a href="#s4">4 分领域方案<span class="cnt">6</span></a>
+<a href="#s4-1" class="sub">4.1 架构</a>
+<a href="#s4-2" class="sub">4.2 数据</a>
+<a href="#s4-3" class="sub">4.3 前端</a>
+<a href="#s4-4" class="sub">4.4 后端</a>
+<a href="#s4-5" class="sub">4.5 接口</a>
+<a href="#s4-6" class="sub">4.6 测试</a>
+<a href="#s5">5 路线图</a>
+<a href="#s6">6 工作量与资源</a>
+<a href="#s7">7 发布门禁与验收</a>
+<a href="#s8">8 决策清单</a>
+<a href="#s9">9 风险、假设与证据缺口</a>
+<a href="#sa">附录 来源与编号对照</a>
+<div style="margin-top:18px;padding-top:14px;border-top:1px solid #dfe5e8;font-size:12px;color:#7b8b92">阅读路径<br>管理层：§1 → §2.4 → §6 → §7 → §8<br>开发：§3 → §4 → §5</div>
+</nav>
+<main>
+<header class="cover">
+<div class="kicker">lig-git · 存量档案系统 · 整改方案</div>
+<h1>存量档案系统整改解决方案 v1.0</h1>
+<div class="sub">六份领域方案的合成结论：共识、分歧、止血清单、分领域动作与发布门禁</div>
+<div class="grid">
+<div><b>文档编号</b>SOL-20261223-01</div>
+<div><b>版本 / 日期</b>v1.0 · 2026-12-23</div>
+<div><b>编制</b>项目经理（团队）</div>
+<div><b>状态</b>待决策评审</div>
+<div><b>输入</b>架构 / DBA / 前端 / 后端 / 接口 / 测试 六份方案</div>
+<div><b>问题基线</b>186 条（P0 18）</div>
+<div><b>动作合计</b>138 项（六域）</div>
+<div><b>发布结论</b>当前不具备发布条件</div>
+</div>
+</header>
+<section id="s1">
+<h2 class="sec"><span class="no">01</span>执行摘要</h2>
+<p class="sec-desc">面向管理层先给结论：走哪条路、两周做什么、什么条件下必须改判、需要多少人、能不能发。证据与动作卡在后文。</p>
+
+<div class="callout">
+<p><b>一句话结论：</b>六份方案在“先关门、再补底、后按域搬家”上完全一致；分歧只在“何时判定改造/重做”与“前端是否整体重写”。本方案的合成判断是——<b>路线分层决策，而不是全项目二选一</b>：前端按域重做、后端在原栈做入口级加固并只在新域分层、数据侧条件改造；全项目先执行 10 项止血，同时用 10 个工作日完成 Gate 0 取证，到期拿不到框架源码与 DB 基线即转重做评估。</p>
+</div>
+
+<div class="kpis">
+<div class="kpi p0"><div class="n">18</div><div class="l">P0 阻断项（186 条问题中）</div></div>
+<div class="kpi p1"><div class="n">138</div><div class="l">六域动作合计（不含前端 2 项物料前置）</div></div>
+<div class="kpi p2"><div class="n">10</div><div class="l">0–2 周止血项</div></div>
+<div class="kpi p3"><div class="n">10<span style="font-size:16px"> 工作日</span></div><div class="l">Gate 0 物料硬窗口</div></div>
+</div>
+
+<h3>1.1 推荐路线：条件改造 + 按域绞杀（前端独立重做）</h3>
+<table>
+<thead><tr><th style="width:16%">层次</th><th style="width:26%">推荐路线</th><th>依据</th><th style="width:18%">前置 / 改判线</th></tr></thead>
+<tbody>
+<tr><td><b>总口径</b></td><td>条件改造 + Strangler（双基线演进）</td><td>架构师决策矩阵：Q1 可验证、Q2 可迁移为门槛项；后端“双基线演进”前两段与原样加固完全重叠，决策可延迟；接口域明确“暂不判定”，待 E-01；DBA 初判 8/14，支持“改造但须重建数据底座”。</td><td>G0-1 + G0-2 在窗口内到位；否则按重做评估</td></tr>
+<tr><td><b>前端</b></td><td><b>整体重做</b>（按域绞杀，旧模板冻结只读）</td><td>转义层、XSS、ActiveX/OCX、模板、浏览器基线五个维度改造不可行；ActiveX 在 Chromium 下“没有改造解，只有换实现”；结论<b>不依赖 Gate 0</b>。</td><td>I-09 浏览器基线先于 J-01；I-08 规格抽取先于 J-02</td></tr>
+<tr><td><b>后端</b></td><td>原栈<b>入口级加固</b>，只在新抽出的域做 Controller→Service→Repository；<b>不重构 68 个 PHP 控制器</b></td><td>68 个控制器继承缺失基类，重构后无法编译验证；四个 P0 止血、鉴权入口化、值参数化、文件面收敛、错误模型外挂都不改业务逻辑，可作为改造第一阶段。</td><td>鉴权不能入口化、参数化清单持续增长 → 转重做</td></tr>
+<tr><td><b>数据</b></td><td><b>条件改造</b>：schema/备份/索引/字符集先行，事务与主键改造须框架可见</td><td>DBA 7 维打分 8/14，落在 7–9 区间，判断为“改造可行但须接受数据底座重建的工期（约为重做的 60%–70%）”；D1/D3 存在归零风险。</td><td>G-01 + G-02 至少 G-01；两者皆无 → 倾向重做</td></tr>
+<tr><td><b>接口</b></td><td><b>暂不判定</b>：先做 A 组止血与 B-01 清册，再按 8 维打分/5 条硬触发复评</td><td>接口域 8 维中“旁路存在”“上传需改调用方”已计负分，H-1/H-2/H-3 待 E-01；在物料到位前给方向性结论会误导决策。</td><td>E-01 结束后 1 个工作日内复评</td></tr>
+<tr><td><b>测试</b></td><td>按加权阈值判定：<b>≥70 改造可行 / 50–69 有条件 / &lt;50 建议重做</b></td><td>C1 可运行闭环权重 30%；Gate 0 三个物料 10 个工作日拿不到，则改造的验收承诺不可信。</td><td>C1/C2 缺口未补 → 只能给代码级结论</td></tr>
+</tbody>
+</table>
+
+<h3>1.2 0–2 周：10 项止血（全部不依赖缺失物料）</h3>
+<p>共同约束：<b>不改架构、不改业务逻辑、不动前端结构、不新增组件</b>（唯一例外是建门类所需的两张小表 DDL）；每项都能单独上线、单独回滚。完整字段见 <a href="#s3">§3</a>。</p>
+<table>
+<thead><tr><th style="width:9%">编号</th><th>动作</th><th style="width:14%">主责</th><th style="width:22%">对应 P0 / 验证</th></tr></thead>
+<tbody>
+<tr><td>S-01</td><td>下线 <code>/rest/common/doCmd*</code> 四端点，网关 deny <code>/rest/common/**</code></td><td>后端 / 接口</td><td>M-P0-01；TC-01</td></tr>
+<tr><td>S-02</td><td><code>/db/*</code>、<code>/cac/*</code>、<code>/script/*</code>、<code>/importSip2Archive/*</code> 仅回环可达（<code>/db</code> 不下线）</td><td>后端 / DBA</td><td>M-P0-02；TC-02</td></tr>
+<tr><td>S-03</td><td>统一 rest 启动类 + 过滤器显式注册 + 异常 401（fail-closed 骨架）</td><td>后端</td><td>M-P0-03；匿名矩阵</td></tr>
+<tr><td>S-04</td><td>9 类凭据轮换 + 最小权限账号 + 关 debug + 发布包清洁（含前端口令/记住密码）</td><td>后端 / DBA / 前端</td><td>M-P0-10/11；配置门禁</td></tr>
+<tr><td>S-05</td><td>Zip Slip 双侧封堵 + 上传目录去脚本解析 + 临时目录治理</td><td>后端 / 运维</td><td>M-P0-05/06；TC-15/14</td></tr>
+<tr><td>S-06</td><td>维护脚本、造数、清缓存、reindex 等运维接口收口</td><td>后端</td><td>M-P0-13；TC-03</td></tr>
+<tr><td>S-07</td><td>统计/表名入口白名单 + 全宗归属校验</td><td>后端 / DBA</td><td>M-P0-09、M-P1-03；TC-08/09</td></tr>
+<tr><td>S-08</td><td>建门类/建全宗加锁 + DDL 前快照 + <code>rename</code> 切换</td><td>后端 / DBA</td><td>M-P0-08；并发验证</td></tr>
+<tr><td>S-09</td><td>前端热区止血：硬编码口令/ActiveX/错误出口/上传兜底/Top 20 转义</td><td>前端 / 测试</td><td>M-P0-16/17/18；G0-4</td></tr>
+<tr><td>S-10</td><td>可验证与可恢复底座：只读结构快照 + baseline 骨架 + binlog/全备 + 证据台账与暴露面扫描</td><td>DBA / 运维 / 测试</td><td>M-P0-07、M-P1-16/44；G-01/G0-2</td></tr>
+</tbody>
+</table>
+<p class="small muted">未进 0–2 周清单的 P0：M-P0-04（Java 拼接/表名）需参数化与守卫，落 Phase 1；M-P0-14（验证码绕过）与 M-P0-15（insertClient 匿名写库）需登录链路与写入口改造，落 Phase 1–2。但 <b>TC-04/TC-05 仍在 0–2 周执行取证</b>，不得因未修而不测。</p>
+
+<h3>1.3 Gate 0：四项通用门槛 + 数据侧五项前提</h3>
+<table>
+<thead><tr><th style="width:10%">编号</th><th style="width:28%">物料 / 前提</th><th>通过标准（拿到东西才算）</th><th style="width:24%">拿不到的后果</th></tr></thead>
+<tbody>
+<tr><td>G0-1</td><td><code>UnisFramework</code> 源码与授权</td><td>本地可启动 PHP，<code>php -l</code> 全量通过；能读到 <code>UnisDb</code> 的 <code>setParse/createTable/tableColumns/getkey</code></td><td>改造不可验证；鉴权落点、参数化真实性、重试行为全部不可见</td></tr>
+<tr><td>G0-2</td><td>生产库 <code>information_schema</code> 快照 + baseline DDL</td><td>空库可由版本化脚本重建，与生产结构零差异；表/列/索引/触发器/字符集画像齐备</td><td>无法搭测试环境；迁移成本不可估；重做也失去参照</td></tr>
+<tr><td>G0-3</td><td>10 个 system-scope jar + 41 个二进制资产 + 私服</td><td><code>mvn package</code> 在干净机器成功，产物 sha256 可复现</td><td>Java 测试与契约工具跑不起来；CI 只剩静态检查</td></tr>
+<tr><td>G0-4</td><td>3 条最小用例复验</td><td>题名含 HTML 的列表渲染、第三方自动提交、上传返回 500 三条有明确结论并回填报告</td><td>转义链与 CSRF/上传兜底只能停留在静态推断</td></tr>
+<tr><td>G-01</td><td>生产库结构与容量画像</td><td>只读账号 + <code>mysqldump --no-data --routines --triggers</code> + 五类画像查询</td><td>D1=0，数据侧改造不成立，只能反推基线</td></tr>
+<tr><td>G-02</td><td><code>UnisFramework</code>（数据侧视角）</td><td>能读到 <code>UnisDb</code> 四个方法实现；<code>setParse</code> 确认是预处理绑定</td><td>D3=0，事务与取号改造无法验证</td></tr>
+<tr><td>G-03</td><td>三份 schema 模板 XML</td><td>能生成一个门类且与生产表结构一致</td><td>baseline 降级为反向生成，工作量 L→XL</td></tr>
+<tr><td>G-04</td><td>数据规模画像</td><td>TOP 20 表行数与日增、附件总量误差 ≤5%</td><td>容量规划与分区阈值只能拍脑袋</td></tr>
+<tr><td>G-05</td><td>运维现状确认单</td><td>binlog、备份、演练记录、停机窗口、RPO/RTO 有签字结论</td><td>D5 无法判定，备份与恢复无法排期</td></tr>
+</tbody>
+</table>
+<div class="callout warn"><b>编号说明：</b><code>G0-x</code> 是通用 Gate 0 门槛（架构/测试口径），<code>G-0x</code> 是 DBA 方案的数据侧前提，两者不可混用（如 <code>G0-2</code> 为 DB baseline，<code>G-02</code> 为框架数据访问实现可见）。</div>
+<div class="callout warn"><b>窗口规则：</b>G0-1/G0-2 设 <b>10 个工作日</b>硬窗口（测试方案 C1；接口方案 E-01 为 2 周）；期间完成两次正式索要，并同步准备降级方案。到期“待定”视为“未获取”，由项目经理 + 架构师共同签署判定并写入 ADR。</div>
+
+<h3>1.4 总工作量：已知 295–361 人日，后端是瓶颈</h3>
+<table>
+<thead><tr><th style="width:12%">领域</th><th class="num" style="width:12%">动作数</th><th style="width:30%">已声明工作量</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>架构</td><td class="num">20</td><td>T 恤 S3 / M5 / L9 / XL3</td><td>跨迭代交付；C-05/C-06/D-01 为 XL，需分批上线与回滚预案</td></tr>
+<tr><td>DBA</td><td class="num">22</td><td><b>200–266 人日</b>（T1 20–26 / T2 70–90 / T3 110–150）</td><td>唯一给出人日的领域之一；若判重做，T3 两个 XL 转为新系统输入</td></tr>
+<tr><td>前端</td><td class="num">25 + 2 前置</td><td>T 恤 S5 / M8 / L9 / XL3</td><td>563 模板规格抽取（I-08）为 XL，是重做的共同输入</td></tr>
+<tr><td>后端</td><td class="num">26</td><td>T 恤 S7 / M13 / L6 / <b>XL0</b></td><td>“不设 XL”：出现 XL 即说明该动作应转重做评估</td></tr>
+<tr><td>接口</td><td class="num">23</td><td><b>95 人日</b>（16 / 16 / 14 / 并行 1 / 余 48）</td><td>按 1.6 FTE、单迭代可承诺 16 人日测算</td></tr>
+<tr><td>测试</td><td class="num">22</td><td>T 恤 S6 / M8 / L7 / XL1</td><td>1 人配置下 T2 的 XL 需按 4 条主流程拆为 4 个 L</td></tr>
+<tr><td><b>合计</b></td><td class="num"><b>138</b></td><td><b>295–361 人日</b>（仅 DBA + 接口可加总）</td><td>其余四域只有相对复杂度，<b>不可折算为日历工期</b>；后端为关键路径</td></tr>
+</tbody>
+</table>
+<p><b>瓶颈：</b>后端 0–2 周 12 项中 9 项“必做”，且是全程唯一不可替代角色（后端方案 §3.4）；架构的 A/C/D 组、接口的 A 组、前端的 I/J 段都要后端配合。缓解方式：按“四个 P0 止血优先（S-01/S-02/S-05/S-04）”的降级顺序砍“争取项”，接口与前端承接可分离部分。</p>
+
+<h3>1.5 发布门禁结论：五项全不通过，暂不具备发布条件</h3>
+<table>
+<thead><tr><th style="width:24%">门禁</th><th>要求</th><th style="width:34%">当前状态</th><th style="width:10%">结论</th></tr></thead>
+<tbody>
+<tr><td>G-A 无未授权执行面</td><td><code>doCmd*</code> 下线；<code>/db|common|cac|script|importSip</code> 仅回环</td><td>全部对 8081 可达</td><td><span class="pill red">不通过</span></td></tr>
+<tr><td>G-B 身份认证</td><td>rest 认证 + 授权两层，fail-closed</td><td>仅注册码功能位，可能未注册，fail-open</td><td><span class="pill red">不通过</span></td></tr>
+<tr><td>G-C 凭据与配置</td><td>仓库零明文凭据、生产非 root、debug 关闭</td><td>9 类凭据明文，debug 全开</td><td><span class="pill red">不通过</span></td></tr>
+<tr><td>G-D 数据可恢复</td><td>baseline DDL + 迁移 + 备份演练</td><td>三者皆无</td><td><span class="pill red">不通过</span></td></tr>
+<tr><td>G-E 回归保障</td><td>最小测试基座 + CI 门禁</td><td>1 个空测试，无 CI</td><td><span class="pill red">不通过</span></td></tr>
+</tbody>
+</table>
+<p class="small muted">发布需同时满足测试方案的 8 条硬性条件，且不得触犯四种禁止发布情形，详见 <a href="#s7">§7</a>。</p>
+</section>
+<section id="s2">
+<h2 class="sec"><span class="no">02</span>团队共识与分歧</h2>
+<p class="sec-desc">六份方案独立完成、编号体系各不相同（A-xx / A1-xx / H-I-J / B-xx / T0-T1-T2）。本节只提炼“判断”与“依据”，不拼接条目。</p>
+
+<h3>2.1 已经形成的六条共识</h3>
+<table>
+<thead><tr><th style="width:26%">共识</th><th>六份方案的表述与依据</th><th style="width:20%">对计划的意义</th></tr></thead>
+<tbody>
+<tr><td><b>1. 当前不具备发布条件，先止血再谈路线</b></td><td>总报告 §1.4 五项门禁全不通过；架构师“先关门、再补地基、最后按域搬家”；后端“最先做的不是修漏洞，是收边界”；接口“先消无门，再消无据”；测试“P0 任一项在内网可达 + 低权账号下即构成接管或泄露”。</td><td>Phase 0 不与任何路线绑定，先做</td></tr>
+<tr><td><b>2. 止血不依赖缺失物料，两周可完成并可验证</b></td><td>架构 A 组三个动作“不依赖任何缺失物料”；后端第 0–2 周 12 项；接口 A 组 5 项“都不依赖缺失物料”；DBA T1 7 项；测试 T0 7 项；前端 H 段“不依赖框架源码、不依赖新构建链”。</td><td>止血可以立即启动，不需要等 Gate 0</td></tr>
+<tr><td><b>3. Gate 0 是改造的门槛，不是可选项</b></td><td>架构 Q1/Q2 为门槛项；DBA G-01~G-05；接口 E-01 五项物料 + H-1/H-2 一票否决；前端 G-FE-1/G-FE-2；测试 C1 权重 30%；总报告 §8.2“拿不到就应降级为重做评估”。</td><td>Phase 0 同步取证，10 工作日硬窗口</td></tr>
+<tr><td><b>4. 不升 JDK/Spring Boot，不重构 68 个 PHP 控制器</b></td><td>架构 §7.6 与 §8.1：存量锁死 <code>com.sun.*</code>、<code>rt.jar</code>、DLL、加密狗；后端 §1.3/§4.2“框架层不可见，重构无法编译验证，投入产出比最低”；总报告 §8.6 同结论。</td><td>禁止把“结构治理”写进 Phase 1–2</td></tr>
+<tr><td><b>5. <code>/db/*</code> 不能直接下线</b></td><td>DBA §7“PHP 侧 184 处 <code>setParseFlag(true)</code> 裸 SQL 依赖该通道”；接口 §6.1 列为硬约束；后端 B-02“不可直接下线”；总报告 Gate 0 结论；架构 A-02 要求先取证 <code>APP_DB</code>。</td><td>只做回环收敛，Phase 3 才谈代码层下线</td></tr>
+<tr><td><b>6. 修复必须配自动化用例，BLOCKED 不算通过</b></td><td>架构 §10.3“每关闭 1 条 P0/P1 必须新增 1 条自动化用例”；后端“不接受‘已修改’作为完成”；接口 D-01 契约回归；测试 §1.3 三件套证据与 BLOCKED 规则；总报告 §9.4 修复验证原则。</td><td>验收以用例与证据包为准，不以文档为准</td></tr>
+</tbody>
+</table>
+
+<h3>2.2 六个角色的判断与依据</h3>
+<table>
+<thead><tr><th style="width:9%">角色</th><th style="width:21%">核心判断</th><th>依据（可验证信号）</th><th style="width:18%">对 Gate 0 的依赖</th></tr></thead>
+<tbody>
+<tr><td><b>架构师</b><br><span class="small muted">20 动作</span></td><td><b>绞杀（推荐）</b>：存量作壳与过渡前端，新服务按域接管；先切检索、再归档、最后报表</td><td>四个可判定问题：Q1 框架可验证、Q2 数据可迁移为门槛；Q3 共享表双写可收口、Q4 运行时可否脱离 Windows 为路径项。决策矩阵：Q1/Q2 皆为“是”→ 绞杀；为“否”则先逆向或转重做。切流顺序按“只读→可回滚→验收可量化”排序。</td><td>Q1=G0-1、Q2=G0-2；拿不到则按 §7.3/§7.4 降级（黑盒采集、反向 schema）</td></tr>
+<tr><td><b>DBA</b><br><span class="small muted">22 动作 · 200–266 人日</span></td><td><b>改造可行，但必须接受数据底座重建</b>；初判 8/14 分，成本约为完全重做的 60%–70%</td><td>7 维打分：D1 导出 1、D2 分表/主键 1、D3 事务 1、D4 索引 2、D5 备份 1、D6 迁移 1、D7 权限 1。判定线：≥10 支持改造；7–9 为“底座重建”；任一项 0 分即该项是重做硬理由。分支结论写死：G-01+G-02 都拿到→改造；仅 G-01→混合；都拿不到→倾向重做。工期按数据底座重建估算，约为完全重做的 60%–70%。</td><td>D1 依赖 G-01、D3 依赖 G-02；两者归零则总分 ≤6</td></tr>
+<tr><td><b>前端</b><br><span class="small muted">25 动作 + 2 前置</span></td><td><b>整体重做（按域绞杀）</b>，且结论不依赖 Gate 0</td><td>七维中五个维度改造不可行：转义层（563 模板清账无法收敛）、XSS（拿不到 CSP 兜底）、ActiveX/OCX（“没有改造解，只有换实现”）、模板（越改越难下线）、浏览器基线（支持 IE 则无法现代化，不支持则旧代码大半作废）。CSRF 与上传判为“可先改造止血、后重做接管”。</td><td>G-FE-2 只决定“改完能否验证”，不改变“必须重写”的结论；缺失则第 2/3 段降级为新栈内实现</td></tr>
+<tr><td><b>后端</b><br><span class="small muted">26 动作 · 不设 XL</span></td><td><b>双基线演进（方案 B）</b>；前两段与原样加固（方案 A）完全重叠，<b>决策可延迟</b></td><td>五件事不要求改业务逻辑、不依赖框架可见：四个 P0 止血、鉴权入口化、值参数化、文件面规范化、错误模型外挂——“在此处停下就是 A，继续推进就是 B”。明确反对现在做存量结构重构；三个改判信号见 §2.4。</td><td>“能否编译验证”取决于 G0-1/G0-3；端点/调用/注入三份清单可静态产出</td></tr>
+<tr><td><b>接口</b><br><span class="small muted">23 动作 · 95 人日</span></td><td><b>暂不判定</b>：先做 A 组止血与 B-01 清册，E-01 结束后 1 个工作日内复评</td><td>8 维计分：契约数量可控（+）、OpenAPI 可反推约 47% 不满足 60%（−）、旁路存在（PHP 直连 thams + 共享 uploads，−）、分页/幂等可服务层实现（+）、上传需改调用方（−）、默认 <code>pdo</code> 倾向改造但生产取值未知、单机部署具备统一入口（+）。H-1/H-2/H-3 均待 E-01；H-4 判为不触发；H-5 待调用方清单。</td><td>H-1=G0-1、H-2=G0-2 一票否决；H-3 需 30 天访问日志</td></tr>
+<tr><td><b>测试</b><br><span class="small muted">22 动作 · 三批次</span></td><td><b>按加权阈值判定</b>：≥70 改造可行；50–69 有条件改造；&lt;50 建议按重做评估</td><td>六判据加权：C1 可运行闭环 30%、C2 TC 可执行率 20%、C3 回归半径 15%、C4 缺陷回归/逃逸 15%、C5 环境数据可复现 10%、C6 不可测域 10%。三句话结论：物料 10 工作日拿不到→验收承诺不可信；TC-01~05 起不来→属“盲改”；C3+C6 同时不达标→每次发版验证成本高于重建测试体系。</td><td>C1 直接由 G0-1/G0-2/G0-3 决定；缺失则 T0-3 起全部 BLOCKED</td></tr>
+</tbody>
+</table>
+
+<h3>2.3 分歧点：并列呈现，给推荐但不抹平</h3>
+<table>
+<thead><tr><th style="width:19%">议题</th><th style="width:25%">一方观点</th><th style="width:25%">另一方观点</th><th style="width:12%">差异性质</th><th>本方案处理</th></tr></thead>
+<tbody>
+<tr><td><b>改造 vs 重做</b></td><td>架构：条件绞杀；后端：双基线演进；DBA：8/14，改造但重建底座</td><td>接口：暂不判定，物料前给结论会误导；测试：低于 50 分即建议重做；前端：无论 Gate 0 都重做</td><td>判定时点与判定对象不同</td><td><b>分层决策</b>：前端重做、后端改造、数据条件改造、接口待定；全项目 Gate 0 到期统一复评（§2.4）</td></tr>
+<tr><td><b>前端是否整体重写</b></td><td>前端：整体重做，改造在五个维度不可行</td><td>架构：不建议“先做前端视觉改版”，但支持按域重写；后端：不评论前端实现，只提“错误模型需外挂”</td><td>表述差异，不构成实质分歧</td><td>明确为“<b>按域绞杀的重写</b>”，不是一次性推翻，也不是原地美化；旧模板冻结只读</td></tr>
+<tr><td><b>是否重构 68 个控制器</b></td><td>架构/后端/总报告：明确不重构</td><td>无人主张重构；仅架构 C-01 要求划上下文与依赖矩阵</td><td>一致</td><td>划边界可以，改结构不做；分层只在 B-26 试点域</td></tr>
+<tr><td><b><code>/db/*</code> 处置</b></td><td>后端/接口/DBA：不能直接下线，先回环与签名</td><td>总报告 R0-2 只要求“仅回环可达”，未要求下线</td><td>一致，但节奏不同</td><td>Phase 0 只做回环；Phase 2 命名查询双跑；Phase 3 零调用 30 天后代码层下线</td></tr>
+<tr><td><b>认证放哪个窗口</b></td><td>后端：0–2 周只做“统一启动类 + 显式注册 + 默认拒绝骨架”（B-03 步骤 1）</td><td>接口：认证 + 授权两层放迭代 1（A-03），0–2 周先做网络收敛</td><td>范围不同（骨架 vs 完整两层）</td><td>Phase 0 做骨架与匿名 401；Phase 2 完成两层与 fail-closed 语义切换</td></tr>
+<tr><td><b>前端止血范围</b></td><td>前端：H-01~H-07 全部先做，与路线无关</td><td>后端/接口：0–2 周容量只够“四个 P0 止血 + 边界”</td><td>容量竞争</td><td>前端 H 段由前端独立容量承接，不占后端；S-09 打包 7 项，允许拆两批上线</td></tr>
+<tr><td><b>时间口径</b></td><td>后端按“第 0–2 周 / 第 3–4 周 / 第 5–8 周”</td><td>其余按“0–2 周 / 一个迭代 / 两个迭代”，并声明 1 迭代 = 2 周</td><td>表述差异</td><td>统一为 Phase 0（W0–2）/ Phase 1（W3–4）/ Phase 2（W5–8）/ Phase 3（W9+）</td></tr>
+<tr><td><b>工作量口径</b></td><td>DBA 200–266 人日、接口 95 人日</td><td>架构/前端/后端/测试仅给 T 恤码</td><td>不可直接相加</td><td>只对同口径数字求和；T 恤用于相对排序与容量预警，不折算工期</td></tr>
+<tr><td><b>PHP zip 解压级别</b></td><td>后端判 P0（落 Web 目录可写 WebShell）</td><td>测试判 P1（取决于目录可执行性）</td><td>严重级别</td><td>总报告取 P0 并注明“取决于目录可执行性”；S-05 按 P0 处理</td></tr>
+</tbody>
+</table>
+
+<h3>2.4 最终建议与改判条件</h3>
+<div class="two">
+<div>
+<h4>推荐方案（本方案的合成结论）</h4>
+<ol>
+<li><b>立即执行 10 项止血</b>，不等任何物料；先关“命令、SQL、身份、凭据、文件写、运维、越全宗”七道门。</li>
+<li><b>同步启动 Gate 0 取证</b>（10 个工作日），把“能不能改造”变成有签字结论的事实，而不是争论。</li>
+<li><b>默认走“条件改造 + 按域绞杀”</b>：后端在原栈入口级加固；数据侧先补 baseline/备份/索引/字符集；接口先清册与契约骨架；前端独立按域重写。</li>
+<li><b>Phase 3 只切三个域</b>：检索（只读、可回滚）→ 归档入库（写入、收益最大）→ 统计报表（依赖汇总表）；用户/权限域因与框架会话强耦合，Q1 未定前不切。</li>
+<li><b>发布按门禁，不按日期</b>：8 条硬性条件全绿 + 无四种禁止情形，才允许讨论发布。</li>
+</ol>
+</div>
+<div>
+<h4>改判条件（任一成立即触发复评）</h4>
+<ul>
+<li><b>R1 物料超期</b>：G0-1 或 G0-2 在 10 个工作日内未获取 → 转“重做评估”，存量只保留止血与安全补丁。</li>
+<li><b>R2 鉴权不可入口化</b>：必须逐控制器插鉴权（68 控制器、163 映射）→ 改造成本等于重写网关层，改判。</li>
+<li><b>R3 参数化不可枚举</b>：Semgrep 清单收敛后仍随新门类/字段持续增长 → 动态 SQL 是业务模型的一部分，改造无法闭合。</li>
+<li><b>R4 <code>/db</code> 不可回环</b>：跨机部署且无法加内网端口 → H-4 触发（当前判为不触发，需现场确认）。</li>
+<li><b>R5 旧协议不可升级</b>：V4/V5 有 ≥5 家不可升级调用方且合同要求长期保留 → 兼容层成本 ≈ 重做 + 兼容层。</li>
+<li><b>R6 测试阈值不达标</b>：C1+C2 缺口未补，或加权得分 &lt;50 → 改造无法给出可信验收承诺。</li>
+</ul>
+</div>
+</div>
+<div class="callout info"><b>关键区分：</b>“前端重做”与“后端改造”不是互相否定的两个结论。前端重做解决的是“渲染/交互/插件三层无法承载现代浏览器”；后端改造解决的是“入口边界与数据契约可以逐段收口”。两者可以同时成立——这也是六份方案真正可以合成的地方。</div>
+</section>
+<section id="s3">
+<h2 class="sec"><span class="no">03</span>0–2 周止血清单</h2>
+<p class="sec-desc">10 项，全部满足“不改架构、不碰业务逻辑、可单独上线、可单独回滚”。顺序按“先关门、再防丢数据、最后建证据”排列；S-01→S-02→S-03 为串行关键路径，其余可并行。</p>
+
+<div class="callout warn"><b>窗口硬约束：</b>不碰业务逻辑、不改表结构（唯一例外：S-08 所需 <code>s_ddl_snapshot</code> 与 <code>UNIQUE(fondsid,archindex)</code> 两张小表 DDL）、不动前端结构、不引入新组件（除开启 binlog）。所有变更必须有一键回退手段；无回滚方案的动作不进入执行。</div>
+
+<div class="card">
+<div class="card-h">
+<div class="card-id"><span class="badge b-P0">P0</span><span class="mono">S-01</span><h3>关 shell 门：<code>doCmd*</code> 四端点下线，执行能力内化</h3></div>
+<div class="meta"><span class="mi"><b>负责</b>后端（主）、接口、架构、项目经理</span><span class="mi"><b>对应</b>M-P0-01 / TC-01</span></div>
+</div>
+<div class="card-b">
+<p><b>动作：</b>删除 <code>/common/doCmd</code>、<code>/common/doCmdList</code>、<code>/common/doCmdListThread</code>、<code>/common/doCmdListSingleThread</code> 四个映射；网关 <code>deny /rest/common/**</code>；离线导出改 <code>CommandRunner</code>（枚举命令 + 参数数组 + 固定二进制 + 超时 + 输出上限），<code>mysqldump</code> 凭据改 <code>--defaults-extra-file</code>。</p>
+<div class="meta"><span class="mi"><b>依赖</b>doCmd 调用方清单；离线导出（PExportOffConf）是否在首版范围；mysqldump 版本与路径</span></div>
+<div class="meta"><span class="mi"><b>回滚</b>先灰度下线为 503 + 改造提示，保留 2 周观察窗口；网关保留开关，旧包可整包回切</span></div>
+<div class="verify"><b>退出标准：</b>TC-01 通过（外部请求 403/404 且不回显 uid）；全仓检索 <code>doCmd</code> 仅剩 <code>CommandRunner</code> 与其单测；离线导出包在目标环境可正常导入；启动日志端点清单不含 <code>/common/**</code>。</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-h">
+<div class="card-id"><span class="badge b-P0">P0</span><span class="mono">S-02</span><h3>关 SQL 门：高危前缀仅回环可达，<code>/db/*</code> 不下线</h3></div>
+<div class="meta"><span class="mi"><b>负责</b>后端（主）、DBA、运维、项目经理</span><span class="mi"><b>对应</b>M-P0-02 / TC-02</span></div>
+</div>
+<div class="card-b">
+<p><b>动作：</b><code>/db/*</code>、<code>/cac/*</code>、<code>/script/*</code>、<code>/importSip2Archive/*</code> 收敛为仅 <code>127.0.0.1</code> 或内网端口；先量化 7 天调用来源；同时取证 <code>APP_DB</code> 取值（<code>pdo</code> 还是 <code>rest</code>）。<b>明确不删 <code>/db</code> 端点</b>。</p>
+<div class="meta"><span class="mi"><b>依赖</b>PHP 与 rest 是否同机；<code>APP_DB</code> 取值；调用来源统计；跨机时需安全组/内网端口方案</span></div>
+<div class="meta"><span class="mi"><b>回滚</b>保留 10–30 分钟 <code>allow all</code> 回切开关；跨机场景改用内网端口而非回环</span></div>
+<div class="verify"><b>退出标准：</b>TC-02 通过（外部请求拒绝且无结果集）；外部扫描 8081 上述前缀全部不可达；PHP 全链路 20 条冒烟全绿；审计文件连续 3 天可见 <code>/db/*</code> 调用（证明通道仍工作而非误杀）。</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-h">
+<div class="card-id"><span class="badge b-P0">P0</span><span class="mono">S-03</span><h3>关身份门：统一启动类 + 过滤器显式注册 + 默认拒绝骨架</h3></div>
+<div class="meta"><span class="mi"><b>负责</b>后端（主）、接口</span><span class="mi"><b>对应</b>M-P0-03 / 匿名矩阵</span></div>
+</div>
+<div class="card-b">
+<p><b>动作：</b>消除双 <code>@SpringBootApplication</code>，<code>pom</code> 声明 <code>mainClass</code>；用 <code>FilterRegistrationBean</code> 显式注册过滤器（不依赖 <code>@ServletComponentScan</code> 是否生效）；过滤器内异常一律 401，禁止 <code>catch{}</code> 后放行；启动日志打印 <code>urlPatterns</code> 与放行清单。先 <code>monitor</code> 一个业务日再 <code>enforce</code>。</p>
+<div class="meta"><span class="mi"><b>依赖</b>部署包上确认“实际用哪个启动类”；白名单调用方（PHP、unisInterface、定时任务）；S-02 已建立干净边界</span></div>
+<div class="meta"><span class="mi"><b>回滚</b>过滤器切回 monitor 模式；保留旧启动包回切</span></div>
+<div class="verify"><b>退出标准：</b>启动日志出现 <code>AuthFilter registered</code> 与 <code>mode</code>；匿名调 <code>/rest/ocr/*</code>、<code>/rest/script/reindex</code> 返回 401；白名单外 URL 全部 401 由自动化用例枚举断言；monitor 期误拦率 &lt;0.5%。</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-h">
+<div class="card-id"><span class="badge b-P0">P0</span><span class="mono">S-04</span><h3>关凭据与调试门：轮换、降权、外置、发布包清洁</h3></div>
+<div class="meta"><span class="mi"><b>负责</b>后端（主）、DBA、前端、项目经理</span><span class="mi"><b>对应</b>M-P0-10/11</span></div>
+</div>
+<div class="card-b">
+<p><b>动作：</b>盘点并轮换 9 类凭据（DB、Redis、短信、邮箱、FTP、SOAP token、PageOffice、加密狗、SSO）；建 <code>app_rw</code>/<code>app_ddl</code>/<code>bi_ro</code> 三个账号；配置外置到环境变量/配置中心，仓库只留 <code>.example</code>；<code>APP_DEBUG=false</code>、<code>REST_DEBUG=false</code>；删除前端硬编码口令 5 处与“记住密码”，清理 <code>APP_DEBUG</code> 透传与 <code>console.log</code>；CI 加 gitleaks + 配置断言。</p>
+<div class="meta"><span class="mi"><b>依赖</b>一次账号切换/停机窗口；DBA 授权；运维提供配置中心；PHP 与 Java 两份配置需同源生成</span></div>
+<div class="meta"><span class="mi"><b>回滚</b>新旧账号并存灰度（新账号先只读）；旧口令保留不超过切换窗口；配置双份核对</span></div>
+<div class="verify"><b>退出标准：</b>gitleaks 全仓零命中；生产账号非 root；<code>app_rw</code> 执行 <code>DROP TABLE</code> 失败、读写成功；构造 SQL 异常响应不含 SQL/表名/堆栈；4 条口令/个人信息正则零命中；<code>login$remember</code> 不含 password。</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-h">
+<div class="card-id"><span class="badge b-P0">P0</span><span class="mono">S-05</span><h3>关文件写门：Zip Slip 双侧封堵 + 上传/临时目录治理</h3></div>
+<div class="meta"><span class="mi"><b>负责</b>后端（主）、运维、测试</span><span class="mi"><b>对应</b>M-P0-05/06 / TC-15、TC-14</span></div>
+</div>
+<div class="card-b">
+<p><b>动作：</b>Java 逐条 <code>ZipEntry</code> 校验（拒绝绝对路径、<code>..</code>、<code>\0</code>），最终 <code>canonicalPath.startsWith(unzipRoot)</code>，删除只允许服务端生成的随机临时目录；PHP <code>statIndex()</code> 逐条校验后再 <code>extractTo</code>，解压目录移出 <code>DOCUMENT_ROOT</code>；上传目录 <code>0777→0755</code>、Web 层禁脚本解析、文件名 UUID 重命名；临时目录统一 TTL。</p>
+<div class="meta"><span class="mi"><b>依赖</b>目录迁移窗口；确认现网是否存在“解压到 Web 根”的依赖；上传目录可读写</span></div>
+<div class="meta"><span class="mi"><b>回滚</b>旧目录只读保留；清理任务先“移隔离区 24h”再删；开关控制</span></div>
+<div class="verify"><b>退出标准：</b>TC-15 通过（含 <code>../Public/x.txt</code> 的 zip/SIP 包被拒或安全解压，目标目录无新增）；TC-14 通过（<code>.php</code> 改名 <code>.png</code>、含 <code>&lt;?php</code> 的 xml 被拒）；上传目录内 <code>.php</code> 请求 403/404。</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-h">
+<div class="card-id"><span class="badge b-P0">P0</span><span class="mono">S-06</span><h3>关运维门：维护脚本、造数、清缓存、reindex 收口</h3></div>
+<div class="meta"><span class="mi"><b>负责</b>后端（主）、测试</span><span class="mi"><b>对应</b>M-P0-13 / TC-03</span></div>
+</div>
+<div class="card-b">
+<p><b>动作：</b>PHP <code>clearCache</code>/<code>addTestworkData</code>/<code>deleteWroks</code> 迁 CLI 或加编译期硬开关（production 包内不存在）；Java <code>ScriptController</code>（<code>reindex</code>、<code>fileInfoSplit</code>）迁运维端口 + 认证，<code>threadNum</code> 限幅；删除 <code>/rest/test</code>、<code>CodePageProxy</code>、<code>EmptyController</code>、<code>EmailController.main()</code>；维护脚本强制管理员 + POST + token。</p>
+<div class="meta"><span class="mi"><b>依赖</b>确认运维是否真在用 reindex；PHP 维护脚本 CLI 化需框架支持（缺失则“硬开关 + 管理员会话”两步走）</span></div>
+<div class="meta"><span class="mi"><b>回滚</b>保留本地 CLI 应急流程与操作文档；不保留 Web 入口</span></div>
+<div class="verify"><b>退出标准：</b>TC-03 通过（匿名 GET 三个入口 401/404，不出现 success）；生产包内检索 <code>addTestworkData</code>/<code>clearCache</code> 仅 CLI 文件命中；<code>/rest/test</code> 无映射。</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-h">
+<div class="card-id"><span class="badge b-P0">P0</span><span class="mono">S-07</span><h3>关越权门：统计与动态表名入口白名单 + 全宗归属</h3></div>
+<div class="meta"><span class="mi"><b>负责</b>后端、DBA、测试</span><span class="mi"><b>对应</b>M-P0-09、M-P1-03 / TC-08、TC-09</span></div>
+</div>
+<div class="card-b">
+<p><b>动作：</b><code>StatModel</code> 内部（非仅控制器）加硬校验：表名 <code>^f\d+_\d+_(project|volume|box|document)$</code>、列名 <code>^[a-z][a-z0-9_]{0,63}$</code>；<code>checkTableNameIsLegal</code> 改括号分组 + “先取当前全宗表名集合再 <code>in_array</code>”；列名与 <code>s_archive_field(visible=1)</code> 取交集；排查 <code>tableid</code>/<code>field</code>/<code>order</code> 全部入口并登记。</p>
+<div class="meta"><span class="mi"><b>依赖</b><code>s_archive_field</code> 可读；<code>safe_filter_archtable</code> 可复用；门类表名集合</span></div>
+<div class="meta"><span class="mi"><b>回滚</b>先“记录未命中日志但不拦截”跑 3 天，据日志补白名单后再切拦截</span></div>
+<div class="verify"><b>退出标准：</b>TC-08/TC-09 通过（他全宗 <code>tableid</code>、<code>field=id,(select…)</code> 返回 400/403 且无数据）；排查清单 100% 已登记，未登记视为未完成。</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-h">
+<div class="card-id"><span class="badge b-P0">P0</span><span class="mono">S-08</span><h3>防丢表：建门类/建全宗加锁 + DDL 前快照 + rename 切换</h3></div>
+<div class="meta"><span class="mi"><b>负责</b>后端（PHP/Java）、DBA</span><span class="mi"><b>对应</b>M-P0-08 / T1-4 并发套件</span></div>
+</div>
+<div class="card-b">
+<p><b>动作：</b>Redis 分布式锁 <code>SET lock:archtype:{fondsid} NX PX 60000</code>；<code>max(archindex)</code> 改 <code>ORDER BY archindex DESC LIMIT 1 FOR UPDATE</code> + <code>UNIQUE(fondsid,archindex)</code>；DDL 前强制 <code>CREATE TABLE _bak_yyyymmddHHMM</code> 并登记 <code>s_ddl_snapshot</code>；<code>drop→create</code> 改为 <code>create 新名 → RENAME</code> 切换；补偿接口按快照回滚。</p>
+<div class="meta"><span class="mi"><b>依赖</b>Redis 可用；两张小表 DDL（本窗口唯一允许的 DDL）；低峰窗口</span></div>
+<div class="meta"><span class="mi"><b>回滚</b><code>RENAME</code> 切回原表；<code>_bak_</code> 保留 7 天后清理；快照台账可追溯</span></div>
+<div class="verify"><b>退出标准：</b>20 线程并发建同一门类恰好 1 成功、19 返回“操作进行中”，只存在 1 张物理表；<code>s_ddl_snapshot</code> 与 <code>_bak_</code> 一一对应；在 create 后、rename 前 kill 应用，原表仍可读写。</div>
+</div>
+</div>
+
+<div class="card p1">
+<div class="card-h">
+<div class="card-id"><span class="badge b-P0">P0</span><span class="mono">S-09</span><h3>前端热区止血：口令、ActiveX、错误出口、上传兜底、Top 20 转义</h3></div>
+<div class="meta"><span class="mi"><b>负责</b>前端（主）、后端（4 处 assign）、测试</span><span class="mi"><b>对应</b>M-P0-16/17/18、M-P1-22/25；G0-4</span></div>
+</div>
+<div class="card-b">
+<p><b>动作：</b>清空 <code>Login_insertUser.utpl</code> 五处 <code>value</code> 与示例个人信息；删除 <code>ErecordManage_browseFiles.utpl</code> 的 <code>ActiveXObject("WScript.Shell")</code> + <code>RegWrite</code>，打印页眉页脚改 CSS <code>@page</code>；四个错误/未登录/无权限出口改 <code>data-*</code> + <code>textContent</code>；上传 <code>JSON.parse</code> 加 <code>try/catch</code>、遮罩放 <code>always</code>；按 Top 20 渲染点把 <code>{$x}</code> 改 <code>htmlspecialchars(..., ENT_QUOTES)</code>，JS 上下文改 <code>data-*</code> + 事件委托。</p>
+<div class="meta"><span class="mi"><b>依赖</b>测试环境可替换模板；G-FE-2 缺失时用原生 <code>htmlspecialchars</code> 规避；双浏览器回归</span></div>
+<div class="meta"><span class="mi"><b>回滚</b>模板整包回退；按页面灰度；转义改动先 3 条样本对拍再全量</span></div>
+<div class="verify"><b>退出标准：</b>G0-4 三条用例（题名含 HTML 的列表、第三方自动提交、上传 500）有明确结论；4 条口令/个人信息正则全库零命中；Chrome 下无 <code>RegWrite</code>、无未捕获 <code>ActiveXObject</code>；断网/500/超时三种异常遮罩 5s 内消失；Top 20 渲染点 Diff 全覆盖。</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-h">
+<div class="card-id"><span class="badge b-P0">P0</span><span class="mono">S-10</span><h3>建“第一份事实”与“可恢复”：结构快照 + baseline 骨架 + 备份 + 证据台账</h3></div>
+<div class="meta"><span class="mi"><b>负责</b>DBA（主）、运维、测试、架构</span><span class="mi"><b>对应</b>M-P0-07、M-P1-16/44；G-01、G0-2</span></div>
+</div>
+<div class="card-b">
+<p><b>动作：</b>申请只读账号，<code>mysqldump --no-data --routines --triggers --events --single-transaction</code> 导出；<code>information_schema</code> 五类画像（表/索引/触发器/字符集/容量）；建 <code>db/baseline/</code> 目录骨架与 Flyway 立项；开 <code>log_bin=ON</code>、<code>binlog_format=ROW</code>、每日 02:00 全备 + 恢复脚本；测试侧建证据台账与状态机（BLOCKED 不算通过），完成 8081/8070 五前缀 × 两端口暴露面扫描。</p>
+<div class="meta"><span class="mi"><b>依赖</b>客户只读授权（G-01）；磁盘/网络容量；变更窗口（binlog 可能需重启）；副本环境</span></div>
+<div class="meta"><span class="mi"><b>回滚</b>只读导出无回滚需求；备份策略可退回纯逻辑备份（RPO 变 24h，需书面确认）</span></div>
+<div class="verify"><b>退出标准：</b><code>thams_schema</code> 可在空库完整执行且表数与生产一致；5 类画像齐备；恢复演练 1 次（7 天前全备 + binlog 到副本，3 张核心表行数一致）；暴露面矩阵 5×2 完成；TC-01~05 在隔离网段 + 副本库可执行。</div>
+</div>
+</div>
+
+<h3>3.1 排序、并行与容量</h3>
+<table>
+<thead><tr><th style="width:20%">波次</th><th style="width:42%">动作</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><b>第 1 波（D1–D3）</b></td><td>S-01、S-02、S-03</td><td>串行关键路径：先删执行面，再收网络边界，最后改身份默认拒绝；S-03 的 enforce 必须在 S-02 之后</td></tr>
+<tr><td><b>第 2 波（D3–D7）</b></td><td>S-04、S-05、S-06、S-07、S-08</td><td>相互独立，可并行；S-04 需一次切换窗口，建议与其他动作错开</td></tr>
+<tr><td><b>第 3 波（D5–D10）</b></td><td>S-09、S-10</td><td>S-09 由前端独立容量承接；S-10 依赖客户授权，授权到位即启动，不必等前两波</td></tr>
+</tbody>
+</table>
+<p><b>人力（方案自述 + 本方案建议）：</b>后端建议 2 人（1 人时按降级顺序执行）；DBA 1 人（S-02/S-07/S-08/S-10）；前端 1–2 人（S-09）；测试 1 人（S-10 的台账与扫描、S-09 复核）；项目经理负责范围确认、窗口与外部协调。</p>
+<p><b>降级顺序（人力不足时从后往前砍）：</b>S-01 → S-02 → S-05 → S-04 四项必须保（对应“四个 P0 止血”），其余顺延到 Phase 1 第一周，<b>但验证方式不得砍</b>。S-09 的 Top 20 转义可拆两批，第一批只做档案题名/档号/分类名/部门名四个字段。</p>
+
+<h3>3.2 本窗口明确不做</h3>
+<div class="two">
+<div>
+<ul>
+<li><b>不做 SQL 值参数化</b>（M-P0-04、M-P1-01/02）：需兼容期与逐点对拍，塞进两周只会“改一半”。</li>
+<li><b>不做 CSRF 全量</b>（M-P1-17/18）：811 处 <code>ajaxPostData</code> + 173 个表单需联调，Phase 1 先覆盖 6 类高危写接口。</li>
+<li><b>不做字符集/时区迁移</b>：必须按 A2-03 分批 + 副本演练，一次性 <code>ALTER DATABASE</code> 不等于表列已转。</li>
+</ul>
+</div>
+<div>
+<ul>
+<li><b>不做停机迁移、不先加外键</b>：无事务与双写规范前，停机迁移是一次性赌博；存量孤儿未知，外键会锁死写入。</li>
+<li><b>不做“关掉 <code>/db/**</code> 就完事”</b>：PHP 184 处 <code>setParseFlag(true)</code> 裸 SQL 依赖该通道。</li>
+<li><b>不动生产表结构</b>（S-08 两张小表除外）：baseline 缺失时改动无回滚依据，也不承诺“数据无损迁移”。</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="s4">
+<h2 class="sec"><span class="no">04</span>分领域方案</h2>
+<p class="sec-desc">每节给“领域判断 + 8–12 条关键动作 + 领域门禁 + 原始文件”。动作已按主题合并，编号保留各方案原编号以便追溯；工作量沿用各方案口径（T 恤为相对复杂度，不是工期）。</p>
+
+<h3 id="s4-1">4.1 架构：先关门、再补地基、最后按域搬家</h3>
+<p><b>领域判断：</b>问题不是“某个模块写得差”，而是“执行面、可重建性、边界”三件事同时缺失。架构动作分五组：A 执行面与信任边界、B 可重建、C 边界重塑（Strangler）、D 运行时与部署、E 治理。顺序不可颠倒：A、B 同时成立后才启动 C 的切流。</p>
+<table>
+<thead><tr><th style="width:9%">编号</th><th style="width:43%">关键动作</th><th style="width:9%">工作量</th><th style="width:13%">主责</th><th>关键前置 / 说明</th></tr></thead>
+<tbody>
+<tr><td>A-01</td><td>shell 执行面内化，HTTP 执行端点下线（<code>CommandRunner</code> 只接受枚举命令与参数数组）</td><td>M</td><td>后端</td><td>离线导出归属确认；不经过 <code>cmd /c</code>，表名白名单</td></tr>
+<tr><td>A-02</td><td>SQL 网关改语句注册表：先“回环 + 只读白名单”，再 <code>sqlId → SQL 模板 + 参数</code>，覆盖率 100% 且一个版本无未命中后下线</td><td>L</td><td>后端</td><td>线上 <code>APP_DB</code> 取证；调用方清单；DBA 语句审核</td></tr>
+<tr><td>A-03</td><td>内部信任域与统一接入层：端口表、路由表、deny 列表；服务间 token/IP 白名单，中期 mTLS；启动暴露面自检</td><td>M</td><td>架构</td><td>反代选型与现场网络；单机用 <code>127.0.0.1</code> + 同机反代兜底</td></tr>
+<tr><td>B-01</td><td>schema baseline 与迁移治理：只读导出 → baseline DDL + Flyway；动态表用“模板 DDL + 实例清单”；运行时 DDL 移出请求路径</td><td>L</td><td>DBA</td><td>只读导出授权；字符集基线；不追求“逐表 DDL”</td></tr>
+<tr><td>B-02</td><td>构建可复现：内部 Maven 私服，10 个 <code>system</code> scope jar 制品化，41 个二进制资产独立制品库；rest/unisInterface 用 JDK 8，新服务用 JDK 17 独立流水线</td><td>L</td><td>架构</td><td>资产与许可；<b>本动作明确不升级存量 JDK</b></td></tr>
+<tr><td>B-03 / B-04</td><td>最小可运行闭环（15 条冒烟 + 5 条破坏性）与黑盒行为采集（20 个关键入口的“输入→输出→副作用”）</td><td>L / M</td><td>测试</td><td>B-01、B-02；框架缺失时用 B-04 把不可见基类变成可观测契约</td></tr>
+<tr><td>C-01</td><td>限界上下文与依赖矩阵：划 5 个上下文（著录归档、接收移交、检索利用、统计报表、系统管理），标注循环依赖</td><td>S</td><td>架构</td><td>纯静态可完成；首版只切 5 个，不再细分</td></tr>
+<tr><td>C-02</td><td>契约先行与统一错误码：<code>docs/30-接口/openapi/{domain}.yaml</code>、<code>/api/v1/**</code>、<code>{code,message,traceId,data}</code>、CI 契约比对、幂等键约定</td><td>L</td><td>接口</td><td>C-01、B-03；存量只对新增/变更强制</td></tr>
+<tr><td>C-03 / C-04</td><td>共享表权威写者台账（首批 <code>e_record</code>、<code>document</code>、<code>volume</code>、<code>s_attachment</code>、归档状态字段）与 FileStorage SPI（<code>put/get/delete/stat</code>，业务只存 <code>fileId</code>）</td><td>L / L</td><td>架构 / 后端</td><td>C-01、B-01；业务确认“状态以谁为准”；对象存储可选</td></tr>
+<tr><td>C-05 / C-06 / C-07</td><td>三域绞杀：检索（只读）→ 归档入库（写入）→ 统计报表（只读）。统一五步：影子读/写 → 双跑比对 → 白名单灰度 → 单写 → 下线保留一个版本</td><td>XL / XL / L</td><td>架构 / 接口 / 后端</td><td>A-01/02、B-03、C-02；检索先做是为建立切流模板</td></tr>
+<tr><td>D-01 / D-02</td><td>转换/OCR/渲染拆无状态服务；部署分层：数据层外置 → 应用层分离 → 新服务独立，存量 Java 保留 Windows 形态直至加密狗与 DLL 解除</td><td>XL / L</td><td>后端 / 架构</td><td>C-04；字体与 OCR 精度验收；每步给“单机最小合规形态”</td></tr>
+<tr><td>E-01 / E-02 / E-03</td><td>ADR 与架构评审（首批 5 篇）；Semgrep + ArchUnit + 配置门禁 + 暴露面自检；技术债台账与月度架构度量</td><td>S / M / S</td><td>架构</td><td>B-03（CI）、C-01（上下文规则）；规则只对 diff 生效</td></tr>
+</tbody>
+</table>
+<div class="verify"><b>领域门禁：</b>G-A 对外可达写/执行端点为 0；G-B 匿名请求 401、过滤器确定注册；G-C 密钥扫描零命中、debug 关闭；G-D baseline + 迁移 + 备份演练齐全；G-E 闭环 + CI 门禁 + 冒烟集。切流域另加：结果 diff 达标、灰度无退化、回滚演练成功。</div>
+<p class="small muted">原始文件：<code>/home/trae/lig-code/solutions/architect.md</code>（20 动作、三时间窗、改造/重做判据与降级路径、部署能力矩阵）。</p>
+
+<h3 id="s4-2">4.2 数据：先把“能恢复”变成事实，再谈模型演进</h3>
+<p><b>领域判断：</b>参数化覆盖并不差（PHP 1,293 处 <code>setParse</code>），但可恢复性整体不成立：无 DDL、无备份、无事务、无外键；<code>DROP+CREATE</code> 建表与 <code>MAX+1</code> 取号是两处确定性竞态。三条不变量贯穿所有动作：<b>可重建、可恢复、可回滚</b>；未写回滚剧本的动作不予执行。</p>
+<table>
+<thead><tr><th style="width:9%">编号</th><th style="width:43%">关键动作</th><th style="width:9%">工作量</th><th style="width:13%">主责</th><th>关键前置 / 说明</th></tr></thead>
+<tbody>
+<tr><td>A1-01</td><td><code>/db/**</code> 回环收敛 + 调用方签名；记录来源 IP 与 SQL 指纹（只记 hash 与表名，不记明文）</td><td>S</td><td>运维 / Java</td><td>与 S-02 同一动作；跨机场景改内网端口</td></tr>
+<tr><td>A1-02</td><td>统计与动态字段入口白名单 + 归属校验：表名/列名正则、字段与 <code>s_archive_field</code> 交集、全宗比对</td><td>S</td><td>PHP / DBA</td><td>与 S-07 同一动作；先记录后拦截</td></tr>
+<tr><td>A1-03</td><td>建门类/建全宗加锁 + 建表前快照 + <code>rename</code> 切换 + <code>s_ddl_snapshot</code> 台账</td><td>M</td><td>PHP / Java / DBA</td><td>与 S-08 同一动作；本窗口唯一允许的 DDL</td></tr>
+<tr><td>A1-04</td><td>取生产库只读结构快照：<code>mysqldump --no-data --routines --triggers --events</code> + 五类画像，形成“第一份事实”</td><td>S/M</td><td>DBA</td><td><b>G-01</b>；只读从库优先，<code>--single-transaction</code> + 限速</td></tr>
+<tr><td>A1-05</td><td>最小可恢复：开 binlog（ROW、保留 7 天）+ 每日全备 + 恢复脚本 + 备份监控</td><td>M</td><td>运维 / DBA</td><td>磁盘与窗口；无 <code>xtrabackup</code> 时逻辑备份 RPO=24h 需书面确认</td></tr>
+<tr><td>A1-06 / A1-07</td><td>账号降权与口令治理（<code>app_rw</code>/<code>app_ddl</code>/<code>bi_ro</code>、配置外置、轮换）；错误回显去 SQL 明文，<code>errorSql</code> 仅内网调试开关 + 内网来源</td><td>S</td><td>DBA / Java / PHP</td><td>与 S-04 同批；日志对 <code>INSERT … VALUES</code> 脱敏</td></tr>
+<tr><td>A2-01 / A2-02</td><td><code>db/baseline</code> 成为唯一事实源：Flyway + 结构漂移检测 + 三份模板 XML 一致性校验；数据字典与 ERD（核心库 + 动态业务表两张视图）</td><td>L / M</td><td>DBA</td><td><b>G-01</b>、<b>G-03</b>；XML 缺失则反向生成，工作量 L→XL</td></tr>
+<tr><td>A2-03 / A2-04</td><td>字符集统一 <code>utf8mb4</code>（Connector/J 8 + 分批 <code>CONVERT</code> + 索引长度复核）；时区策略二选一（库内 UTC 或三处显式 <code>+08:00</code>）+ 启动探针</td><td>L / M–L</td><td>DBA</td><td>A2-01、A1-05；按表分批 ≤50 张、低峰、<code>pt-osc</code>/<code>gh-ost</code> 可选</td></tr>
+<tr><td>A2-05 / A2-06</td><td>事务边界：新增/删除/批量改三条链路“一次动作一个事务”，附件移出事务 + 补偿表 + 日终对账；主键改原子取号（<code>s_id_seq</code>，<code>LAST_INSERT_ID</code>）+ 冲突重试一次</td><td>L / M</td><td>PHP / Java / DBA</td><td><b>G-02</b>（<code>UnisDb</code> 是否支持事务与连接透传）；<code>TC-10/TC-11</code></td></tr>
+<tr><td>A2-07 / A2-08</td><td>索引与唯一约束基线（6 条起步 + 慢查询 TOP 30）；<code>REPLACE INTO</code> 审计改 <code>INSERT</code>，<code>archive_change_task</code> 补唯一键与消费游标、积压告警</td><td>M / M</td><td>DBA / Java</td><td>重复数据体检；档号唯一口径需客户确认；改 INSERT 与保留期清理必须同批</td></tr>
+<tr><td>A3-01 / A3-02</td><td>分表策略定案：分区替代物理分表（<code>LIST(fondsid)</code> 或 <code>RANGE(year)</code>）+ <code>s_physical_table</code> 表注册中心；层级模型归一（冗余受控或节点表二选一），<code>volid=0</code> 清零、孤儿检测</td><td>XL / XL</td><td>架构 / DBA</td><td>Gate 0 决策通过；A2-01/A2-05；双跑 ≥2 周、灰度全宗</td></tr>
+<tr><td>A3-03 ~ A3-07</td><td>备份恢复体系（RPO ≤15min、RTO ≤4h、季度演练）；软删除与审计统一；迁移与回滚工程化（双写→校验→切换→回滚）；数据权限下沉；容量公式与冷热分层</td><td>L / L / M / L / M</td><td>DBA / 运维</td><td>A1-05、A2-01、A2-05；视图/会话变量方案与现有 ORM 兼容性需验证</td></tr>
+</tbody>
+</table>
+<div class="verify"><b>领域门禁：</b>非 <code>utf8mb4</code> 列 = 0；空库由 Flyway 重建与生产 <code>SHOW CREATE TABLE</code> 抽样零差异；<code>volid=0</code> 计数 = 0、孤儿 = 0；表数量较基线下降 ≥60%；RTO/RPO 有实测数字；10 种“缺 <code>fondsid</code> 条件”的 SQL 全部被拦。</div>
+<p class="small muted">原始文件：<code>/home/trae/lig-code/solutions/dba.md</code>（22 动作、T1/T2/T3、7 维打分 8/14、G-01~G-05、200–266 人日）。</p>
+
+<h3 id="s4-3">4.3 前端：按域绞杀的重写，旧模板只作为规格说明书</h3>
+<p><b>领域判断：</b>563 个模板、141,706 行、91% 内嵌 PHP、2,204 处内联 <code>onclick</code>、45 处 <code>eval</code>、811 处 <code>ajaxPostData</code> 仅 10 处带 token、173 个表单仅 2 处有令牌域。渲染（服务端拼 HTML）、交互（jQuery + 全局函数）、插件（ActiveX/Flash/Silverlight）三层与现代浏览器不兼容。结论是<b>整体重做</b>，但不一次性推翻：先止血，再抽规格，再按 8 个模块分批替换。</p>
+<table>
+<thead><tr><th style="width:9%">编号</th><th style="width:45%">关键动作</th><th style="width:9%">工作量</th><th style="width:12%">主责</th><th>关键前置 / 说明</th></tr></thead>
+<tbody>
+<tr><td>G-FE-1/2</td><td>取得 <code>Public/</code> 静态资源（<code>unis.js</code>、<code>table.js</code>、插件）与 <code>UnisFramework</code>，使 <code>promptBox/ajaxPostData/showOverlay</code>、<code>createTablelist</code> 可见可改、可在本地启动</td><td>—</td><td>架构 / 项目经理</td><td>与 G0-1/G0-3 对齐；拿不到则第 2/3 段降级为新栈内实现</td></tr>
+<tr><td>H-01 / H-03 / H-06</td><td>清空模板硬编码口令与个人信息（5 处 <code>value</code>、示例 JSON）；下线“记住密码”并清理存量 <code>localStorage</code>；删除 15 处 <code>APP_DEBUG</code> 透传、30 处 <code>console.log</code>、页面内 <code>session</code> 明文</td><td>S / S / S</td><td>前端</td><td>H-03 的服务端 remember-token 由 I-05 承接；H-06 的 <code>fondsid</code> 清理依赖上下文接口</td></tr>
+<tr><td>H-02 / H-05 / H-07</td><td>移除以 <code>WScript.Shell</code> 写注册表（打印改 CSS <code>@page</code>）；四个错误/未登录/无权限出口改 <code>data-*</code> + <code>textContent</code>；上传链路 <code>try/catch</code> + <code>always</code> 关遮罩 + 三类兜底</td><td>M / M / M</td><td>前端 / 后端</td><td>H-05 需后端改 4 处 <code>assign</code>；H-07 只治“卡死”，大小限制与分片由 I-06 承接</td></tr>
+<tr><td>H-04</td><td>热区输出转义补丁：Top 20 渲染点 <code>{$x}</code> → <code>htmlspecialchars(..., ENT_QUOTES)</code>；属性位强制 <code>ENT_QUOTES</code>；JS 上下文改 <code>data-*</code> + 事件委托</td><td>L</td><td>前端</td><td>G-FE-2 部分；每处附改前/改后截图与 F 编号；富文本字段单列白名单</td></tr>
+<tr><td>I-01</td><td>前端安全基线与编码规范：<code>no-eval</code>、禁 <code>innerHTML</code>、禁 inline onclick、禁未过滤 <code>{$</code>；<code>.utpl</code> 静态扫描脚本 + 基线快照；CI 只拦新增</td><td>M</td><td>前端</td><td>CI 基线（R1-9）；规则过严影响交付时保留豁免但需 PR 说明</td></tr>
+<tr><td>I-02</td><td>CSRF 全链路（前端侧）：<code>$.ajaxPrefilter</code> 统一注入 <code>X-CSRF-Token</code>，覆盖 811 处 <code>ajaxPostData</code> 与 56 处裸 <code>$.ajax</code>；173 个表单统一 include；移除 URL 中 <code>?token=</code></td><td>L</td><td>前端 / 后端</td><td><b>后端 R1-3 必须先行或同步</b>；G-FE-1 强烈建议，否则改造量翻倍</td></tr>
+<tr><td>I-03</td><td>输出转义层：<code>createTablelist()</code> 出口统一转义 + 列级白名单；不可改框架则在 <code>buildTable()</code> 外包 <code>escapeTableData()</code>；富文本入库清洗；CSP Report-Only 收集内联脚本</td><td>L</td><td>架构 / 后端 / 前端</td><td><b>G-FE-2 强依赖</b>；白名单需与后端书面确认；列表 100 行 × 20 列压测</td></tr>
+<tr><td>I-04 ~ I-07</td><td>附件预览去插件化（pdf.js + 服务端转 PDF/图片 + 签名 token + 水印）；上传下载重构（一套组件、数值化限制、分片/断点、任务化下载）；登录会话加固（30 天免登录 HttpOnly Cookie、验证码刷新、锁定提示、首登强制改密）；三态与分页标准化（统一请求封装、空态、筛选回第 1 页、分页档位 20/50/100/200）</td><td>L / L / M / M</td><td>前端 / 接口 / 后端</td><td>预览接口契约；后端转换服务；R1-5 频控/锁定；接口统一错误码；DBA 确认分页档位</td></tr>
+<tr><td>I-08</td><td>页面级规格抽取：563 个模板 → 页面标识/入口/字段/按钮与权限点/依赖接口/三态/打印导出/保留裁剪结论；先 Top 50 业务签字</td><td>XL</td><td>前端 / 项目经理</td><td>业务方参与；<b>是改造与重做的共同输入</b>，不是重做专属成本</td></tr>
+<tr><td>I-09 / J-01</td><td>浏览器基线定稿（建议 Chromium ≥120、Firefox ESR、不支持 IE）+ 功能降级矩阵 + IE 拦截页；新前端骨架（Vue 3 + TS + Vite 或 React + TS，OpenAPI 生成客户端、默认转义、三态、无 inline handler）</td><td>S / XL</td><td>架构 / 前端</td><td>I-09 必须先于 J-01；甲方确认“不支持 IE”；契约 R2-4；构建资产 G0-3</td></tr>
+<tr><td>J-02 ~ J-05</td><td>四批绞杀：登录+检索 → 个人中心+日志统计 → 系统管理+设置 → 采集+整理+档案；新旧路由并存、灰度开关、旧页只读 4 周</td><td>L / L / L / XL</td><td>前端 / 接口 / 后端</td><td>I-08 必须先于 J-02；J-05 依赖 Zip Slip 修复与上传链路</td></tr>
+<tr><td>J-06 ~ J-09</td><td>新栈安全固化（严格 CSP、<code>object-src 'none'</code>、DOMPurify）；报表打印与年报编辑替代；性能与可访问性预算；旧前端冻结—观察—下线与回退演练</td><td>M / XL / M / M</td><td>前端 / 项目经理</td><td>H-02 必须先于 J-06；I-04 必须先于 J-07；下线以 I-08 清单 100% 核销为前提</td></tr>
+</tbody>
+</table>
+<div class="verify"><b>领域门禁：</b>G0-4 三条用例有结论；XSS 三类 × 12 注入点不执行；TC-06（跨站提交）失败、TC-14（伪装文件）被拒；50 条含特殊字符档案显示与库值一致（无双转义）；CSP 报告模式 2 周零违规后转强制；Chromium ≥120 + Firefox ESR 全通过、IE 出现提示页；首屏 LCP 与列表渲染预算达标。</div>
+<p class="small muted">原始文件：<code>/home/trae/lig-code/solutions/frontend.md</code>（25 动作 + 2 前置、七维改造/重做判据、563 页规格抽取、验收门禁 8 项）。</p>
+
+<h3 id="s4-4">4.4 后端：删 → 收 → 分（仅新域）→ 迁</h3>
+<p><b>领域判断：</b>Java 侧是最严重风险面：无认证之上直接暴露“任意命令、任意 SQL、任意解压删除”三类接口；PHP 侧无命令执行后门，但有 Zip Slip 落 Web 目录、列名注入、凭据硬编码与 CSRF 全局关闭。四类问题各有明确收敛手法，且都不需要改业务逻辑，因此都能在不动架构的前提下完成。<b>26 个动作中不设 XL</b>：出现 XL 即说明该动作应转重做评估。</p>
+<table>
+<thead><tr><th style="width:9%">编号</th><th style="width:45%">关键动作</th><th style="width:9%">工作量</th><th style="width:12%">主责</th><th>关键前置 / 说明</th></tr></thead>
+<tbody>
+<tr><td>B-01 / B-05</td><td>物理下线 shell 类接口（<code>doCmd*</code> 四映射 + 网关 deny + 启动端点清单）；运维/造数/调试接口收口（<code>clearCache</code>、<code>addTestworkData</code>、<code>reindex</code>、<code>/rest/test</code>）</td><td>S / S</td><td>后端</td><td>调用方清单先出；保留本地 CLI 兜底；<code>TC-01/TC-03</code></td></tr>
+<tr><td>B-02</td><td>高危前缀收敛为仅回环可达（<code>/db</code>、<code>/cac</code>、<code>/script</code>、<code>/importSip2Archive</code>）；输出回环自检脚本</td><td>M</td><td>后端 / DBA</td><td>先观测后白名单再阻断；30 秒回滚开关；<code>TC-02</code></td></tr>
+<tr><td>B-03 / B-04</td><td>rest 统一入口 + fail-closed（单启动类、显式注册过滤器、白名单可枚举可到期复核、异常 401）；PHP→Java 服务间 HMAC 签名 + 时间窗 + nonce 去重</td><td>L / M</td><td>后端 / 接口</td><td>先在部署包确认启动类；先日志模式跑满一个业务日；B-04 依赖 B-03 步骤 1–2</td></tr>
+<tr><td>B-06</td><td>值参数化清零：PHP 高危 8 处 + Java 全部拼接点；Semgrep 规则先跑出完整清单；<code>LIKE</code>/<code>IN</code> 统一走既有封装；每处配“恶意 + 正常”表驱动单测</td><td>L</td><td>后端 / DBA</td><td>动态表名/列名不与本项混做；<code>TC-09</code></td></tr>
+<tr><td>B-07 / B-08</td><td>物理表名守卫 <code>TableNameGuard</code>（Java 新建、PHP 入口强制）+ 列名/排序/DDL 白名单（<code>fieldname</code> 正则、<code>datatype</code> 枚举、<code>length</code> 正整数、<code>quote()</code> 转义）</td><td>M / M</td><td>后端</td><td>需表名族与分片规则（DBA）；修正 <code>checkTableNameIsLegal</code> AND/OR 缺陷；<code>TC-08</code></td></tr>
+<tr><td>B-09 / B-10</td><td>归档接入 <code>appid/apptoken → HMAC 签名</code>（格式白名单→凭据→业务；常量时间比较；时间戳 + nonce）；全宗归属校验（<code>tableid→archtypeid→fondsid</code> 与 session 比对）</td><td>L / M</td><td>接口 / 后端</td><td>唯一强依赖外部对接方；先做不依赖外部方的三段（格式校验、常量时间、先验后查）</td></tr>
+<tr><td>B-11 / B-12 / B-13</td><td>文件面：Zip 解压逐条校验 + <code>canonicalPath</code> 前缀；路径入参改逻辑标识 + 下载/导出签名 token；上传/临时目录权限与解析加固（<code>0777→0755</code>、禁脚本解析、UUID 重命名、TTL）</td><td>M / M / S</td><td>后端</td><td>目录迁移需运维；<code>TC-07/TC-14/TC-15</code></td></tr>
+<tr><td>B-14</td><td>命令执行与 XML 外部实体加固：<code>VideoUtils</code> 改 <code>ProcessBuilder(List)</code> 禁 shell；统一 <code>SafeSaxReader</code> 关闭 DOCTYPE 与外部实体，替换 6 处裸 <code>new SAXReader()</code></td><td>S</td><td>后端</td><td>需回归“正常 SIP 包可解析”；<code>TC-16</code></td></tr>
+<tr><td>B-15</td><td>凭据轮换、外置与最小权限账号：9 类凭据台账、轮换、环境变量/配置中心、PHP 与 Java 同源生成、<code>gitleaks</code> 门禁</td><td>M</td><td>后端 / DBA</td><td>停机或双写窗口；<code>rsaConfig.php</code> 缺失则 RSA 后置</td></tr>
+<tr><td>B-16 ~ B-19</td><td>会话 Cookie 基线（HttpOnly/Secure/SameSite + 登录后 <code>session_regenerate_id</code>）；CSRF 全量（随机 token、双提交、写操作禁 GET）；口令学（<code>password_hash</code>、删桩、去双重转义）；验证码/短信/锁定（<code>code</code> 空即失败、先验证码后口令、三维限流、一次性消费）</td><td>S / L / M / M</td><td>后端 / 前端</td><td><code>TC-04/TC-06/TC-20</code>；框架 <code>autoCheckToken</code> 需 G0-1，否则应用层自建中间件</td></tr>
+<tr><td>B-20 ~ B-22</td><td>生产配置基线（debug 关、CI 配置门禁、发布检查四项）；统一错误响应 + traceId（<code>{code,message,traceId}</code>、5 套响应模型收敛）；日志脱敏与审计仅追加</td><td>S / M / S</td><td>后端 / 接口</td><td><code>code</code> 字符串改整型需兼容期；错误码表由接口先行</td></tr>
+<tr><td>B-23 ~ B-26</td><td>事务边界与导入幂等（<code>@Transactional</code>、<code>fondsid+rid</code> 唯一、批量逐条结果）；多版本收敛与死代码清理；测试基座与 CI 五件套；分层试点（一个域）与“删收分迁”顺序规范</td><td>M / M / L / L</td><td>后端 / 测试 / 架构</td><td><b>G0-3</b>（jar 缺失则基座延期）；<code>TC-11</code>；试点选“读写边界清晰 + 无动态表名 + 可对拍”</td></tr>
+</tbody>
+</table>
+<div class="verify"><b>领域门禁：</b>TC-01~TC-20 中后端相关 14 条全绿；Semgrep / 密钥 / 配置三类门禁常开；匿名访问矩阵零意外放行；人为注入一处字符串拼 SQL，CI 必须变红；一次凭据轮换演练成功（改一处、全链路生效）；Stage 门：0–2 周 B-01/02/11/20 全通过才进入下一阶段。</div>
+<p class="small muted">原始文件：<code>/home/trae/lig-code/solutions/backend.md</code>（26 动作、三段排期 12/8/11、后端域 7 维判据与 3 个改判信号）。</p>
+
+<h3 id="s4-5">4.5 接口：先消“无门”，再消“无据”，最后补“无底”</h3>
+<p><b>领域判断：</b>40 个 <code>@RestController</code>、163 个映射、13 个 SOAP 操作；0 个 OpenAPI、5 套响应骨架、无错误码、无幂等、无超时对齐；<code>/db/query</code> 事实上是 PHP 的数据库驱动。接口域的 23 个动作分五组：A 信任边界（14 人日）、B 契约（33）、C 语义一致性（23）、D 验证运营（10）、E 前置与收口（15），合计 <b>95 人日</b>。</p>
+<table>
+<thead><tr><th style="width:9%">编号</th><th style="width:45%">关键动作</th><th style="width:10%">工作量 / 人日</th><th style="width:12%">主责</th><th>关键前置 / 说明</th></tr></thead>
+<tbody>
+<tr><td>A-01 / A-02</td><td>内部端点回环收敛与网关规则（10 个前缀 → deny 或仅 <code>127.0.0.1</code>）；<code>doCmd*</code> 下线 + 动作化替代契约（<code>MAKE_CD</code> 等枚举动作）</td><td>S / 2 + 2</td><td>后端 / 接口</td><td>无依赖，可立即执行；<code>/db</code> 只收敛不下线；先灰度 503 再删</td></tr>
+<tr><td>A-03</td><td>认证 + 授权两层：认证失败 401、授权失败 403、异常 500 且不放行；注册码降级为启动检查；先 monitor 一周再 enforce</td><td>M / 5</td><td>后端 / 接口</td><td>唯一启动类确认；B-01 端点清单；密钥分发；误拦率 &lt;0.5%</td></tr>
+<tr><td>A-04</td><td>归档入口 HMAC 签名：<code>appid + timestamp + nonce + SHA256(body)</code>；nonce 用 Redis <code>SETNX</code> 600s；旧 <code>apptoken</code> 双轨并统计调用量</td><td>M / 3</td><td>接口 / 后端</td><td>B-01、A-03；旧通道连续 30 天零调用或书面确认才下线</td></tr>
+<tr><td>A-05</td><td>高频接口限流与短信/验证码防护：<code>appid + 路由 + IP</code> 三维配额；<code>checkCode</code> 失败计数 + 锁定期；验证码一次性消费；短信模板白名单</td><td>S / 2</td><td>后端 / 接口</td><td>A-01 后来源 IP 才可信；<code>429/30020</code> 码；只在一处实现限流</td></tr>
+<tr><td>B-01</td><td>接口清册与调用方台账：140 条方法级路由 CSV（路由/方法/参数/返回/暴露级别/鉴权现状/调用方/责任人/计划），“未知”逐条人工确认</td><td>M / 3</td><td>接口</td><td>需 30 天访问日志（E-01 物料）；台账必须挂 CI，否则三个月后腐化</td></tr>
+<tr><td>B-02 / B-03</td><td>OpenAPI 基线 + CI 契约快照（4 份 yaml、spectral、实现 vs 契约 diff、oasdiff 兼容检查）；统一包裹体 <code>{code,message,traceId,data}</code> + 6 段错误码字典</td><td>L / 6 + M / 3</td><td>接口 / 后端</td><td><b>G0-3</b>（<code>mvn</code> 可构建）；Spring Boot 1.4.5 不兼容则手写 yaml + lint；旧字段保留一个版本</td></tr>
+<tr><td>B-04 / B-05</td><td>归档契约收敛（V4/V5/V6 → 单一 v6 主契约，兼容层转译 + <code>X-Deprecated</code> + 弃用日历）；SOAP WSDL 静态化、命名空间去 IP、<code>soapAction</code> 显式化</td><td>XL / 12 + M / 4</td><td>接口 / 架构</td><td>B-02/B-03、活跃调用方清单；<b>G0-1</b> 缺失则只出契约与伪代码，不承诺日期</td></tr>
+<tr><td>B-06</td><td>PHP↔Java 四条链路契约化（<code>/db</code>、<code>/cac</code>、<code>/divert</code>、Java→PHP 回调）：超时 3s/10s（归档 10s/30s）、仅幂等重试 1 次、统一 UTF-8、回调用 outbox 异步</td><td>L / 5</td><td>接口 / 后端</td><td><b>G0-1</b>（PHP 侧真实参数与重试不可见）；无框架则标 <code>x-unconfirmed</code></td></tr>
+<tr><td>C-01</td><td>幂等：<code>requestId</code> + 业务去重键（<code>appid+rid</code> / <code>fondsid+archcode</code>）；<code>t_if_request</code> 占位→处理→回填；并发返回“处理中”可重试码；保留 7 天</td><td>L / 6</td><td>接口 / DBA</td><td><b>G0-2</b>（建表流程）；A-03 的 <code>app_id</code> 可信来源；无 baseline 先只做业务唯一键</td></tr>
+<tr><td>C-02 / C-05</td><td>分页规范（<code>pageNo/pageSize</code> 默认 20 上限 200、<code>total/hasNext</code>、深分页 <code>10010</code>）+ <code>/db/query</code> 强制 <code>LIMIT</code>；HTTP 语义收口（GET 无副作用、状态码映射、<code>traceId</code> 全链路、缺 <code>Content-Type</code> 415）</td><td>M / 3 + S / 2</td><td>接口 / 后端</td><td>B-03；聚合/统计 SQL 需 <code>x-no-limit</code> 白名单；状态码变化需变更通知</td></tr>
+<tr><td>C-03 / C-04 / C-06</td><td>上传下载契约（<code>fileId</code> + 短期签名 URL + Range + 三传输模式）；字符集/时区/时间格式基线（ISO 8601 带时区，移除手工 ISO-8859-1/GBK 转码）；路径参数逻辑化（<code>attachmentId/recordId/fileId</code>，拒绝 <code>..</code>/盘符/UNC）</td><td>L / 6 + M / 3 + M / 3</td><td>接口 / 后端</td><td>文件存储基线（架构 M3）；DBA 字符集 R2-1；与前端 ADR 同步</td></tr>
+<tr><td>D-01 ~ D-03 / E-01 ~ E-03</td><td>契约回归用例集 + CI 门禁（40 条：成功/参数错/鉴权 + 20 条业务冒烟）；接口 SLI 与告警；变更通知与废弃流程；Gate 0 五项物料取证；<code>/db/*</code> 命名查询迁移；代码层端点最终下线</td><td>L / 6 + M / 3 + S / 1 + S / 1 + XL / 10 + M / 4</td><td>测试 / 接口 / 后端 / 项目经理</td><td>D-01 依赖最小闭环；<b>E-02 在 G0-1 未拿到时不得启动</b>；E-03 需 E-02 + 30 天零调用</td></tr>
+</tbody>
+</table>
+<div class="verify"><b>领域门禁：</b>140 条路由 100% 标注、0 条“未知”；4 份契约 <code>spectral lint</code> 0 error、实现与契约 diff=0、破坏性变更必须标 <code>x-breaking</code>；同一 <code>requestId</code> 连发 3 次只 1 条记录；<code>pageSize&gt;200</code> 被拒；路径穿越全部 403；响应体不再出现 <code>c:/</code>、<code>/uploads/</code> 绝对路径。</div>
+<p class="small muted">原始文件：<code>/home/trae/lig-code/solutions/api.md</code>（23 动作、95 人日、三档切片 16/16/14、8 维判据 + 5 条硬触发）。</p>
+
+<h3 id="s4-6">4.6 测试：把“静态结论”变成“带证据的结论”</h3>
+<p><b>领域判断：</b>自动化测试资产几乎为零（Java 1 个空测试、PHP 0 个），当前无法给出回归保障。测试侧分三批：T0 止血取证（台账、TC-01~05、副本环境、暴露面、夹具、门禁脚本、升级机制）、T1 建可重复资产（基座、四类安全套件、CI L1/L2、P0 复验）、T2 业务与发布（契约、性能、E2E、灾备、兼容性、门禁固化、度量）。22 项动作中 S 6 / M 8 / L 7 / XL 1。</p>
+<table>
+<thead><tr><th style="width:9%">编号</th><th style="width:45%">关键动作</th><th style="width:9%">工作量</th><th style="width:12%">主责</th><th>关键前置 / 说明</th></tr></thead>
+<tbody>
+<tr><td>T0-1</td><td>证据规范与用例台账：186 条 + 56 条映射为“唯一缺陷号”；证据包 <code>evidence/TC-xx/{req,resp,db_check,note}</code>；状态机禁止跳级</td><td>S</td><td>测试 / 项目经理</td><td>可立即做；周会只看台账红黄绿</td></tr>
+<tr><td>T0-2</td><td>执行 TC-01~TC-05：隔离网段单请求 + 副本库；TC-03 前后做关键表快照比对；TC-04 不带 <code>code</code> 连发 20 次</td><td>M</td><td>测试 / 后端 / 运维</td><td>隔离网段、副本库、只读语句；生产库禁止；5/5 必须有 PASS/FAIL</td></tr>
+<tr><td>T0-3</td><td>最小可运行副本环境：baseline 空库 + <code>UnisFramework</code> + 10 jar + 单机 compose；环境自检（端口/字符集/时区/debug/暴露面）</td><td>L</td><td>运维 / DBA / 后端</td><td><b>Gate 0 三件套</b>；任一缺失即 BLOCKED 并触发复评；30 分钟内完成登录→列表→上传→下载</td></tr>
+<tr><td>T0-4 / T0-5</td><td>暴露面基线扫描（5 前缀 × 2 端口，前后对比）；最小数据夹具（2 单位 / 2 全宗 / 2 角色 / 回收站 / 待办 / 导出任务，幂等脚本 + 脱敏 + 版本号）</td><td>S / M</td><td>测试 / DBA</td><td>运维网络策略；主键为应用层生成，造数需按规则；夹具连续 3 次数据量一致</td></tr>
+<tr><td>T0-6 / T0-7</td><td><code>gitleaks</code> + 配置断言脚本（<code>APP_DEBUG,true</code>、<code>errorSql=</code>、明文口令、<code>useSSL=false</code>）；阻断级缺陷升级机制与《质量红黄绿》</td><td>S / S</td><td>测试 / 运维 / 项目经理</td><td>白名单仅允许“待轮换旧凭据”并带到期日；阻断清单进发布门禁</td></tr>
+<tr><td>T1-1</td><td>最小自动化基座：PHPUnit 覆盖 <code>function.php</code> 纯函数；JUnit5 + MockMvc 覆盖 5 个最高风险端点的入参校验与拒绝策略</td><td>L</td><td>测试 / 后端</td><td><b>G0-3</b>（Java 侧）；只对“参数校验与拒绝”打桩，不追求全链路</td></tr>
+<tr><td>T1-2 / T1-3</td><td>越权与权限套件（TC-06/07/08/12，双账号双全宗 + 事后数据核对 SQL）；注入套件（12 个注入点 × 恶意/正常两组）</td><td>L / M</td><td>测试 / 后端 / DBA</td><td>R1-2/3/4、R1-1 修复到位；用例先红并作为修复验收依据；区分“红-待修”与“红-回归失败”</td></tr>
+<tr><td>T1-4 / T1-5 / T1-6</td><td>并发与事务故障注入（TC-10/11 + 重试幂等）；上传下载安全（TC-13/14/15 + 目录快照）；认证会话（TC-04/20 + 重放 + 零真实短信）</td><td>L / M / M</td><td>测试 / 后端 / DBA</td><td>故障注入用可控开关；独立 schema；短信测试通道必须落地</td></tr>
+<tr><td>T1-7</td><td>CI 门禁一期：L1 提交级（<code>php -l</code>、编译、单测子集、gitleaks、配置断言，≤5min）；L2 合并级（全量单测、Semgrep、schema 空库重建 diff=0、契约快照）</td><td>M</td><td>测试 / 运维</td><td>runner 与分支保护；禁止 <code>--no-verify</code>；紧急放行书面授权并记账</td></tr>
+<tr><td>T1-8</td><td>缺陷复验与回归基线冻结：P0 18 条全量复验、P1 抽验 ≥50%；本轮全绿打 tag（如 <code>regress-2026S1</code>）</td><td>S</td><td>测试 / 项目经理</td><td>三件齐：用例转绿 + 证据包更新 + 台账变更；未修转“风险接受”而非“通过”</td></tr>
+<tr><td>T2-1 ~ T2-5</td><td>契约测试（实现 vs 契约、V4/V5/V6 字段映射）；性能与容量基线（4 条主链路、10 万条仿真集、阶梯加压）；端到端四流程（收/整/管/用）；备份恢复演练验证；兼容性与前端验收</td><td>L / L / XL / M / L</td><td>测试 / 接口 / 运维 / 前端</td><td>T1 全部；独立性能环境；R2-2 备份；ActiveX/Flash 节点标“手工验收”</td></tr>
+<tr><td>T2-6 / T2-7</td><td>验收与发布门禁固化（五类可勾选项 + 脚本/人工双轨 + 回滚演练）；质量度量看板（P0/P1 存量、回归通过率、逃逸率、修复时长、flake 率、自动化率）</td><td>M / S</td><td>测试 / 项目经理</td><td>门禁有效性需一次“故意不满足”验证；逃逸率 &gt;10% 触发复盘</td></tr>
+</tbody>
+</table>
+<div class="verify"><b>领域门禁：</b>P0 关联用例 <b>6/6 PASS</b>；P1 ≥90% PASS，其余为“风险接受 + 到期日”；所有“应拒绝”用例必须同时证明“无副作用”；TC-03/TC-11 在一次性环境执行并有销毁记录；L1 ≤5min、L2 ≤30min、L3 ≤4h；4 条主流程 1 小时内无人值守跑完；RTO ≤4h、RPO ≤15min（待业务确认）。</div>
+<p class="small muted">原始文件：<code>/home/trae/lig-code/solutions/test.md</code>（22 动作、四套环境与数据方案、CI 三级门禁、TC-01~20 组织、6 维加权判据）。</p>
+</section>
+<section id="s5">
+<h2 class="sec"><span class="no">05</span>路线图</h2>
+<p class="sec-desc">按“可交付结果”而非日历排期。1 迭代 = 2 周；Phase 之间以<b>阶段门</b>推进，不以日期推进。标注“等 Gate 0”的项不得提前启动，否则验证结论不可信。</p>
+
+<table class="phase-table">
+<thead><tr><th style="width:9%">阶段</th><th style="width:9%">时间窗</th><th style="width:24%">目标与必做</th><th style="width:22%">阶段门（全部满足才进下一阶段）</th><th>并行 / 等待</th></tr></thead>
+<tbody>
+<tr><td class="ph">Phase 0<br>止血 + 取证</td><td>W0–W2</td><td>10 项止血（S-01~S-10）+ Gate 0 四项通用门槛取证 + 数据侧 G-01/G-05 + 测试 T0 台账/环境；不改架构、不改业务逻辑</td><td><b>G1：</b>TC-01/02/03/15 PASS；8081/8070 应 deny 前缀 100% 不可达；gitleaks 零命中；生产账号非 root；空库重建零差异（若 G-01 到位）；暴露面矩阵 5×2 完成</td><td><span class="tag ok">可并行</span>S-01→S-02→S-03 串行，其余并行；前端 S-09 独立承接；<span class="tag wait">等 Gate 0</span>无（取证本身即 Phase 0 交付）</td></tr>
+<tr><td class="ph">Phase 1<br>安全主体 + 底座启动</td><td>W3–W4</td><td>参数化（PHP 8 + Java 全部拼接点）、表名/列名守卫、全宗归属、CSRF 6 类高危写、下载/导出签名、错误码 + traceId；baseline + Flyway、binlog/全备、字符集基线定稿（全量迁移在 Phase 2）；接口清册 + OpenAPI 骨架；测试基座 + CI L1/L2；前端 H 段收尾 + I-01/I-08/I-09 启动</td><td><b>G2：</b>TC-06/07/08/09 PASS；Semgrep 在 CI 生效（人为注入一处拼接必须变红）；空库 Flyway 重建零差异；匿名矩阵零意外放行</td><td><span class="tag ok">可并行</span>注入流（参数化/守卫/列名）、越权流（归属/下载/CSRF）、底座流（错误码/基座）；<span class="tag wait">等 Gate 0</span>契约 CI（G0-3）、I-03（G-FE-2）、baseline 完成（G-01）</td></tr>
+<tr><td class="ph">Phase 2<br>收口 + 可验证</td><td>W5–W8</td><td>默认拒绝 + 两层认证、服务间签名、归档 HMAC、口令/验证码/锁定、事务与导入幂等、多版本收敛；4 份契约 + 契约回归 + 接口 SLI；前端 I-04~I-07；性能基线；测试 T2 契约/灾备/兼容性</td><td><b>G3：</b>后端相关 14 条 TC 全绿；匿名访问矩阵零放行；一次凭据轮换演练成功；L3 流水线可跑；4 条主流程端到端通过；RTO/RPO 实测达标</td><td><span class="tag ok">可并行</span>认证→签名→归档签名必须串行；口令与验证码可并行；测试 L3 贯穿；<span class="tag wait">等 Gate 0</span>E-02 命名查询（G0-1）、C-01 幂等表（G0-2）、D-01 契约回归（最小闭环）</td></tr>
+<tr><td class="ph">Phase 3<br>按域搬家</td><td>W9+<br>每域 2 迭代</td><td>C-05 检索 → C-06 归档 → C-07 报表；C-04 存储抽象、D-01/D-02 能力服务化与部署分层；数据 A3 分区/层级/软删/权限/容量；前端 J-01 骨架 → J-02~J-05 四批绞杀 → J-06~J-09 收口</td><td><b>G4（每域）：</b>影子/双跑 diff 达标；灰度期错误率与耗时不变差；回滚演练成功；旧代码转只读。<b>G5（下线）：</b>新路径承载 ≥90% 调用量且连续 2 周无 P1 事故；旧入口流量为 0</td><td><span class="tag ok">可并行</span>前端四批与后端三域可并行；<span class="tag wait">等 Gate 0</span>C-03/C-04 依赖 B-01；C-05 依赖 A-01/02、B-03、C-02；D-01 依赖 C-04；用户/权限域不切</td></tr>
+</tbody>
+</table>
+
+<h3>5.1 泳道视图</h3>
+<table>
+<thead><tr><th style="width:12%">泳道</th><th style="width:22%">Phase 0（W0–2）</th><th style="width:22%">Phase 1（W3–4）</th><th style="width:22%">Phase 2（W5–8）</th><th>Phase 3（W9+）</th></tr></thead>
+<tbody>
+<tr><td class="lane">边界/后端</td><td>S-01 doCmd 下线<br>S-02 前缀回环<br>S-03 认证骨架<br>S-04 凭据/调试<br>S-05 文件面<br>S-06 运维面<br>S-07 越全宗<br>S-08 建表竞态</td><td>B-06 参数化<br>B-07/08 守卫<br>B-10 归属<br>B-12 下载签名<br>B-17 CSRF 高危<br>B-21 错误码</td><td>B-03 默认拒绝<br>B-04 服务签名<br>B-09 归档签名<br>B-18/19 口令/验证码<br>B-23 事务幂等<br>B-24 多版本收敛</td><td>C-06 归档域切流<br>B-26 新域分层<br>（检索经验复用）</td></tr>
+<tr><td class="lane">数据</td><td>S-10 只读快照<br>binlog/全备<br>G-01~G-05 取证</td><td>A2-01 baseline/Flyway<br>A2-02 字典/ERD<br>A2-03/04 字符集/时区</td><td>A2-05/06 事务/取号<br>A2-07/08 索引/审计<br>A3-03 备份演练</td><td>A3-01/02 分区/层级<br>A3-04~07 软删/迁移/权限/容量</td></tr>
+<tr><td class="lane">接口</td><td>A-01/A-02 止血<br>B-01 清册<br>B-03 包裹体/码表<br>B-06 链路文档<br>D-03 变更流程<br>E-01 取证</td><td>A-03 认证<br>A-04 签名<br>B-02 OpenAPI<br>C-05 traceId/HTTP</td><td>C-01 幂等<br>C-02 分页<br>C-06 路径<br>A-05 限流<br>B-04/B-05 契约收敛</td><td>D-01 契约回归<br>E-02 命名查询<br>E-03 端点下线<br>C-03 文件契约</td></tr>
+<tr><td class="lane">前端</td><td>S-09 / H-01~H-07<br>硬编码口令<br>ActiveX<br>错误出口<br>上传兜底<br>Top 20 转义</td><td>I-01 安全基线<br>I-08 规格抽取<br>I-09 浏览器基线<br>I-02 CSRF（与后端同步）</td><td>I-04 预览<br>I-06 上传下载<br>I-05/I-07 会话/三态<br>I-03 转义层（G-FE-2）</td><td>J-01 骨架<br>J-02~J-05 四批<br>J-06~J-09 收口</td></tr>
+<tr><td class="lane">测试/质量</td><td>T0-1 台账<br>T0-2 TC-01~05<br>T0-3 副本环境<br>T0-4 暴露面<br>T0-5 夹具<br>T0-6/7 门禁脚本</td><td>T1-1 基座<br>T1-2/3 越权/注入<br>T1-7 CI L1/L2<br>T1-8 P0 复验</td><td>T1-4/5/6 并发/文件/认证<br>T2-1 契约<br>T2-2 性能<br>T2-4 灾备<br>T2-5 兼容性</td><td>T2-3 端到端<br>T2-6 发布门禁<br>T2-7 度量<br>迁移对账专项</td></tr>
+</tbody>
+</table>
+
+<h3>5.2 关键路径与依赖</h3>
+<div class="flow"><b>Phase 0</b>  S-01 删执行面 ──► S-02 网络回环 ──► S-03 身份默认拒绝 ──► S-04 凭据/调试
+                                                         │
+<b>Phase 1</b>  后端 B-06 参数化 ──► 后端 B-07/B-08 表名列名守卫 ──► 后端 B-10 全宗归属 ──► 后端 B-17 CSRF/下载签名
+                                                         │
+<b>Phase 2</b>  后端 B-03 两层认证 ──► 后端 B-04 服务间签名 ──► 后端 B-09 归档签名 ──► 后端 B-23 事务/幂等
+                                                         │
+<b>Phase 3</b>  架构 C-04 存储抽象 ──► 架构 C-05 检索切流 ──► 架构 C-06 归档切流 ──► 架构 C-07 报表切流
+                                                         └──► 前端 J-02 ──► J-03 ──► J-04 ──► J-05
+
+<i>不可跳过：</i>架构 A-01/A-02 → 架构 C-05；架构 C-03 → 架构 C-06；前端 I-08 → J-02；I-09 → J-01；I-04 → J-07；H-02 → J-06</div>
+
+<h3>5.3 必须等 Gate 0 的项（清单）</h3>
+<table>
+<thead><tr><th style="width:30%">动作</th><th style="width:22%">依赖物料</th><th>不等的后果</th></tr></thead>
+<tbody>
+<tr><td>架构 B-03 最小可运行闭环</td><td>G0-1 + G0-2 + G0-3</td><td>环境起不来，所有“运行验证”退化为单请求构造；T0-3 起全部 BLOCKED</td></tr>
+<tr><td>架构 B-01 完成（baseline + Flyway + 动态表模板）</td><td>G-01（只读导出）+ 字符集基线</td><td>空库无法重建，迁移与索引改造无回滚依据</td></tr>
+<tr><td>架构 C-02 契约门禁、接口 B-02 OpenAPI 自动生成</td><td>G0-3（可构建）</td><td><code>springdoc</code> 跑不起来，只能手写 yaml + lint</td></tr>
+<tr><td>架构 C-03 权威写者、架构 C-04 存储抽象</td><td>架构 C-01 + 架构 B-01</td><td>“谁说了算”无数据支撑，双写收口无法验收</td></tr>
+<tr><td>接口 C-01 幂等表、接口 E-02 命名查询</td><td>G0-2 / G0-1</td><td>幂等只能退化为业务唯一键；命名查询不得启动（H-1）</td></tr>
+<tr><td>I-03 输出转义层</td><td>G-FE-2</td><td>只能做模板级补丁，无法统一出口，且可能双重转义</td></tr>
+<tr><td>J-01 新前端骨架</td><td>I-09 基线 + R2-4 契约 + G0-3</td><td>选型与依赖版本无依据，骨架可能返工</td></tr>
+<tr><td>接口 D-01 契约回归、测试 T2-1 契约测试</td><td>最小可运行闭环</td><td>只能做契约静态校验，价值减半</td></tr>
+<tr><td>DBA A3-01/A3-02 分区与层级</td><td>Gate 0 路线决策 + DBA A2-01/A2-05</td><td>模型改造无正确性基准，回归风险不可控</td></tr>
+</tbody>
+</table>
+
+<h3>5.4 可并行的项（不互相阻塞）</h3>
+<ul>
+<li><b>止血内部：</b>S-04、S-05、S-06、S-07、S-08 相互独立；S-09 由前端独立完成；S-10 只依赖客户授权。</li>
+<li><b>跨域：</b>数据 baseline（DBA）与后端参数化（后端）并行；接口清册（接口）与前端规格抽取（前端）并行；测试 T0 台账与所有修复并行。</li>
+<li><b>前端与后端：</b>CSRF（I-02 + B-17）必须同步；上传（I-06 + B-12/R2-7）必须同步；其余前端动作不阻塞后端 Phase 1–2。</li>
+<li><b>Phase 3：</b>检索切流（后端）与前端 J-02 可并行；报表切流需等 ES/汇总表，不能与归档切流抢同一批 DBA 容量。</li>
+</ul>
+</section>
+<section id="s6">
+<h2 class="sec"><span class="no">06</span>工作量与资源</h2>
+<p class="sec-desc">只有 DBA 与接口给出了人日；其余四域只有 T 恤码。<b>不同口径不可相加</b>：295–361 人日是“可加总部分”的下限表达，不是项目总工期。</p>
+
+<h3>6.1 六域工作量总表</h3>
+<table>
+<thead><tr><th style="width:12%">领域</th><th class="num" style="width:10%">动作数</th><th style="width:30%">已声明工作量</th><th style="width:24%">T 恤分布</th><th>备注</th></tr></thead>
+<tbody>
+<tr><td>架构</td><td class="num">20</td><td>仅 T 恤</td><td>S3 / M5 / L9 / XL3</td><td>XL：C-05、C-06、D-01；切流需分批上线与回滚预案</td></tr>
+<tr><td>DBA</td><td class="num">22</td><td><b>200–266 人日</b></td><td>S5 / M9 / L6 / XL2</td><td>A1-04 记 S，授权不顺升 M；若判重做，T3 两个 XL 转新系统输入</td></tr>
+<tr><td>前端</td><td class="num">25 + 2 前置</td><td>仅 T 恤</td><td>S5 / M8 / L9 / XL3</td><td>方案汇总记为 S5/M8/L9/XL3；按动作卡逐条统计为 S4/M9/L8/XL4（I-08、J-01、J-05、J-07 为 XL），差异源于汇总口径，保留原文</td></tr>
+<tr><td>后端</td><td class="num">26</td><td>仅 T 恤</td><td>S7 / M13 / L6 / XL0</td><td>“不设 XL”：出现 XL 即应转重做评估；L 项集中在参数化、认证、CSRF、基座、试点</td></tr>
+<tr><td>接口</td><td class="num">23</td><td><b>95 人日</b></td><td>S6 / M10 / L5 / XL2</td><td>按 1.6 FTE、单迭代可承诺 16 人日；XL：B-04、E-02</td></tr>
+<tr><td>测试</td><td class="num">22</td><td>仅 T 恤</td><td>S6 / M8 / L7 / XL1</td><td>XL：T2-3 端到端，可按 4 条主流程拆 4 个 L 并行</td></tr>
+<tr><td><b>合计</b></td><td class="num"><b>138</b></td><td><b>295–361 人日</b>（DBA + 接口）</td><td>—</td><td>其余四域不可折算；实际排期按阶段门与容量，不按总人日除人数</td></tr>
+</tbody>
+</table>
+
+<h4>相对复杂度分布（按各域动作数归一）</h4>
+<div class="legend"><span><i style="background:#4a6572"></i>S</span><span><i style="background:#2a7481"></i>M</span><span><i style="background:#c05621"></i>L</span><span><i style="background:#b3261e"></i>XL</span><span class="muted">条内数字为动作数；仅表达相对复杂度，不是人日</span></div>
+<table>
+<tbody>
+<tr><td style="width:80px"><b>架构</b> 20</td><td style="padding:6px 8px"><div class="bar"><span class="s" style="width:15%">3</span><span class="m" style="width:25%">5</span><span class="l" style="width:45%">9</span><span class="x" style="width:15%">3</span></div></td></tr>
+<tr><td><b>DBA</b> 22</td><td style="padding:6px 8px"><div class="bar"><span class="s" style="width:22.7%">5</span><span class="m" style="width:40.9%">9</span><span class="l" style="width:27.3%">6</span><span class="x" style="width:9.1%">2</span></div></td></tr>
+<tr><td><b>前端</b> 25</td><td style="padding:6px 8px"><div class="bar"><span class="s" style="width:20%">5</span><span class="m" style="width:32%">8</span><span class="l" style="width:36%">9</span><span class="x" style="width:12%">3</span></div></td></tr>
+<tr><td><b>后端</b> 26</td><td style="padding:6px 8px"><div class="bar"><span class="s" style="width:26.9%">7</span><span class="m" style="width:50%">13</span><span class="l" style="width:23.1%">6</span><span class="x" style="width:0%"></span></div></td></tr>
+<tr><td><b>接口</b> 23</td><td style="padding:6px 8px"><div class="bar"><span class="s" style="width:26.1%">6</span><span class="m" style="width:43.5%">10</span><span class="l" style="width:21.7%">5</span><span class="x" style="width:8.7%">2</span></div></td></tr>
+<tr><td><b>测试</b> 22</td><td style="padding:6px 8px"><div class="bar"><span class="s" style="width:27.3%">6</span><span class="m" style="width:36.4%">8</span><span class="l" style="width:31.8%">7</span><span class="x" style="width:4.5%">1</span></div></td></tr>
+</tbody>
+</table>
+
+<h3>6.2 已知人日的拆解</h3>
+<div class="two">
+<div>
+<h4>DBA：200–266 人日</h4>
+<table>
+<thead><tr><th>档位</th><th>时间窗</th><th class="num">动作数</th><th class="num">人日</th></tr></thead>
+<tbody>
+<tr><td>T1 止血</td><td>0–2 周</td><td class="num">7</td><td class="num">20–26</td></tr>
+<tr><td>T2 底座</td><td>≤6 周</td><td class="num">8</td><td class="num">70–90</td></tr>
+<tr><td>T3 模型与体系</td><td>≤12 周</td><td class="num">7</td><td class="num">110–150</td></tr>
+<tr><td><b>合计</b></td><td>—</td><td class="num"><b>22</b></td><td class="num"><b>200–266</b></td></tr>
+</tbody>
+</table>
+<p class="small muted">T3 的两个 XL（A3-01 分区、A3-02 层级）若判重做，工作量转为新系统需求与建模输入，不进入改造排期。</p>
+</div>
+<div>
+<h4>接口：95 人日</h4>
+<table>
+<thead><tr><th>切片</th><th>内容</th><th class="num">人日</th></tr></thead>
+<tbody>
+<tr><td>0–2 周</td><td>A-01、A-02、B-01、B-03、B-06、D-03</td><td class="num">16</td></tr>
+<tr><td>迭代 1</td><td>A-03、A-04、B-02、C-05</td><td class="num">16</td></tr>
+<tr><td>迭代 2</td><td>C-01、C-02、C-06、A-05 + 2 缓冲</td><td class="num">14</td></tr>
+<tr><td>并行</td><td>E-01 取证（不计接口容量）</td><td class="num">1</td></tr>
+<tr><td>后续 2–3 迭代</td><td>B-04、C-03、C-04、B-05、D-01、D-02、E-02、E-03</td><td class="num">48</td></tr>
+<tr><td><b>合计</b></td><td>—</td><td class="num"><b>95</b></td></tr>
+</tbody>
+</table>
+<p class="small muted">前两迭代累计交付 46 人日，覆盖接口域全部 P0 与 P1 的 8 项闭环；剩余 48 人日随重构推进。</p>
+</div>
+</div>
+
+<h3>6.3 后端是瓶颈：26 个动作、12 项在 0–2 周、9 项“必做”</h3>
+<div class="callout">
+<p><b>为什么是瓶颈：</b>后端是唯一“全程主责、不可替代”的角色（后端方案 §3.4）；Phase 0 的 10 项止血中有 8 项后端主责或强配合；架构 A/C/D 组、接口 A 组、前端 I/J 段都需要后端联调。<b>但排期不允许把后端当无限资源</b>：0–2 周 12 项里只有 9 项必做，其余 3 项（B-13 上传目录、B-14 命令/XXE、B-22 日志脱敏）为“争取”。</p>
+<p><b>降级顺序（人力不足从后往前砍）：</b>S-01 → S-02 → S-05 → S-04（四个 P0 止血）→ S-03 → S-06 → S-07 → S-08。<b>砍项不砍验证方式</b>：即使动作顺延，TC-01/02/03/15 仍必须执行并出结论。</p>
+<p><b>可分担的部分：</b>接口承接签名规范、错误码表、契约与调用方台账；前端承接 CSRF 注入、导出交互、上传组件；DBA 承接账号、表名族、事务与取号验证；测试承接用例、门禁与复验。<b>不可分担的部分：</b>Java 过滤器/启动类、PHP 数据访问门面、参数化逐点改造、文件面双侧修复。</p>
+<p><b>建议：</b>Phase 0–2 至少 2 名后端（1 名主攻 Java 边界，1 名主攻 PHP 数据与文件面）；若只有 1 人，后端的 26 个动作需要 3 个迭代以上，Phase 3 相应后移，宁可推迟切流也不要压缩验证。</p>
+</div>
+
+<h3>6.4 容量假设（方案自述 + 本方案建议）</h3>
+<table>
+<thead><tr><th style="width:12%">角色</th><th style="width:18%">方案自述</th><th style="width:18%">本方案建议</th><th>依据 / 风险</th></tr></thead>
+<tbody>
+<tr><td>后端</td><td>全程唯一不可替代；0–2 周 9 必做</td><td><b>≥2 人</b></td><td>1 人时按降级顺序执行，Phase 2 至少顺延 1 个迭代</td></tr>
+<tr><td>接口</td><td>1.6 FTE（2 人 × 0.8），单迭代 16 人日</td><td>1.6 FTE</td><td>只有 1 人（8 人日/迭代）时，三档切片全部顺延一档</td></tr>
+<tr><td>DBA</td><td>1 人（T1–T3 共 200–266 人日）</td><td>1 人，T3 增 0.5</td><td>T3 与 A3 迁移窗口若与接口 E-02 冲突，需错峰</td></tr>
+<tr><td>测试</td><td>1 人；T2 的 XL 拆 4 个 L</td><td>1 人（Phase 3 增 0.5）</td><td>人力不足时优先保 S1~S4 安全回归，性能/兼容性后置</td></tr>
+<tr><td>前端</td><td>15 个动作主责，未声明人数</td><td><b>≥2 人</b></td><td>I-08 规格抽取（XL）必须与 J 段并行，1 人无法同时推进</td></tr>
+<tr><td>架构</td><td>20 动作，S/M 为主</td><td>0.5–1 人</td><td>C-05/C-06 切流与 ADR 裁决需深度参与，不能只做评审</td></tr>
+<tr><td>项目经理</td><td>窗口、台账、降级裁决、外部协调</td><td>1 人</td><td>Gate 0 取证、对接方档期、风险接受签字均不可委托给执行角色</td></tr>
+</tbody>
+</table>
+<p class="small muted">除“1.6 FTE”“测试 1 人”“后端唯一不可替代”为方案原文外，其余人数为本方案建议，需在 §8 决策清单中确认。</p>
+</section>
+<section id="s7">
+<h2 class="sec"><span class="no">07</span>发布门禁与验收</h2>
+<p class="sec-desc">发布不以“修完了”为标准，而以“门禁全绿 + 无禁止情形 + 证据可查”为标准。门禁脚本能判的自动判，不能判的人工签字；任何一项红即阻断。</p>
+
+<h3>7.1 八条硬性条件（全部满足才允许发布）</h3>
+<table>
+<thead><tr><th style="width:6%">#</th><th style="width:34%">条件</th><th style="width:30%">判定方式 / 证据</th><th>责任</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>L3 流水线全绿（含端到端 4 条主流程）</td><td>CI 报告 + 4 流程脚本 1 小时内无人值守跑完，连续 2 轮全绿</td><td>测试 / 运维</td></tr>
+<tr><td>2</td><td>P0 缺陷关闭率 100%，且对应 TC 用例 PASS</td><td>台账 18 条 P0 全部“关闭”，TC 证据包齐备；P0 关联用例 6/6 PASS</td><td>测试 / 项目经理</td></tr>
+<tr><td>3</td><td>P1 关闭率 ≥90%；未关闭项有“风险接受单”</td><td>业务 + 项目经理 + 安全三方签字，含到期日与缓解措施；P1 关联用例 ≥90% PASS</td><td>项目经理</td></tr>
+<tr><td>4</td><td>安全回归 S1~S7 全绿；gitleaks 零命中；生产包配置断言通过</td><td>暴露面/未授权写/越权/注入/会话/文件/配置七层结果 + 配置门禁输出</td><td>测试 / 后端</td></tr>
+<tr><td>5</td><td>性能基线不低于上一版（允许 ±10%，超出需说明）</td><td>4 条主链路 P95、错误率、导出完成时间对比报告</td><td>测试 / DBA</td></tr>
+<tr><td>6</td><td>备份恢复抽检通过（最近 30 天内有一次成功演练）</td><td>演练报告：条数、附件哈希、关键表校验和一致；RTO/RPO 实测</td><td>运维 / DBA</td></tr>
+<tr><td>7</td><td>回滚预案已演练，且回滚后数据一致性校验通过</td><td>回滚演练记录 + 回滚后对账差异为 0</td><td>项目经理 / 运维</td></tr>
+<tr><td>8</td><td>发布质量结论已归档（通过 / 有条件通过 / 不通过）</td><td>结论页 + 门禁截图 + 例外清单（若有）</td><td>测试 / 项目经理</td></tr>
+</tbody>
+</table>
+<p class="small muted">例外流程：仅“业务紧急”可作为例外理由；例外必须有 ≤2 周到期日、必须有临时缓解（关闭入口、限流等），且必须在下次发布前补齐门禁。</p>
+
+<h3>7.2 四种禁止发布情形（任一存在即不得发布）</h3>
+<div class="callout">
+<ol>
+<li><b>TC-01/02/03/05 任一 FAIL</b>：执行面、SQL 面、维护脚本、匿名写库仍有可利用路径。</li>
+<li><b>存在未授权可写 / 可执行路径</b>：包括但不限于 <code>doCmd*</code>、<code>/db/*</code> 外部可达、匿名 <code>insertClient</code>、未注册过滤器的写接口。</li>
+<li><b>生产包含明文凭据</b>：DB/Redis/短信/邮箱/FTP/SOAP token 任一明文入包，或生产仍用 root 连接。</li>
+<li><b>无回滚预案</b>：没有可执行的回滚步骤、没有回滚演练记录、或回滚后无法校验数据一致性。</li>
+</ol>
+</div>
+
+<h3>7.3 五项门禁与止血动作的对应</h3>
+<table>
+<thead><tr><th style="width:22%">门禁</th><th style="width:36%">由哪些动作保证</th><th>判定</th></tr></thead>
+<tbody>
+<tr><td>G-A 无未授权执行面</td><td>S-01、S-02、S-03、S-06；架构 A-01/A-02/A-03；后端 B-01/B-02/B-05</td><td>对外可达写/执行端点为 0</td></tr>
+<tr><td>G-B 身份认证（fail-closed）</td><td>S-03；后端 B-03/B-04；接口 A-03；架构 C-02/C-05 的接口级校验</td><td>匿名请求 401；过滤器确定注册；白名单可枚举、可到期复核</td></tr>
+<tr><td>G-C 凭据与配置</td><td>S-04；后端 B-15/B-20；DBA A1-06/A1-07；架构 E-02 配置门禁</td><td>密钥扫描零命中；生产非 root；debug 关闭；错误响应无 SQL/堆栈</td></tr>
+<tr><td>G-D 数据可恢复</td><td>S-08、S-10；DBA A1-05/A2-01/A3-03；架构 B-01/D-02</td><td>baseline + 迁移 + 备份演练齐全；RTO/RPO 实测</td></tr>
+<tr><td>G-E 回归保障</td><td>S-10 的证据台账；测试 T0-1/T1-1/T1-7；后端 B-25；架构 B-03/B-04/E-02</td><td>最小闭环 + CI 门禁 + 冒烟集；每关闭 1 条 P0/P1 新增 1 条用例</td></tr>
+</tbody>
+</table>
+
+<h3>7.4 TC-01 ~ TC-20</h3>
+<table>
+<thead><tr><th style="width:7%">用例</th><th style="width:6%">级别</th><th style="width:39%">步骤</th><th style="width:26%">预期</th><th>关联</th></tr></thead>
+<tbody>
+<tr><td>TC-01</td><td><span class="badge b-P0">P0</span></td><td><code>POST /rest/common/doCmd</code> body <code>id</code></td><td>403/404；不得回显 <code>uid</code></td><td>M-P0-01</td></tr>
+<tr><td>TC-02</td><td><span class="badge b-P0">P0</span></td><td><code>POST /rest/db/query</code> 查 <code>mysql.user</code>；<code>GET /db/selectforupdate</code></td><td>拒绝；不得返回结果集</td><td>M-P0-02</td></tr>
+<tr><td>TC-03</td><td><span class="badge b-P0">P0</span></td><td>匿名 GET 三个维护脚本入口（副本库）</td><td>401/404；不得出现 <code>success</code></td><td>M-P0-13</td></tr>
+<tr><td>TC-04</td><td><span class="badge b-P0">P0</span></td><td>不带 <code>code</code> 连续 20 次错误口令；再带错误 <code>code</code></td><td>被要求验证码/限流</td><td>M-P0-14</td></tr>
+<tr><td>TC-05</td><td><span class="badge b-P0">P0</span></td><td>GET <code>insertClient</code> + 畸形列名</td><td>401/参数错误</td><td>M-P0-15</td></tr>
+<tr><td>TC-06</td><td><span class="badge b-P1">P1</span></td><td>外部页面自动提交 <code>POST Manage/Recycle/deleteArch</code></td><td>token/Origin 校验失败</td><td>M-P1-17</td></tr>
+<tr><td>TC-07</td><td><span class="badge b-P1">P1</span></td><td>B 账号用 A 的 <code>export_aip.id</code> 下载</td><td>403</td><td>M-P1-26</td></tr>
+<tr><td>TC-08</td><td><span class="badge b-P1">P1</span></td><td>A 全宗用 <code>tableid=f{bfonds}_1_document</code> 删除</td><td>403</td><td>M-P1-03、M-P0-09</td></tr>
+<tr><td>TC-09</td><td><span class="badge b-P1">P1</span></td><td><code>appid=x' or '1'='1</code>、<code>table=s_user</code>、<code>fondsId=1 or 1=1</code></td><td>400/403 且无数据</td><td>M-P0-04</td></tr>
+<tr><td>TC-10</td><td><span class="badge b-P1">P1</span></td><td>20 并发新增档案并自动生成档号</td><td>档号全唯一</td><td>M-P1-07</td></tr>
+<tr><td>TC-11</td><td><span class="badge b-P1">P1</span></td><td>批量删除 10 条，过程中 kill DB / 制造附件缺失</td><td>整体回滚、状态一致</td><td>M-P1-04</td></tr>
+<tr><td>TC-12</td><td><span class="badge b-P1">P1</span></td><td>低权用户批量改无权档案的保管期限</td><td>逐条拒绝并返回原因</td><td>M-P1-05</td></tr>
+<tr><td>TC-13</td><td><span class="badge b-P2">P2</span></td><td><code>page=0</code>、<code>pagesize=</code>、<code>pagesize=999999</code>、<code>orderBy</code> 注入</td><td>400 或钳制</td><td>M-P2-53</td></tr>
+<tr><td>TC-14</td><td><span class="badge b-P2">P2</span></td><td><code>.php</code> 改名为 <code>.png</code>、200MB 图片、含 <code>&lt;?php</code> 的 xml 封面</td><td>全部拒绝</td><td>M-P2-62/63</td></tr>
+<tr><td>TC-15</td><td><span class="badge b-P0">P0</span><span class="badge b-P1">P1</span></td><td>上传含 <code>../Public/x.txt</code> 的流程 zip / SIP 包</td><td>拒绝或安全解压</td><td>M-P0-05/06</td></tr>
+<tr><td>TC-16</td><td><span class="badge b-P1">P1</span></td><td><code>xmlPath=/etc/passwd</code>、<code>xmlPath=http://内网/x.xml</code></td><td>拒绝</td><td>M-P1-30</td></tr>
+<tr><td>TC-17</td><td><span class="badge b-P2">P2</span></td><td><code>endtime=abc</code></td><td>拒绝；不得写 1970</td><td>M-P2-64</td></tr>
+<tr><td>TC-18</td><td><span class="badge b-P2">P2</span></td><td>创建 <code>zhangadmin</code>、<code>admin01</code> 后删除/编辑</td><td>不被当保留管理员</td><td>M-P2-41</td></tr>
+<tr><td>TC-19</td><td><span class="badge b-P2">P2</span></td><td>制造导出失败、短信网关不可达</td><td>返回失败码</td><td>M-P2-68</td></tr>
+<tr><td>TC-20</td><td><span class="badge b-P1">P1</span></td><td>同一手机号 30 次取码；他人账号 10 次错码</td><td>限流 + 锁定可查</td><td>M-P1-27/28</td></tr>
+</tbody>
+</table>
+<p class="small muted">TC-03、TC-11 必须在一次性环境执行并有销毁记录；TC-01/02 的 payload 只允许只读语句，禁止写操作。</p>
+
+<h3>7.5 验收口径</h3>
+<div class="two">
+<div>
+<h4>通过标准</h4>
+<ul>
+<li>P0 关联用例 <b>6/6 PASS</b>；P1 关联用例 <b>≥90% PASS</b>，其余为“风险接受 + 到期日”。</li>
+<li>所有“应拒绝”的用例，既要拒绝，也要证明<b>无副作用</b>（数据未变、目录无新增、进程未起）。</li>
+<li>每条用例三件套：请求、响应（状态码 + 关键字段）、侧证（落库/落盘/日志）。</li>
+<li>“因环境缺失无法执行”只能是 <b>BLOCKED</b>，不得记为通过；BLOCKED 必须写清缺什么、谁负责、预计日期。</li>
+</ul>
+</div>
+<div>
+<h4>非功能暂行指标（需业务确认后固化）</h4>
+<ul>
+<li>列表：10 万条/单全宗下 P95 ≤3s。</li>
+<li>导出：1 万条 Excel/AIP ≤10min 且文件可打开。</li>
+<li>上传：200MB 不导致服务不可用，失败有明确提示。</li>
+<li>并发：50 并发下错误率 &lt;1%。</li>
+<li>恢复：RPO ≤15min、RTO ≤4h。</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="s8">
+<h2 class="sec"><span class="no">08</span>决策清单</h2>
+<p class="sec-desc">以下 12 项需要用户/业务方拍板。每项给推荐选项与“未拍板时的默认处理”，默认处理的原则是：<b>不扩大范围、不阻塞止血、不把不确定写成承诺</b>。</p>
+
+<table>
+<thead><tr><th style="width:6%">编号</th><th style="width:18%">决策事项</th><th style="width:22%">可选项</th><th style="width:22%">推荐</th><th style="width:20%">未拍板时的默认处理</th><th>阻塞什么</th></tr></thead>
+<tbody>
+<tr><td>D-01</td><td><b>总路线</b>：改造 / 重做 / 分层决策</td><td>A 只改造；B 只重做；C 条件改造 + 按域绞杀（前端独立重做）</td><td><b>C</b>：先止血，Gate 0 到期按 §2.4 复评；前端不等 Gate 0</td><td>按 C 执行 Phase 0；Phase 1 只做不依赖 Gate 0 的动作；不对外承诺上线日期</td><td>Phase 1 之后的所有排期与承诺</td></tr>
+<tr><td>D-02</td><td><b>Gate 0 物料与窗口</b>：框架源码/授权、DB 只读、jar、日志</td><td>A 2 周硬窗口；B 无限期等待；C 先按“最坏假设”推进</td><td><b>A</b>：10 个工作日，两次正式索要，到期签署“已获取/不可得”结论</td><td>按 A 执行；到期未果即按重做侧准备新契约与新模型，存量只保留止血</td><td>改造是否成立、测试能否运行、契约能否落地</td></tr>
+<tr><td>D-03</td><td><b><code>/db</code> 拓扑与 <code>APP_DB</code></b>：PHP 与 rest 是否同机、生产实际取值</td><td>A 同机 → <code>127.0.0.1</code> 回环；B 跨机 → 内网端口 + 安全组；C 不收敛</td><td><b>A 优先，B 兜底</b>；现场取证后 1 天内定</td><td>按“最坏假设（<code>rest</code> 在用、跨机可能）”排期，只做网络收敛不下线</td><td>S-02、接口 A-01、命名查询 E-02</td></tr>
+<tr><td>D-04</td><td><b>前端路线与浏览器基线</b>：是否整体重写、是否继续支持 IE/ActiveX</td><td>A 原地改造 + 继续支持 IE；B 按域重写 + Chromium ≥120；C 重写但保留 IE 兼容层</td><td><b>B</b>：不支持 IE，出降级矩阵与 IE 提示页，四类功能用替代实现</td><td>按 B 执行；若甲方未确认，先做 H 段止血与 I-08 规格抽取，不启动 J 段</td><td>J-01 选型、J-02~J-05 范围、打印/预览/年报方案</td></tr>
+<tr><td>D-05</td><td><b>是否重构 68 个 PHP 控制器</b></td><td>A 全量重构；B 不重构，只在新域分层；C 先试点一个域</td><td><b>B + C</b>：不重构存量，后端 B-26 只在新抽出的域试点</td><td>按 B 执行；任何“顺手重构”不进排期</td><td>后端 Phase 1–2 的范围与工期</td></tr>
+<tr><td>D-06</td><td><b>数据模型三件</b>：分表是否改分区、层级模型 A/B、时区策略 A/B</td><td>分表：保留物理分表 / 分区替代；层级：冗余受控 / 节点表；时区：UTC 存储 / 三处 +08:00</td><td>分表<b>分区替代</b>（全宗 &gt;50 时优先）；层级<b>冗余受控</b>（先清 <code>volid=0</code>，节点表作二期）；时区<b>策略 B（+08:00）</b>改动小</td><td>三项均维持现状，只做 A2-01 baseline 与 A2-06 取号的可逆部分；A3-01/A3-02/A2-04 不启动</td><td>DBA A3-01/A3-02、A2-04 的工作量档位、索引设计</td></tr>
+<tr><td>D-07</td><td><b>档号唯一性与 19 位 ID</b>：是否跨门类唯一、外部系统是否依赖 ID 格式</td><td>A 跨门类唯一 + 保留 19 位；B 仅门类内唯一；C 改内部自增 PK + 业务档号分离</td><td><b>A</b>：保留 19 位格式，先做原子取号，唯一键按“跨门类”建</td><td>先做取号原子性（A2-06），唯一键暂缓；D2 打分按“外部强依赖”保守处理</td><td>A2-06/A2-07、D2 评分、对外接口兼容</td></tr>
+<tr><td>D-08</td><td><b>归档 V4/V5 兼容期</b>：保留多久、是否要求调用方升级</td><td>A 一个迭代只修缺陷 + 公告；B 两个迭代后 410；C 无限期兼容</td><td><b>B</b>：T0 公告 → T0+1 迭代只修缺陷 → T0+2 返回 410 + 迁移指引</td><td>按 B 写入契约 <code>x-sunset</code>；调用方未确认前不删旧协议</td><td>接口 B-04/B-05、旧协议下线、接口 95 人日中的 16 人日</td></tr>
+<tr><td>D-09</td><td><b>存量系统是否继续承接新功能</b></td><td>A 继续加功能；B 冻结，只做安全修复；C 仅接“必须马上上线”的例外</td><td><b>B</b>：存量冻结，新功能只进新域；例外需架构 + 项目经理双签</td><td>按 B 执行；未走例外流程的新需求默认不进存量</td><td>前端 J 段范围、后端 B-26 试点、需求排期</td></tr>
+<tr><td>D-10</td><td><b>资源承诺</b>：后端 ≥2、接口 1.6 FTE、DBA 1、测试 1、前端 ≥2</td><td>A 按建议配置；B 每角色 1 人；C 外包补充</td><td><b>A</b>：后端与前端各 ≥2，其余按 §6.4 容量表</td><td>按 B 执行并启用降级顺序；Phase 2 至少顺延 1 个迭代，不压缩验证</td><td>Phase 1–3 的并行度与里程碑</td></tr>
+<tr><td>D-11</td><td><b>首版范围</b>：离线导出、OCR 精度、IE 专属功能、移动端</td><td>A 全承接；B 只承接核心四类（收/整/管/用）；C 按客户合同逐项确认</td><td><b>C</b>：以合同与验收口径为准；离线导出与 OCR 精度必须书面确认</td><td>首版不承诺离线导出自由命令、不承诺 OCR 精度不低于汉王；移动端不承诺</td><td>A-01 范围、D-01 验收、IE 降级矩阵、合同验收</td></tr>
+<tr><td>D-12</td><td><b>风险接受与发布节奏</b>：P1 未关闭项谁签字、多久复核、能否例外发布</td><td>A 严格执行 8 条门禁；B 允许业务紧急例外；C 按季度批量接受</td><td><b>A + 受限 B</b>：例外仅限业务紧急，≤2 周到期、必须有临时缓解、下次发布前补齐</td><td>按 A 执行；无签字则视为不通过，不发布</td><td>发布门禁、P1 风险接受、客户验收</td></tr>
+</tbody>
+</table>
+
+<div class="callout info"><b>建议的拍板顺序：</b>D-01（路线）→ D-02（物料窗口）→ D-03（拓扑）→ D-04（前端/IE）→ D-10（资源）。前五项决定 Phase 1 能不能开工；D-06/D-07/D-08 可在 Phase 1 结束前拍板，不阻塞止血与安全收口。</div>
+</section>
+<section id="s9">
+<h2 class="sec"><span class="no">09</span>风险、假设与证据缺口</h2>
+<p class="sec-desc">本章只保留会影响“计划能否成立”的项。信息不足时按最坏假设排期，不把推断写成结论。</p>
+
+<h3>9.1 主要风险（按影响排序）</h3>
+<table>
+<thead><tr><th style="width:5%">#</th><th style="width:26%">风险</th><th style="width:18%">触发信号</th><th style="width:24%">影响</th><th>应对</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>Gate 0 物料长期不到位</td><td>10 个工作日后仍“待定”</td><td>改造不可验证；测试 T0-3 起全部 BLOCKED；方案空转</td><td>硬窗口 + 两次正式索要；到期即走重做分支；不因物料缺失停止止血</td></tr>
+<tr><td>R2</td><td>收敛过紧打断 PHP 业务</td><td>后端 B-02/B-03 白名单遗漏，全站 500</td><td>生产不可用，用户投诉</td><td>先日志模式跑满一个业务日；30 秒回滚开关；20 条冒烟</td></tr>
+<tr><td>R3</td><td>CSRF 全量开启造成 403 洪水</td><td>漏改页面，用户“点按钮没反应”</td><td>业务停摆</td><td>分两批灰度 + 403 率监控 + 有到期时间的旁路</td></tr>
+<tr><td>R4</td><td>参数化改坏业务语义</td><td><code>LIKE</code>/字符集/动态列导致结果变少</td><td>功能不可用或数据看似丢失</td><td>改前改后逐条对拍；动态列不与参数化混做；只对 diff 生效的静态规则</td></tr>
+<tr><td>R5</td><td>凭据轮换窗口中断</td><td>PHP 与 Java 双份配置不同步</td><td>连接失败、短信/邮件不可用</td><td>凭据台账 + 双人复核 + 新旧并存 + 轮换后可用性自检</td></tr>
+<tr><td>R6</td><td>前端双重转义或规格抽取质量不足</td><td>页面出现 <code>&lt;</code>；J-04/J-05 反复返工</td><td>数据展示错误、重写成本失控</td><td>3 条样本对拍 + 灰度一个模块 + Top 50 业务签字；未签字页面不进重写范围</td></tr>
+<tr><td>R7</td><td>归档外部对接方不配合</td><td>OA/UA 拒绝改签名或升级 V6</td><td>接口 B-09/B-04 长期挂起，双轨期无限延长</td><td>拆出“不依赖外部方”的三段先做；兼容期可配置；项目经理推动合同侧配合</td></tr>
+<tr><td>R8</td><td>数据迁移双写不一致 / 大表 ALTER 失败</td><td>对账差异、迁移中断、CHECKSUM 不一致</td><td>数据错误，回滚困难</td><td>双跑 ≥2 周 + 每日对账；副本演练并记录耗时；<code>pt-osc</code>/<code>gh-ost</code>；不一致逐条解释</td></tr>
+<tr><td>R9</td><td>测试人力不足 / 环境不稳</td><td>flake 率高、用例长期红</td><td>回归结果不可信，团队对红麻木</td><td>优先 S1~S4 安全回归；flake 隔离区；环境检查单与版本化；XL 拆 L 并行</td></tr>
+<tr><td>R10</td><td>门禁被绕过 / 长尾页面遗漏</td><td><code>--no-verify</code>、下线后仍有入口流量</td><td>质量网失效、旧前端长尾</td><td>季度“故意违规”验证；紧急放行记账；I-08 清单 100% 核销后才下线</td></tr>
+</tbody>
+</table>
+
+<h3>9.2 方案成立所依赖的假设</h3>
+<table>
+<thead><tr><th style="width:6%">#</th><th style="width:40%">假设</th><th>不成立时的处理</th></tr></thead>
+<tbody>
+<tr><td>A1</td><td>1 迭代 = 2 周；排期按阶段门而非日历映射</td><td>节奏不同则只调整窗口标签，不改变动作顺序与门禁</td></tr>
+<tr><td>A2</td><td>客户允许只读导出 <code>information_schema</code> 并开启 binlog</td><td>D1/D5 降为 0 或 1，数据侧转“反推基线 + 逻辑备份”，并书面确认 RPO=24h</td></tr>
+<tr><td>A3</td><td>客户现场为单机部署，PHP 与 rest 同机（待 D-03 确认）</td><td>跨机则改为内网端口 + 安全组，A-01 工作量上浮，接口 H-4 需复评</td></tr>
+<tr><td>A4</td><td>业务可提供双账号、双全宗与业务代表参与验收</td><td>越权类用例只能验证“拒绝”，不能验证“未串数据”；I-08 签字无法完成</td></tr>
+<tr><td>A5</td><td>存量系统在整改期间继续在线，不做停机切换</td><td>如需停机，必须先有 A2-05 事务与 A3-05 双写规范，否则禁止</td></tr>
+<tr><td>A6</td><td>“修复由后端/接口/DBA 按 R0/R1/R2 推进”，测试与之并行但不同步阻塞</td><td>修复滞后时用例先红并作为验收依据；未修项转“风险接受”而不是“通过”</td></tr>
+</tbody>
+</table>
+
+<h3>9.3 证据缺口（实现不在包内，不能下结论）</h3>
+<table>
+<thead><tr><th style="width:28%">缺口</th><th style="width:34%">影响的结论</th><th style="width:20%">需要的物料</th><th>关联</th></tr></thead>
+<tbody>
+<tr><td><code>php/UnisFramework/</code>（<code>UnisDb</code>、<code>UnisController</code>、<code>UnisTable</code>、<code>SharedFile</code>）</td><td>鉴权落点、<code>setParse</code> 是否真参数化、<code>createTablelist</code> 是否转义、<code>getkey</code> 实现、下载令牌是否可伪造</td><td>框架源码或厂商授权</td><td>M-P0-12、M-P0-16、M-P1-21、M-P2-51</td></tr>
+<tr><td><code>php/Public/</code>（JS/CSS/插件）</td><td><code>promptBox/ajaxPostData/showOverlay</code> 行为，决定多处 XSS 与“静默失败”的实际可利用性</td><td>静态资源目录</td><td>M-P0-16、M-P1-22、M-P2-22/25</td></tr>
+<tr><td><code>Application/Tools/</code>、<code>rsaConfig.php</code></td><td>超长截断是否留痕、下载令牌是否可伪造、登录加密链路能否复现</td><td>模块源码、密钥配置</td><td>M-P2-74、M-P2-51、M-P2-07</td></tr>
+<tr><td>三份 schema 模板 XML</td><td>字段模板与默认索引定义不可见，schema 与索引评审无从做起</td><td><code>type.xml</code>、<code>arch_model.xml</code>、<code>s_archtype.xml</code></td><td>M-P0-07、M-P2-75</td></tr>
+<tr><td>生产库 <code>SHOW CREATE TABLE</code> / <code>SHOW INDEX</code> 快照</td><td>实际索引、字符集、引擎、行数、触发器清单未知</td><td>只读 dump</td><td>M-P0-07、M-P1-13/15、M-P2-75</td></tr>
+<tr><td>10 个 system-scope jar + 41 个二进制资产</td><td>不可构建、不可运行，动态行为只能静态推断</td><td>制品库或原始 jar</td><td>M-P1-44、M-P0-03</td></tr>
+<tr><td><code>uploads/</code> 与初始化数据</td><td>无法构造“越权/跨全宗/IDOR”用例的前置数据</td><td>样例数据或脱敏 dump</td><td>M-P1-03、M-P1-26</td></tr>
+<tr><td>生产访问日志（30 天 URI 聚合）</td><td>无法建立调用方台账，无法判断 V4/V5 活跃度与 <code>/db</code> 实际调用量</td><td>网关/应用日志</td><td>M-P1-31/33、接口 B-01/E-01</td></tr>
+</tbody>
+</table>
+
+<h3>9.4 待运行确认项（静态可判定，需环境定论）</h3>
+<table>
+<thead><tr><th style="width:32%">待确认项</th><th style="width:38%">验证方法</th><th>影响</th></tr></thead>
+<tbody>
+<tr><td>过滤器是否注册</td><td>部署包启动看日志；匿名调 <code>/rest/ocr/*</code></td><td>S-03 是“补注册”还是“改注册”</td></tr>
+<tr><td>整表 HTML 是否转义</td><td>写入 <code>&gt;&lt;img src=x onerror=alert(1)&gt;</code> 的题名，查看列表 DOM</td><td>154 处列表是否全部具备存储型 XSS</td></tr>
+<tr><td><code>promptBox()</code> 是否用 <code>.html()</code></td><td>传入含 <code>&lt;b&gt;</code> 的文案观察是否渲染</td><td>错误文案注入是否可执行</td></tr>
+<tr><td><code>ajaxPostData()</code> 默认行为</td><td>抓包 + 断网点击</td><td>CSRF 与“无加载态/静默失败”的实际影响</td></tr>
+<tr><td><code>$getparam/$searchInfo</code> 生成方式</td><td>在值中放 <code>&lt;/script&gt;</code> 观察是否逃逸</td><td>JSON 直出 XSS 面</td></tr>
+<tr><td>附件下载是否校验 <code>attachId</code> 归属</td><td>A 账号的 <code>attachId</code> 在 B 账号请求</td><td>IDOR 是否成立</td></tr>
+<tr><td><code>/mobile/login.html</code> 是否存在</td><td>手机 UA 访问首页</td><td>移动端是否白屏（本方案不承诺移动端）</td></tr>
+<tr><td>生产数据库方言</td><td>查部署配置与 <code>SELECT VERSION()</code></td><td>触发器与 DDL 分支的实际故障面</td></tr>
+<tr><td><code>checkTableNameIsLegal</code> 调用覆盖</td><td>全仓调用点核查 + 运行期埋点</td><td>S-07 修改是否覆盖全部入口</td></tr>
+<tr><td>PHP 实际版本</td><td><code>php -v</code></td><td><code>simplexml</code> XXE 是否可利用，B-13/B-14 优先级</td></tr>
+</tbody>
+</table>
+
+<h3>9.5 现在不做的事（九条）</h3>
+<div class="two">
+<div>
+<ul>
+<li><b>不升级 Spring Boot / JDK</b>：锁死 <code>com.sun.*</code>、<code>rt.jar</code>、DLL、加密狗，收益低风险高。</li>
+<li><b>不重构 68 个 PHP 控制器</b>：继承缺失基类，重构后无法编译验证。</li>
+<li><b>不先做前端视觉改版</b>：渲染/交互/插件三层不兼容，逐点修补成本高于按域重写。</li>
+<li><b>不先做微服务拆分</b>：边界、契约、存储抽象未就绪时，拆分只会把小泥球变成分布式泥球。</li>
+<li><b>不换国产数据库</b>：多方言分支未验证，替换会同时引爆 Q2 与 Q4。</li>
+</ul>
+</div>
+<div>
+<ul>
+<li><b>不做全库一次性字符集转换</b>：必须分批 + 副本演练；<code>ALTER DATABASE</code> 不等于表列已转。</li>
+<li><b>不先加外键</b>：存量孤儿未知，外键会直接锁住写入；先做 A3-02 孤儿清零。</li>
+<li><b>不做停机迁移</b>：没有事务与双写规范前，停机迁移是一次性赌博。</li>
+<li><b>不做“关掉 <code>/db/**</code> 就完事”</b>：PHP 184 处裸 SQL 依赖该通道，必须先回环 + 命名查询 + 零调用。</li>
+</ul>
+</div>
+</div>
+
+<h3>9.6 本方案未覆盖的面</h3>
+<ul>
+<li><b>未做渗透测试</b>：P0 均为“代码可证”，未在真实环境构造利用，未评估 WAF/网关的实际拦截效果。</li>
+<li><b>未做性能压测</b>：深分页、导出、索引重建的实际影响未量化；性能指标为暂行值。</li>
+<li><b>未审部分接口字段级细节</b>：<code>ReportController</code>、<code>PESController</code>、<code>SpaceController</code>、<code>PExportOffConfController</code>、<code>ClearTempController</code> 仅核对响应风格与鉴权状态。</li>
+<li><b>未评估合规</b>：等保/密评/档案四性检测条款映射需合规角色介入；本方案只指出“全宗隔离、审计完整性、长期可读”三处直接冲突。</li>
+<li><b>未评估迁移工作量</b>：拿到 DB 快照与数据量之前，任何“人天/周期”估算都不成立。</li>
+</ul>
+</section>
+<section id="sa">
+<h2 class="sec"><span class="no">A</span>附录：来源、编号与合成方法</h2>
+<p class="sec-desc">本方案只使用六份领域方案与总报告中已有的判断、数字与动作，不新增事实；所有分歧并列呈现，推荐意见由本方案给出。</p>
+
+<h3>A.1 来源文件</h3>
+<table>
+<thead><tr><th style="width:12%">领域</th><th style="width:46%">文件</th><th style="width:12%">规模</th><th>本方案引用内容</th></tr></thead>
+<tbody>
+<tr><td>总报告</td><td><code>/home/trae/reports/v1.0-20261223-存量档案系统代码分析报告.html</code></td><td>186 条 / P0 18</td><td>五项门禁、TC-01~20、修复路线图 R0/G0/R1/R2、证据缺口、六域专项结论</td></tr>
+<tr><td>架构</td><td><code>/home/trae/lig-code/solutions/architect.md</code></td><td>680 行 / 20 动作</td><td>A~E 五组动作、Q1~Q4 决策矩阵、降级路径、部署能力矩阵、G-A~G-E</td></tr>
+<tr><td>数据</td><td><code>/home/trae/lig-code/solutions/dba.md</code></td><td>525 行 / 22 动作</td><td>T1/T2/T3、7 维打分 8/14、G-01~G-05、200–266 人日、三条不变量</td></tr>
+<tr><td>前端</td><td><code>/home/trae/lig-code/solutions/frontend.md</code></td><td>652 行 / 25 动作 + 2 前置</td><td>H/I/J 三段、七维判据、G-FE-1/2、563 页规格抽取、前端验收门禁</td></tr>
+<tr><td>后端</td><td><code>/home/trae/lig-code/solutions/backend.md</code></td><td>445 行 / 26 动作</td><td>B-01~B-26、三段排期 12/8/11、7 维判据与 3 个改判信号、“不设 XL”</td></tr>
+<tr><td>接口</td><td><code>/home/trae/lig-code/solutions/api.md</code></td><td>642 行 / 23 动作</td><td>A~E 五组、95 人日、三档切片 16/16/14、8 维判据 + 5 条硬触发、<code>/db</code> 硬约束</td></tr>
+<tr><td>测试</td><td><code>/home/trae/lig-code/solutions/test.md</code></td><td>637 行 / 22 动作</td><td>T0/T1/T2、四套环境、CI 三级门禁、8 条发布条件、6 维加权阈值、TC 组织</td></tr>
+</tbody>
+</table>
+
+<h3>A.2 编号对照</h3>
+<table>
+<thead><tr><th style="width:16%">编号体系</th><th style="width:24%">出处</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>M-P0-xx / M-P1-xx</code></td><td>总报告</td><td>186 条合并后问题的唯一编号；本方案作为公共锚点</td></tr>
+<tr><td><code>TC-01 ~ TC-20</code></td><td>总报告 §9.2 / 测试方案</td><td>运行验证用例；P0 关联 6 条，P1/P2 其余</td></tr>
+<tr><td><code>R0-x / G0-x / R1-x / R2-x</code></td><td>总报告 §8</td><td>跨角色路线图批次（止血 / Gate 0 / 一个迭代 / 两个迭代）</td></tr>
+<tr><td><code>A-xx / B-xx / C-xx / D-xx / E-xx</code></td><td>架构方案</td><td>架构域动作（执行面 / 可重建 / 边界 / 运行时 / 治理）</td></tr>
+<tr><td><code>A1-xx / A2-xx / A3-xx</code></td><td>DBA 方案</td><td>数据域动作（止血 / 一个迭代 / 两个迭代）</td></tr>
+<tr><td><code>H-xx / I-xx / J-xx</code></td><td>前端方案</td><td>前端动作（止血 / 一个迭代 / 两个迭代）</td></tr>
+<tr><td><code>B-01 ~ B-26</code></td><td>后端方案</td><td>后端域动作；<b>与架构 B 组同字母但不同体系</b>，引用时须带“后端”前缀</td></tr>
+<tr><td><code>A-01 ~ E-03</code></td><td>接口方案</td><td>接口域五组动作；<b>与架构 A~E 组同字母但不同体系</b></td></tr>
+<tr><td><code>T0-x / T1-x / T2-x</code></td><td>测试方案</td><td>测试动作（止血 / 一个迭代 / 两个迭代）</td></tr>
+<tr><td><code>S-01 ~ S-10</code></td><td><b>本方案新增</b></td><td>0–2 周止血的统一编号，仅用于跨域协同，不改写各域原编号</td></tr>
+</tbody>
+</table>
+<div class="note"><b>编号风险提示：</b>架构、后端、接口三份方案都使用 <code>A~E</code> / <code>B-xx</code> 字母段，含义完全不同。同域表格内保留原编号（由小节标题限定领域）；<b>跨域引用一律加领域前缀</b>（如“后端 B-01”“接口 A-03”），开发派工时请以“领域 + 编号”双键引用，避免误派。</div>
+
+<h3>A.3 合成方法</h3>
+<ol>
+<li><b>共识提取：</b>同一判断被三份及以上方案以不同表述支持，且无相反证据 → 记为共识（§2.1 六条）。</li>
+<li><b>分歧保留：</b>两份方案对同一议题给出不同结论或不同时点 → 并列呈现，标注差异性质（判定时点 / 范围 / 口径 / 级别），不合并为“统一意见”（§2.3 九项）。</li>
+<li><b>单方独有：</b>仅一份方案提出的动作（如架构 C-03/C-04、接口 E-02、测试 C1~C6 阈值）保留，并标注“待评审确认承接”。</li>
+<li><b>数字口径：</b>只对同口径数字求和；T 恤码只做相对复杂度，不折算工期；DBA 与接口的人日原文引用，不二次推算。</li>
+<li><b>事实边界：</b>不引入六份方案与总报告之外的代码事实；提到“待确认”的地方一律保留“待确认”，不写成结论。</li>
+</ol>
+
+<h3>A.4 修订记录</h3>
+<table>
+<thead><tr><th style="width:10%">版本</th><th style="width:14%">日期</th><th style="width:14%">编制</th><th>变更摘要</th></tr></thead>
+<tbody>
+<tr><td>v1.0</td><td>2026-12-23</td><td>项目经理（团队）</td><td>首次合成：执行摘要、六域共识与分歧、10 项止血清单、六域 12 项关键动作、Phase 0–3 路线图、工作量与瓶颈、8 条发布门禁与 TC-01~20、12 项决策、风险/假设/证据缺口</td></tr>
+</tbody>
+</table>
+
+<h3>A.5 维护约定</h3>
+<ul>
+<li>本文件为<b>方案合成稿</b>，随六份领域方案修订而更新；任一领域方案升版，需在 3 个工作日内回写本文件的对应小节与修订记录。</li>
+<li>进入仓库时按团队约定归档到 <code>docs/20-设计/</code>，文件名保持 <code>v1.0-20261223-存量档案系统整改解决方案.html</code>；版本 tag 与代码发布 tag 对齐。</li>
+<li>本文件只读编制，未修改 <code>/home/trae/lig-code/</code> 下任何代码或仓库内容，未执行构建。</li>
+</ul>
+</section>
+
+<footer>
+存量档案系统整改解决方案 v1.0 · 2026-12-23 · 项目经理（团队）<br>
+输入：架构 / DBA / 前端 / 后端 / 接口 / 测试 六份领域方案 + 《存量档案系统代码分析报告 v1.0》<br>
+本文件自包含、可离线打开；不引用外部脚本、样式或字体。
+</footer>
+</main>
+</div>
+<a class="top" href="#top" title="回到顶部">↑</a>
+</body>
+</html>
