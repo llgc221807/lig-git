@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java 侧源码技术画像 — java源代码/（lg1807/git-lg）</title>
+<style>
+  :root{--ink:#1b2430;--muted:#5b6b7c;--line:#dde5ee;--bg:#f6f9fc;--accent:#1f6feb;--warn:#b54708;--danger:#b42318;--ok:#027a48}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 24px 80px}
+  header{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 26px;margin-bottom:22px}
+  h1{font-size:24px;line-height:1.35;margin:0 0 8px}
+  .sub{color:var(--muted);font-size:13px;margin:0}
+  .tags{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .tag{font-size:12px;padding:3px 10px;border-radius:999px;background:#eef4ff;color:#1f4fb8;border:1px solid #d6e4ff}
+  .tag.gray{background:#f2f5f8;color:#4a5a6a;border-color:#e2e8ef}
+  section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin:0 0 18px}
+  h2{font-size:18px;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h3{font-size:15px;margin:18px 0 8px;color:#243244}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 20px;padding:0}
+  li{margin:4px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f2f6fb;font-weight:600}
+  tbody tr:nth-child(even){background:#fbfdff}
+  code{background:#f1f5f9;border:1px solid #e3eaf2;border-radius:4px;padding:0 4px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+  pre{background:#0f172a;color:#e6edf7;border-radius:8px;padding:12px 14px;overflow:auto;font-size:12.5px;line-height:1.55}
+  pre code{background:none;border:0;color:inherit;padding:0}
+  .note{border-left:3px solid var(--accent);background:#f4f8ff;padding:10px 12px;border-radius:0 8px 8px 0;margin:12px 0;font-size:13.5px}
+  .warn{border-left-color:var(--warn);background:#fff8ef}
+  .danger{border-left-color:var(--danger);background:#fff5f4}
+  .ok{border-left-color:var(--ok);background:#f3fbf6}
+  .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 4px}
+  .kpi div{background:#f8fbff;border:1px solid var(--line);border-radius:10px;padding:12px}
+  .kpi b{display:block;font-size:20px;line-height:1.2}
+  .kpi span{font-size:12px;color:var(--muted)}
+  .pill{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid}
+  .p-hi{color:#b42318;border-color:#f3b7b1;background:#fff2f0}
+  .p-mid{color:#b54708;border-color:#f5d0a9;background:#fff8ee}
+  .p-lo{color:#026aa2;border-color:#b9e6fe;background:#f0f9ff}
+  .p-unk{color:#475467;border-color:#d0d5dd;background:#f9fafb}
+  .toc{columns:2;column-gap:26px;font-size:13.5px}
+  .toc a{color:var(--accent);text-decoration:none}
+  .muted{color:var(--muted)}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px}
+  @media print{body{background:#fff}section,header{break-inside:avoid;border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Java 侧源码技术画像</h1>
+  <p class="sub">对象：Gitee 私有仓库 <code>lg1807/git-lg</code>（master）目录 <code>java源代码/</code>，最近推送 <b>2026-12-23 10:51:02 (+08:00)</b>；全量遍历 383 个文件 / 124 个目录 / **310 个 .java（74,894 行）**</p>
+  <p class="sub">报告版本 v0.1 · 2026-12-23 · 编制：项目经理 · 口径与《PHP 侧技术画像 v0.1》一致，供两套源码对比使用</p>
+  <div class="tags">
+    <span class="tag">Java 8</span>
+    <span class="tag">Spring Boot 1.4.5 / 2.0.6</span>
+    <span class="tag">JdbcTemplate + MyBatis-Plus</span>
+    <span class="tag">Elasticsearch 7.6.1</span>
+    <span class="tag">Axis2 SOAP</span>
+    <span class="tag">Tesseract / 汉王 OCR</span>
+    <span class="tag gray">静态分析（未构建、未运行）</span>
+  </div>
+</header>
+
+<section>
+  <h2>结论速览</h2>
+  <div class="kpi">
+    <div><b>310</b><span>Java 文件</span></div>
+    <div><b>74,894</b><span>Java 行数</span></div>
+    <div><b>2</b><span>Maven 工程</span></div>
+    <div><b>103</b><span>rest 模块依赖数</span></div>
+    <div><b>1</b><span>单元测试类</span></div>
+    <div><b>0</b><span>认证/授权框架</span></div>
+  </div>
+  <div class="note">
+    <strong>一句话结论：</strong>Java 侧不是完整产品，而是紫光档案系统的<strong>后台作业与集成服务集群</strong>：<code>rest</code>（8081）负责文件转换、OCR、水印、SIP/AIP 打包、ES 索引、定时任务、短信邮件；<code>unisInterface</code>（8070）以 Axis2 对外发布 V4/V5/V6 三套档案归档 SOAP 接口。它<strong>没有用户体系、没有界面、没有业务主流程</strong>，数据上直接读写 PHP 的同一个 MySQL 库。
+  </div>
+  <div class="toc">
+    <a href="#s1">1 技术栈与版本</a><br>
+    <a href="#s2">2 目录结构与分层</a><br>
+    <a href="#s3">3 模块与功能清单</a><br>
+    <a href="#s4">4 数据模型</a><br>
+    <a href="#s5">5 依赖与部署要求</a><br>
+    <a href="#s6">6 代码规模与复杂度</a><br>
+    <a href="#s7">7 风险与技术债</a><br>
+    <a href="#s8">8 可迁移性评估</a><br>
+    <a href="#s9">9 未知项与待确认清单</a><br>
+    <a href="#s10">附录 方法与口径</a>
+  </div>
+</section>
+
+<section id="s1">
+  <h2>1 技术栈与版本</h2>
+  <table>
+    <thead><tr><th style="width:150px">层次</th><th>现状</th><th style="width:300px">证据</th></tr></thead>
+    <tbody>
+      <tr><td>语言 / JDK</td><td>Java 8（两工程均为 <code>source/target 1.8</code>）</td><td><code>rest/pom.xml</code> maven-compiler-plugin 3.1；<code>unisInterface/pom.xml</code> <code>java.version=1.8</code></td></tr>
+      <tr><td>应用框架</td><td>Spring Boot <b>1.4.5.RELEASE</b>（rest，parent）+ Spring Cloud <b>Camden.SR7</b>（dependencyManagement import）；<code>unisInterface</code> 为 Spring Boot <b>2.0.6.RELEASE</b>（parent）</td><td>两个 <code>pom.xml</code>；两版本相差 2 个大版本，未统一 BOM</td></tr>
+      <tr><td>Web 层</td><td>spring-boot-starter-web（内嵌 Tomcat），<code>rest</code> 上下文路径 <code>/rest</code>、端口 <b>8081</b>；<code>unisInterface</code> 打包 <b>war</b>、端口 <b>8070</b></td><td><code>application.yml</code> <code>server.port/context-path</code>；<code>application.properties</code></td></tr>
+      <tr><td>持久层</td><td><b>JdbcTemplate + 原生 SQL 为主</b>（<code>DbController</code> 997 行、<code>SqlExcute/SqlUtil/CopySql</code>）；<b>MyBatis-Plus 3.5.2</b> 仅用于 schedule 模块（3 实体 / 3 Mapper）；JPA 仅引入 starter（<code>ddl-auto: none</code>，无 <code>@Entity</code>）</td><td><code>@TableName</code> 命中 3 个（scheduled_job / monitoring_room / scheduled_log）；<code>@Entity</code> 命中 0</td></tr>
+      <tr><td>数据库</td><td>MySQL（<code>jdbc:mysql://127.0.0.1:3306/thams</code>，Druid 连接池）；依赖内置 Oracle（ojdbc8）与达梦（Dm8JdbcDriver18 + DmDialect）驱动，支持三库切换</td><td><code>application.yml</code> datasource；<code>pom.xml</code> 驱动依赖</td></tr>
+      <tr><td>检索</td><td><b>Elasticsearch 7.6.1</b>（rest-high-level-client）+ <code>noggit 0.8</code>（拼 Solr JSON）；配置注「3.8 及以后不再使用 solr」，但仍有 <code>solrswitch: true</code> 与 <code>PESController</code>（base=<code>solr</code>）</td><td><code>application.yml</code> <code>esUrl: 127.0.0.1:9200</code>；<code>business/service/es/PESService.java</code>（1,208 行）</td></tr>
+      <tr><td>缓存</td><td>自研 <code>CacheService</code> 抽象，实现单机 / 哨兵 / 集群 / 内存四种；默认单机 Redis（jedis 2.9.0）</td><td><code>common/cache/*</code> 6 个类 + <code>singlecache/*</code> 7 个类</td></tr>
+      <tr><td>Web 服务</td><td><b>Apache Axis2</b>（20+ 模块）发布 SOAP；WSDL 两套：<code>archivesV5.wsdl</code>、<code>archivesV6.wsdl</code>；<code>interfacesDetail.properties</code> 中 V4/V5/V6 <b>全部启用</b></td><td><code>unisInterface/src/main/resources/wsdl/*</code>、<code>config/interfacesDetail.properties</code></td></tr>
+      <tr><td>文件处理</td><td>PDFBox 2.0.4（+ jbig2 / jai-imageio-jpeg2000）、POI、Tika 1.18 + metadata-extractor、jsoup、jacob（JNI→COM→Office）、JODConverter + OpenOffice、<b>wkhtmltopdf</b>（随包）、<b>ffmpeg / mencoder</b>（随包）</td><td><code>pom.xml</code>；<code>src/main/resources/wkhtmltox/</code>、<code>jave/ffmpeg</code>、<code>jave/mencoder</code></td></tr>
+      <tr><td>OCR</td><td><b>tess4j 4.5.1</b> + tessdata（chi_sim/eng/osd）+ 汉王 <code>hvocr.jar</code> + 13 个 DLL；配置可切换 tess4j/汉王/数科/友虹</td><td><code>pom.xml</code>；<code>resources/tessdata/</code>、<code>resources/dll/</code>；<code>application.yml ocrtype</code></td></tr>
+      <tr><td>序列化</td><td><b>fastjson 1.2.83</b>（历史高危版本）、jackson-mapper-asl 1.9.13（legacy）、json-lib</td><td><code>pom.xml</code></td></tr>
+      <tr><td>日志</td><td>logback 1.2.3 + log4j-over-slf4j；<code>logback.xml</code> 配置；代码内仍有 87 处 <code>printStackTrace()</code>、46 处 <code>System.out</code></td><td>静态扫描统计</td></tr>
+      <tr><td>版本标识</td><td><code>rest</code>：<code>版本:3.8.0.250619(95383) release</code>；<code>unisInterface</code>：<code>版本:5.0.0.191210(49528) release</code>（两者版本体系不一致）</td><td><code>rest/version</code>、<code>unisInterface/src/main/resources/version.txt</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s2">
+  <h2>2 目录结构与分层</h2>
+  <p>两个彼此独立的 Maven 工程，无父 POM、无聚合模块，各自构建产物不同（jar / war）。分层方式是<b>按能力分包</b>而非按 MVC 分层。</p>
+<pre><code>java源代码/
+├── rest/                                  # 主服务，jar，finalName=doc
+│   ├── pom.xml (103 个依赖)  version  lib/(10 个 system-scope jar)
+│   ├── jave/{ffmpeg,mencoder}/            # 随包音视频转码二进制
+│   └── src/main/
+│       ├── java/com/unis/doc/
+│       │   ├── controller/                6 个：Doc/Common/Db/Cache/Script/Sms
+│       │   ├── business/
+│       │   │   ├── controller/            15 个：Fonds/Record/PortalWork/License/PlaceArch(V5,V6)
+│       │   │   │                          Report/StorageRF/PCd/Divert/SubScribe/PES/ExportOffConf/ClearTemp
+│       │   │   └── service/               archive(5) es(4) record(3) cd(2) license(4)
+│       │   │                              divert/report/storageRF/exportoffconf/fonds/portalwork/subscribe
+│       │   ├── transfer/                  entity(14) util(9+3) enums/schedule/pojo/controller
+│       │   ├── standard/                  SIP/AIP 导入导出 13 个（含电子章生成）
+│       │   ├── ocr/                       controller(1) util(2)
+│       │   ├── schedule/                  entity/mappers/service(+impl)/tasks(9)/config(4)/enums
+│       │   ├── interfaces/                sso / flow / task / synorguser
+│       │   ├── alertlog/ config/ util/ validate/ patch/ timertask/ watermark/ spacecheck/ email/
+│       └── resources/                     application.yml、logback.xml、schedule.yml、mail.properties、
+│                                          netease_message.properties、php_message.yml、license、
+│                                          tessdata/、dll/、wkhtmltox/、eep/
+└── unisInterface-0.0.1-SNAPSHOT/          # 对外 SOAP 网关，war，端口 8070
+    └── src/main/
+        ├── java/com/unis/unisInterface/   webservice/{arch,archV5,archV6}(+pojo) controller/filter/config/util
+        └── resources/                     application.properties、version.txt、wsdl/、config/interfacesDetail.properties
+</code></pre>
+  <table>
+    <thead><tr><th style="width:150px">层</th><th>职责</th><th style="width:290px">说明</th></tr></thead>
+    <tbody>
+      <tr><td>Controller</td><td>HTTP 入口，参数直取 <code>@RequestBody</code>/<code>@RequestParam</code></td><td>33 个控制器；多数仅做参数拼装后转 Service/DbController</td></tr>
+      <tr><td>Service</td><td>业务编排（档案接入、ES 索引、转换、报表）</td><td><code>ArchServiceFather</code> 2,840 行 + V5/V6 子类构成模板方法继承</td></tr>
+      <tr><td>Entity / POJO</td><td>档案报文对象</td><td>V5/V6 各 12 个 POJO（Proj/Vol/Doc/Mid/Multi…），与 WSDL 契约一一对应</td></tr>
+      <tr><td>Util</td><td>文件、编码、OCR、FTP、XML、ZIP 等工具</td><td>25 个类 / 11,500 行，占全量 15%</td></tr>
+      <tr><td>Config</td><td>数据源、线程池、调度、全局异常、RowMapper</td><td><code>MapRow</code>/<code>MapRowTOPHP</code>/<code>GlobalExceptionHandler</code> 等 15 个</td></tr>
+      <tr><td>无独立 DAO 层</td><td>SQL 直接写在 Controller/Service 里，通过 <code>DbController</code> 统一执行</td><td>架构上的关键简化，也是耦合与风险来源（见第 7 节）</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s3">
+  <h2>3 模块与功能清单</h2>
+  <p class="muted">按源码包（能力域）列出，非 Maven 模块。行数来自全量静态统计。</p>
+  <table>
+    <thead><tr><th style="width:170px">能力域（包）</th><th style="width:62px">行数</th><th>功能定位</th><th style="width:250px">关键类</th></tr></thead>
+    <tbody>
+      <tr><td>business（含 controller/service）</td><td>25,481</td><td>档案业务集成：全宗/公司增删、档案接收落库、电子文件记录、盘点移位、报表生成、光盘刻录、离线导出、订阅推送、许可校验</td><td><code>FondsService</code>(3,280)、<code>ArchServiceFather</code>(2,840)/<code>ArchServiceV5</code>/<code>V6</code>、<code>RecordService</code>、<code>PESService</code>(1,208)、<code>DivertService</code>(1,722)</td></tr>
+      <tr><td>util</td><td>11,500</td><td>通用工具：编码探测、文件流、FTP/SFTP、XML、ZIP 压缩、PDF 转图、TIF 合并、OCR 封装、PHP 序列化兼容、主键生成</td><td><code>EncodingDetect</code>(4,838)、<code>FileUtil</code>(1,474)、<code>PDF2Image</code>、<code>PHPSerializer</code>、<code>FtpUtil</code>/<code>SFTPUtil</code></td></tr>
+      <tr><td>standard</td><td>9,367</td><td><b>档案行业标准包</b>：SIP 导入、AIP 导出（按项目/案卷/文件多粒度）、电子档案章生成、异步导入导出</td><td><code>ExportAipAsyncHandler</code>(1,348)、<code>ExportProjAip</code>/<code>ExportVolDocAip</code>、<code>ImportSipAsyncHandler</code>、<code>GenerateElectricSeal</code></td></tr>
+      <tr><td>transfer</td><td>6,088</td><td><b>格式转换流水线</b>：Office→PDF、HTML/MHT、图片、音视频、OFD；按类型分派（工厂 + 策略）</td><td><code>AttachmentFactory</code> 及 14 个 Attachment 子类、<code>TransferController</code>(1,131)、<code>JodConverterConfig</code>、<code>GetMessageFromAudio/Video</code></td></tr>
+      <tr><td>unisInterface/webservice</td><td>4,611</td><td>对外 SOAP 归档接口 V4/V5/V6，WSDL 契约与 POJO 映射</td><td><code>ArchWebServiceImpl(V5/V6)</code>、<code>ArchWebServiceInf*</code>、12+12+4 个 POJO</td></tr>
+      <tr><td>common/cache</td><td>3,499</td><td>缓存抽象与实现（单机/哨兵/集群/内存 LRU）</td><td><code>CacheService</code> 及 5 个实现、<code>CacheMap</code>(1,282)</td></tr>
+      <tr><td>controller（通用）</td><td>3,084</td><td><b>通用能力入口</b>：SQL 执行、缓存读写、脚本/索引重跑、短信发送、导出导入、命令执行</td><td><code>DbController</code>(997)、<code>CommonController</code>(550)、<code>SmsController</code>(531)、<code>DocController</code>(427)</td></tr>
+      <tr><td>schedule</td><td>2,321</td><td>定时任务框架：cron 配置、任务 CRUD、执行日志、机房/资源监控项采集</td><td><code>ScheduledJob*</code>、<code>SchedulingTask</code>、<code>tasks/</code> 9 个（CPU/内存/在线用户/空间/订阅周报月报）</td></tr>
+      <tr><td>interfaces</td><td>1,328</td><td>第三方集成：单点登录票据、工作流审批回调（借阅/出库）、任务消息、组织与用户同步</td><td><code>SsoController</code>、<code>WorkflowController</code>、<code>SynOrgUserService</code>、<code>TaskController</code>、<code>WebServiceClient</code></td></tr>
+      <tr><td>config</td><td>1,107</td><td>数据源、常量、格式描述、全局异常、消息转换、定时/异步线程池</td><td><code>DataConfig</code>、<code>Constants</code>(237+ 行)、<code>GlobalExceptionHandler</code>、<code>PCdAsynConfig</code></td></tr>
+      <tr><td>timertask</td><td>1,006</td><td>定时作业：临时文件清理、Solr/ES 索引重建、通用任务</td><td><code>FileDelete</code>、<code>SolrTask</code>、<code>Task</code></td></tr>
+      <tr><td>validate</td><td>841</td><td>校验：文件真实性/完整性、全宗配置校验</td><td><code>FileValidateCheck</code>、<code>FondsValidateCheck</code></td></tr>
+      <tr><td>alertlog / ocr / patch / watermark / spacecheck / email</td><td>约 1,800</td><td>告警日志、OCR 接口、补丁与缩略图修复、水印 PDF、空间统计、邮件发送</td><td><code>OcrController</code>(587)、<code>SpaceController</code>(644)、<code>WaterMarkController</code>(202)、<code>PatchController</code></td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    <strong>功能边界（重要）：</strong>Java 侧<strong>没有</strong>登录、用户管理、权限、档案著录界面、检索页面、借阅流程审批 UI —— 这些全部在 PHP。Java 只提供「被 PHP 调用的作业接口」与「对外的 SOAP 归档入口」。
+  </div>
+</section>
+
+<section id="s4">
+  <h2>4 数据模型</h2>
+  <div class="note warn">
+    <strong>口径说明：</strong>Java 侧<b>没有实体层/ORM 映射可作模型来源</b>——除 schedule 模块 3 个 MyBatis-Plus 实体外，全部数据访问都是字符串 SQL（<code>JdbcTemplate</code>）。因此本节依据「代码中出现频次最高的表名 + 少数实体类字段 + 配置项」推断，<b>不是完整 schema</b>，需以真实库 <code>thams</code> 的 <code>information_schema</code> 为准。
+  </div>
+
+  <h3>4.1 数据访问方式（架构事实）</h3>
+  <table>
+    <thead><tr><th style="width:200px">方式</th><th>证据</th><th style="width:230px">含义</th></tr></thead>
+    <tbody>
+      <tr><td><code>JdbcTemplate</code> + 手写 SQL</td><td><code>DbController</code> 997 行提供 <code>/db/query</code>、<code>/db/execute</code>、<code>/db/preBatchInsert</code> 等；<code>SqlUtil</code>/<code>SqlExcute</code>/<code>CopySql</code></td><td>数据库操作被集中成一个「远程 SQL 执行服务」，业务类拼 SQL 后调用</td></tr>
+      <tr><td>MyBatis-Plus（少数）</td><td><code>@TableName</code> 3 处：<code>scheduled_job</code>、<code>monitoring_room</code>、<code>scheduled_log</code>；<code>@Mapper</code> 3 个</td><td>仅新写的运维/监控模块采用规范 ORM</td></tr>
+      <tr><td>JPA（引入但未用）</td><td>依赖 <code>spring-boot-starter-data-jpa</code>，<code>ddl-auto: none</code>，<code>@Entity</code> 命中 0</td><td>仅作依赖存在，无模型</td></tr>
+      <tr><td>跨库元数据自省</td><td>SQL 中出现 <code>information_schema</code>、<code>user_tables</code>、<code>sysobjects</code>、<code>all_tables</code>、<code>all_triggers</code></td><td>运行期探测表/触发器，用于分表与建表（与 PHP 的动态分表配套）</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 表名与推断实体</h3>
+  <table>
+    <thead><tr><th style="width:190px">表名（代码中出现）</th><th style="width:50px">频次</th><th>推断实体 / 用途</th><th style="width:200px">推断依据</th></tr></thead>
+    <tbody>
+      <tr><td><code>archive_change_task</code></td><td>37</td><td>档案变更异步任务队列（含状态、重试）</td><td><code>ArchServiceFather</code>/<code>RecordService</code> 中作为任务表被反复 UPDATE/SELECT</td></tr>
+      <tr><td><code>organization</code></td><td>29</td><td>组织机构（部门树），供档案归属与权限同步</td><td><code>SynOrgUserService</code>、<code>FondsService</code></td></tr>
+      <tr><td><code>s_fonds</code></td><td>24</td><td>全宗主数据</td><td><code>FondsService</code>；<code>FondsValidateCheck</code></td></tr>
+      <tr><td><code>role</code> / <code>s_roleuser</code> / <code>s_rolearchive</code> / <code>s_auth_org</code> / <code>s_auth_user</code></td><td>15/10/9/4/4</td><td>角色、用户-角色、角色-档案范围、机构/用户级数据授权</td><td><code>FondsService</code> 初始化全宗时批量写入授权</td></tr>
+      <tr><td><code>s_company</code> / <code>s_codeorg</code> / <code>s_parttime</code></td><td>14/10/5</td><td>单位、机构编码、兼职关系</td><td>同文件内建档与授权逻辑</td></tr>
+      <tr><td><code>s_archive_type</code> / <code>s_archive_field</code> / <code>s_fieldasso</code> / <code>s_fieldassodetail</code></td><td>7/3/4/3</td><td><b>门类-字段元数据</b>（字段定义、字段关联、门类配置）</td><td><code>FormatDescConfig</code>、<code>FondsService</code> 建门类时读写</td></tr>
+      <tr><td><code>catalog</code> / <code>classifyflag</code></td><td>13/3</td><td>分类目录与分类标记</td><td>建全宗时初始化分类</td></tr>
+      <tr><td><code>e_record</code></td><td>7</td><td><b>电子文件记录</b>（附件元数据：路径、大小、MD5、页数）</td><td><code>RecordService</code>/<code>ES</code> 索引与 <code>transfer</code> 回写</td></tr>
+      <tr><td><code>s_file_relation</code></td><td>6</td><td>文件与档案条目的关联</td><td><code>RecordService</code></td></tr>
+      <tr><td><code>outapply_order</code> / <code>wf_tache</code></td><td>8/4</td><td>出库/利用申请单、工作流节点</td><td><code>WorkflowController</code>（审批回调）、<code>PortalWorkController</code></td></tr>
+      <tr><td><code>s_user</code> / <code>s_code</code></td><td>4/4</td><td>用户、数据字典</td><td><code>InitData</code>、<code>FondsService</code></td></tr>
+      <tr><td><code>scheduled_job</code> / <code>monitoring_room</code> / <code>scheduled_log</code></td><td>实体类</td><td>定时任务定义、监控采集项、执行日志（<b>唯一有实体定义的 3 张表</b>）</td><td><code>@TableName</code> + <code>@TableField</code>（如 <code>job_key/cron_expression/task_explain/status/clear_cycle</code>；<code>stat_item/stat_type/stat_result</code>）</td></tr>
+      <tr><td><code>f{comid}_{deptid}_{project|volume|box|document}</code> 动态分表</td><td>动态拼接</td><td>与 PHP 相同的档案四层对象分表</td><td>代码中大量按 <code>tableid</code> 拼接表名（与 PHP <code>safe_filter_archtable</code> 对应），本次未逐一定位到具体行</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.3 关系（推断）</h3>
+<pre><code>s_company 1 ── n organization ── n s_user ── n s_roleuser ── n role
+                                              └─ n s_auth_org / s_auth_user / s_rolearchive（数据授权）
+s_fonds 1 ── n catalog / classifyflag         （全宗→分类）
+s_fonds 1 ── n s_archive_type ── n s_archive_field ── s_fieldasso(detail)（门类→字段元数据）
+档案条目（f*_*_project|volume|box|document） 1 ── n e_record ── n s_file_relation
+档案条目 1 ── n archive_change_task（异步变更）   申请单 outapply_order ── wf_tache（工作流节点）
+运维域独立：scheduled_job 1 ── n scheduled_log ；monitoring_room（监控项）</code></pre>
+  <p class="muted">依据：表名频次 + <code>FondsService</code>/<code>RecordService</code> 的 SQL 上下文 + 3 个实体类字段。外键约束、字段类型、索引<b>无法从 Java 代码重建</b>。</p>
+</section>
+
+<section id="s5">
+  <h2>5 依赖与部署要求</h2>
+  <h3>5.1 构建</h3>
+  <table>
+    <thead><tr><th style="width:180px">项</th><th>要求 / 证据</th></tr></thead>
+    <tbody>
+      <tr><td>构建工具</td><td>Maven（无 <code>build.gradle</code>、无 wrapper、无 <code>.mvn</code> 配置）</td></tr>
+      <tr><td>产物</td><td><code>rest</code>：jar（<code>finalName=doc</code>，jar-plugin 仅打包 <code>/com/**</code> 与 <code>/META-INF/**</code>，排除 <code>*.properties/*.yml/*.dll/tessdata</code>）；<code>unisInterface</code>：war</td></tr>
+      <tr><td>仓库外依赖</td><td><b>10 个本地 jar 以 system scope 引用</b>：<code>doc-unis-license-0.0.2</code>、<code>gridreport</code>、<code>jacob</code>、<code>hvocr</code>、<code>jai-core</code>、<code>jai_imageio</code>、<code>jaudiotagger</code>、<code>kxml2</code>、<code>ojdbc8</code>、<code>sun-jai_codec</code>（<code>${pom.basedir}/lib</code>）</td></tr>
+      <tr><td>编译参数</td><td>Java 8；rest 额外 <code>-Xss2048M</code>；resources 过滤 <code>version</code> 文件</td></tr>
+      <tr><td>私服/网络</td><td>未看到私有 Maven 仓库配置，依赖公共中央库 + 本地 jar（构建可重复性差）</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 运行时依赖（外部服务与原生件）</h3>
+  <table>
+    <thead><tr><th style="width:180px">依赖</th><th>用途</th><th style="width:270px">证据</th></tr></thead>
+    <tbody>
+      <tr><td>MySQL（<code>thams</code>）</td><td>主库，与 PHP 共用；账号 <code>root</code>，密码明文配置</td><td><code>application.yml</code> datasource</td></tr>
+      <tr><td>Redis</td><td>缓存（单机/哨兵/集群）</td><td><code>app.cache.type/url/password</code></td></tr>
+      <tr><td>Elasticsearch <code>:9200</code></td><td>全文索引与重建</td><td><code>app.other.esUrl</code>；<code>PESService</code>、<code>ReIndexController</code></td></tr>
+      <tr><td>MySQL/Oracle/达梦</td><td>三库可切换（驱动内置）</td><td><code>spring.databaseId: mysql</code>；<code>Dm8JdbcDriver18</code>、<code>ojdbc8</code></td></tr>
+      <tr><td>OpenOffice 4</td><td>Office→PDF 转换</td><td><code>officeHome: C:\Program Files (x86)\OpenOffice 4</code>；<code>transferNum: 3</code></td></tr>
+      <tr><td>Windows 原生件</td><td>jacob（COM）、汉王 OCR DLL（13 个）、<code>gsdll64.dll</code>（Ghostscript）、<code>simsun.ttc</code>、<code>mencoder.exe/ffmpeg.exe</code>、<code>wkhtmltopdf.exe</code>、<code>mp30.dll/mp30.db</code>（安全模块）</td><td><code>src/main/resources/{dll,wkhtmltox,tessdata}</code>、<code>jave/</code></td></tr>
+      <tr><td>Tesseract 语言数据</td><td>OCR：中文/英文/osd</td><td><code>tessdata/*.traineddata</code></td></tr>
+      <tr><td>OFD 服务 <code>:8901</code></td><td>OFD 版式文件处理</td><td><code>ofdUrl: http://127.0.0.1:8901</code></td></tr>
+      <tr><td>PHP 程序目录</td><td><b>直接读写 PHP 的安装目录与 uploads</b></td><td><code>rootPath: c:/edoc/docphp</code>、<code>uploadsDirName: uploads</code></td></tr>
+      <tr><td>SMTP / 网易短信</td><td>邮件通知、短信验证码</td><td><code>mail.properties</code>、<code>netease_message.properties</code>；<code>SmsController</code>(531)</td></tr>
+      <tr><td>许可文件</td><td>功能授权（<code>doc-unis-license</code>）</td><td><code>resources/license</code>；<code>LicenseService</code>/<code>AuthFilter</code></td></tr>
+      <tr><td>SSO / OA 工作流</td><td>票据换取、审批回调、组织用户同步</td><td><code>interfaces/sso</code>、<code>interfaces/flow</code>、<code>interfaces/synorguser</code></td></tr>
+    </tbody>
+  </table>
+  <div class="note danger">
+    <strong>部署结论：</strong>这是一套<b>Windows 绑定</b>的后台服务：路径写死 <code>c:/edoc</code>、依赖 COM 组件与 DLL/EXE 二进制、需要本地 <code>lib/*.jar</code> 与 OpenOffice/Tesseract，缺任一则转换、OCR、电子章、预览链路失效。容器化前必须先把这些原生依赖服务化或替换。
+  </div>
+</section>
+
+<section id="s6">
+  <h2>6 代码规模与复杂度</h2>
+  <table>
+    <thead><tr><th style="width:210px">指标</th><th>数值</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>Java 文件</td><td>310（rest 260 / unisInterface 50）</td><td>全量读取，非抽样</td></tr>
+      <tr><td>Java 代码行</td><td>74,894</td><td>平均 242 行/文件</td></tr>
+      <tr><td>非 Java 资产</td><td>73 个文件</td><td>jar 10、dll 18、exe 3、traineddata 3、wsdl 2、yml 5、properties 4、ttc/ttf/db/inc/h/doc/zip 等</td></tr>
+      <tr><td>目录</td><td>124</td><td>最大深度 12 层（<code>business/service/archive/pojoV6</code> 等）</td></tr>
+      <tr><td>超大文件</td><td>6 个 &gt; 1,500 行</td><td><code>EncodingDetect</code> 4,838、<code>FondsService</code> 3,280、<code>ArchServiceFather</code> 2,840、<code>ArchServiceV6</code> 1,837、<code>ArchServiceV5</code> 1,723、<code>DivertService</code> 1,722</td></tr>
+      <tr><td>控制器规模</td><td>33 个 / 8,600+ 行</td><td>最大 <code>DbController</code> 997、<code>TransferController</code> 1,131、<code>SpaceController</code> 644、<code>OcrController</code> 587、<code>CommonController</code> 550、<code>SmsController</code> 531</td></tr>
+      <tr><td>重复模式</td><td>V5/V6 两套 12 个 POJO 与 Service 族高度同构</td><td><code>ArchServiceV5</code>/<code>V6</code>、<code>pojoV5</code>/<code>pojoV6</code>、<code>PlaceArchV5/V6Controller</code>：版本演进靠复制</td></tr>
+      <tr><td>单元测试</td><td><b>1 个</b>（<code>UnisInterfaceApplicationTests</code>）</td><td>等价于无覆盖；无集成测试、无 Mock</td></tr>
+      <tr><td>工程规范</td><td>无 CI 配置、无 Dockerfile、无 README、无编码规范文件</td><td>仅 pom + src</td></tr>
+      <tr><td>异常处理</td><td><code>printStackTrace</code> 87、<code>System.out</code> 46、<code>catch (Exception)</code> 112</td><td>典型「吞异常 + 控制台输出」风格</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">复杂度判断：比 PHP 侧规整（有包分层、有 Service 抽象、单文件平均行数只有 PHP 的 1/5），但存在「通用 SQL 执行器 + 万能 DbController」这一把双刃剑，使依赖关系难以静态收敛。</p>
+</section>
+
+<section id="s7">
+  <h2>7 风险与技术债</h2>
+  <div class="note warn">均为静态证据，未做渗透验证；依赖包外/运行时行为的项标注「待确认」。</div>
+  <table>
+    <thead><tr><th style="width:46px">级别</th><th style="width:160px">风险</th><th>证据</th><th style="width:290px">影响与建议</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="pill p-hi">高</span></td><td><b>任意命令执行</b></td>
+        <td><code>controller/CommonController.java:73</code>：<code>@PostMapping("/common/doCmd")</code>，<code>cmd</code> 来自 <code>@RequestBody String</code>，直接 <code>Runtime.getRuntime().exec(new String[]{"/bin/sh","-c",cmd})</code>（Windows 为 <code>cmd /c</code>）；同类 <code>Runtime.exec</code> 共 6 处（另见 <code>EmailController:164</code>、<code>ComputerUtils:177</code>）</td>
+        <td>端口可达即 RCE，且服务以高权限运行。必须删除该接口或改为白名单命令 + 本地回环 + 鉴权。</td>
+      </tr>
+      <tr>
+        <td><span class="pill p-hi">高</span></td><td><b>通用 SQL 执行器</b></td>
+        <td><code>controller/DbController.java:59</code> <code>/db/query</code>、<code>/db/execute</code>：SQL 与参数直接取自 <code>SqlParamObject</code>，<code>params==null</code> 时执行原样 SQL；另有 <code>createStatement()</code>（<code>:269</code>）与 <code>queryForList</code></td>
+        <td>等价于「把数据库交给 HTTP 调用方」；配合 root 账号可读写全库。应改为内部调用（token+内网+只读账号）或彻底移除。</td>
+      </tr>
+      <tr>
+        <td><span class="pill p-hi">高</span></td><td><b>无认证/授权框架</b></td>
+        <td>依赖树中<b>无</b> spring-security / shiro / oauth / jwt；唯一过滤器 <code>AuthFilter</code> 只对 <code>/interface/receive*Archive*</code> 做<b>许可(license)校验</b>，且 <code>catch (Exception) {}</code> 吞掉异常后继续放行</td>
+        <td>所有 REST 接口默认无身份校验，靠网络隔离兜底。新系统接入前必须加网关鉴权。</td>
+      </tr>
+      <tr>
+        <td><span class="pill p-hi">高</span></td><td><b>明文数据库口令 + root 账号</b></td>
+        <td><code>application.yml</code>：<code>username: root</code>、<code>password: ***(明文)</code>；<code>mail.properties</code> 同类</td>
+        <td>源码泄露即全库失守；应先外置密钥并降权。</td>
+      </tr>
+      <tr>
+        <td><span class="pill p-mid">中</span></td><td>SQL 字符串拼接面</td>
+        <td><code>+ "</code> 形式命中 84 处、<code>SELECT </code> 24 处；典型如 <code>FondsService</code>、<code>ArchServiceFather</code> 动态拼表名/字段名（<code>f{comid}_{deptid}_*</code> 分表）</td>
+        <td>分表名无法参数化，值部分多数走 <code>?</code> 绑定；但示例中仍有整体拼接。需统一改为白名单 + 绑定。</td>
+      </tr>
+      <tr>
+        <td><span class="pill p-mid">中</span></td><td>XML 解析未禁用外部实体（XXE）</td>
+        <td>dom4j <code>SAXReader</code> 10 处（<code>util/XmlUtil.java:5</code>、<code>standard/ExportProjAip.java:44</code> 等）；未见 <code>setFeature</code> 关闭 DTD 的代码片段（<b>待确认</b>）</td>
+        <td>SIP/AIP 导入是对外入口，XXE 可读取服务器文件。必须在 Reader 上禁用 DOCTYPE。</td>
+      </tr>
+      <tr>
+        <td><span class="pill p-mid">中</span></td><td>压缩包解压（Zip Slip 待确认）</td>
+        <td><code>util/ZipCompressor.java:114</code> 使用 <code>ZipEntry</code>；未见对 entry 名做 <code>..</code> 规范化校验的片段（<b>待确认</b>）</td>
+        <td>SIP 包、批量导入场景可写出任意路径文件。需校验规范化后的路径前缀。</td>
+      </tr>
+      <tr>
+        <td><span class="pill p-mid">中</span></td><td>过期依赖与已知漏洞</td>
+        <td><b>fastjson 1.2.83</b>、<b>jackson-mapper-asl 1.9.13</b>、Spring Boot 1.4.5（2016，已停止维护）、log4j-over-slf4j、json-lib、itextpdf（老版）</td>
+        <td>反序列化与组件漏洞风险；升级 fastjson2 或 Jackson，并整体升级 Spring Boot（需评估 API 变化）。</td>
+      </tr>
+      <tr>
+        <td><span class="pill p-mid">中</span></td><td>明文 HTTP 通信</td>
+        <td><code>http://</code> 命中 35 处（含内部服务地址、<code>application.yml</code> 的 <code>ofdUrl</code>、<code>schedule.yml</code> 回调 URL）</td>
+        <td>转换服务、OFD、回调均无 TLS，内网可嗅探。建议服务间 mTLS 或至少回环绑定 + token。</td>
+      </tr>
+      <tr>
+        <td><span class="pill p-mid">中</span></td><td>异常吞没导致故障难定位</td>
+        <td><code>catch (Exception)</code> 112 处、<code>printStackTrace</code> 87、<code>AuthFilter.doFilter</code> 中空 catch 后继续放行</td>
+        <td>安全过滤失败即放行是典型 fail-open；建议改为 fail-close 并统一异常处理。</td>
+      </tr>
+      <tr>
+        <td><span class="pill p-lo">低</span></td><td>构建可重复性差</td>
+        <td>10 个 system-scope 本地 jar、无 wrapper/私服、无 Dockerfile/CI</td>
+        <td>换机器/换人构建易失败；建议内置私服（Nexus）或改 file 仓库。</td>
+      </tr>
+      <tr>
+        <td><span class="pill p-lo">低</span></td><td>平台锁定 Windows</td>
+        <td>路径 <code>c:/edoc</code>、DLL/EXE、jacob COM、<code>isLinux()</code> 分支存在但依赖项未随包提供 Linux 版本</td>
+        <td>迁移到 Linux/容器需替换 COM 与 OCR 组件。</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s8">
+  <h2>8 可迁移性评估</h2>
+  <h3>8.1 主要难点</h3>
+  <table>
+    <thead><tr><th style="width:220px">难点</th><th>为什么难</th><th style="width:230px">证据</th></tr></thead>
+    <tbody>
+      <tr><td>无模型、SQL 散落</td><td>业务语义藏在几百条手写 SQL 里，没有 Repository/Entity 边界，无法用 ORM 直接接管</td><td>JdbcTemplate 为主、<code>DbController</code> 通用执行器</td></tr>
+      <tr><td>与 PHP 双向耦合</td><td>Java 读写 PHP 目录（<code>c:/edoc/docphp</code>、uploads）、共用同一库、依赖 PHP 侧表结构与分表约定</td><td><code>application.yml rootPath</code>；<code>php_message.yml</code>；<code>MapRowTOPHP</code></td></tr>
+      <tr><td>原生二进制依赖</td><td>OCR（tess4j/汉王 DLL）、Office（jacob COM/OpenOffice）、转码（ffmpeg/mencoder）、PDF 渲染（wkhtmltopdf）、安全模块（mp30）</td><td><code>resources/dll</code>、<code>jave/</code>、<code>wkhtmltox/</code></td></tr>
+      <tr><td>版本双轨</td><td>V4/V5/V6 三套归档接口并存，POJO 与 Service 靠复制演进</td><td><code>pojo</code>/<code>pojoV5</code>/<code>pojoV6</code>；3 组 WebServiceImpl</td></tr>
+      <tr><td>老框架 + 零测试</td><td>Spring Boot 1.4.5 升级到 2.x/3.x 需大改；无测试网，回归靠人工</td><td>pom parent；1 个测试类</td></tr>
+      <tr><td>架构性安全缺陷</td><td><code>/common/doCmd</code>、<code>/db/*</code> 这类接口若被下游系统依赖，删除需要先摸清调用方</td><td>第 7 节</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.2 可复用资产</h3>
+  <table>
+    <thead><tr><th style="width:210px">资产</th><th>复用方式</th></tr></thead>
+    <tbody>
+      <tr><td><b>SIP/AIP 打包（standard，9,367 行）</b></td><td>符合档案行业标准的导入导出实现，含多粒度（项目/案卷/文件/卷内）导出、电子章。抽成独立「归档包服务」即可跨系统复用，是<b>价值最高的资产</b></td></tr>
+      <tr><td>格式转换流水线（transfer，6,088 行）</td><td>Attachment 工厂 + 14 种类型策略（Office/PDF/TIF/OFD/图片/音视频），可平移到独立「文档转换微服务」</td></tr>
+      <tr><td>OCR 管线</td><td><code>OcrController</code> + <code>OCR.java</code> + 多引擎适配（tess4j/汉王/数科/友虹），可做成统一 OCR 网关</td></tr>
+      <tr><td>ES 索引服务</td><td><code>PESService</code>（1,208 行）+ <code>ReIndexAsynService</code>：全量/增量重建、按 SQL 删除索引，可直接复用</td></tr>
+      <tr><td>V4/V5/V6 归档接口契约</td><td>WSDL + 12/12/4 个 POJO 就是现成的接口规范，可转 OpenAPI 或保留 SOAP 网关做兼容层</td></tr>
+      <tr><td>定时任务框架</td><td>cron 配置化 + DB 任务表 + 执行日志 + 监控采集（CPU/内存/空间/在线用户），是通用运维组件</td></tr>
+      <tr><td>缓存抽象</td><td>单机/哨兵/集群/内存四实现，配置切换，可直接移植</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.3 建议路径</h3>
+  <ol>
+    <li><strong>先隔离后改造</strong>：把 <code>/db/*</code>、<code>/common/doCmd</code> 从对外 REST 中摘出，改为仅回环 + 内部 token；这一步不改业务即可显著降低风险。</li>
+    <li><strong>能力服务化</strong>：按「转换 / OCR / SIP-AIP / 索引 / 通知 / 调度」六个边界拆分，各自可独立部署与升级。</li>
+    <li><strong>去 Windows 化</strong>：COM/Office 换 LibreOffice 无头模式，汉王 OCR 换可容器化引擎，ffmpeg/wkhtmltopdf 用官方 Linux 包。</li>
+    <li><strong>建立契约层</strong>：把 PHP 对 Java 的 30+ 个调用点（<code>/db/query</code>、<code>/transfer/*</code>、<code>/record/*</code>、<code>/report/*</code>…）整理成显式契约，才能安全重构。</li>
+    <li><strong>补测试网</strong>：优先给 SIP/AIP 与转换流水线加「输入样本 → 输出校验」的集成测试，这是后续任何重构的前提。</li>
+  </ol>
+</section>
+
+<section id="s9">
+  <h2>9 未知项与待确认清单</h2>
+  <table>
+    <thead><tr><th style="width:240px">未知项</th><th>影响</th><th style="width:240px">建议获取方式</th></tr></thead>
+    <tbody>
+      <tr><td>真实数据库结构（<code>thams</code>）</td><td>第 4 节实体关系为推断，无法核对字段与约束</td><td><code>mysqldump --no-data</code> 或 information_schema 导出</td></tr>
+      <tr><td>PHP → Java 的实际调用清单</td><td>无法判断哪些接口可删、哪些必须保留</td><td>PHP 侧 <code>REST_BASEURL</code> 调用点 grep + 运行期日志</td></tr>
+      <tr><td>XML 解析是否禁用 DTD / 解压是否校验路径</td><td>XXE、Zip Slip 结论待定</td><td>阅读 <code>XmlUtil</code>、<code>ZipCompressor</code> 全文</td></tr>
+      <tr><td><code>lib/*.jar</code> 内部实现（<code>doc-unis-license</code>、<code>hvocr</code>、<code>gridreport</code>）</td><td>许可校验、OCR、报表生成的实际行为不可见</td><td>反编译或向厂商索取</td></tr>
+      <tr><td><code>mp30.dll / mp30.db</code>（安全模块）</td><td>可能涉及加密机/密码模块，影响合规与迁移</td><td>厂商文档</td></tr>
+      <tr><td>ES 索引 mapping 与 Solr 是否仍在用</td><td>检索迁移方案二选一无法定稿</td><td>ES 索引模板 + 运行配置</td></tr>
+      <tr><td>运行环境 OS 与 JDK 具体版本</td><td>决定升级路径（8→11/17）</td><td>现场 <code>java -version</code></td></tr>
+      <tr><td>是否已存在 CI/CD 与部署脚本</td><td>本包内无，可能在公司内部仓库</td><td>向运维确认</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s10">
+  <h2>附录 方法与口径</h2>
+  <ul>
+    <li><strong>取数方式</strong>：通过 Gitee 插件文件接口，按目录逐层遍历 <code>java源代码/</code>（124 个目录），并<b>逐个读取全部 310 个 .java 文件</b>做行数与关键词统计；<b>未使用 git clone、未构建、未运行、未写入仓库</b>。</li>
+    <li><strong>行数口径</strong>：物理行（含注释、空行）；按 <code>/java/</code> 之后的包路径聚合到前 4 段作为「能力域」。</li>
+    <li><strong>关键词统计</strong>：<code>Runtime.getRuntime().exec</code> 6、<code>printStackTrace</code> 87、<code>System.out</code> 46、<code>catch (Exception</code> 112、<code>SAXReader</code> 10、<code>ZipEntry</code> 1、<code>new FileOutputStream</code> 24、<code>http://</code> 35、<code>+ "</code> 84、<code>SELECT </code> 24、<code>@TableName</code> 3、<code>@Entity</code> 0、<code>JdbcTemplate</code> 2、<code>createStatement</code> 1。</li>
+    <li><strong>配置脱敏</strong>：<code>application.yml</code> 中数据库与 Redis 口令在阅读时以 <code>***</code> 处理，报告不记录明文。</li>
+    <li><strong>未覆盖</strong>：编译运行行为、ES/Redis/OpenOffice 实际交互、<code>lib/*.jar</code> 内部实现、真实库结构、前端（Java 侧无前端）。</li>
+  </ul>
+</section>
+
+<footer>Java 侧技术画像 v0.1 · 2026-12-23 · 数据来源：lg1807/git-lg @ master（2026-12-23 10:51:02 推送）· 静态分析，未构建未运行</footer>
+</div>
+</body>
+</html>

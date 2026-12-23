@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>档案系统改造 vs 重做评估报告</title>
+<style>
+  :root{--ink:#1b2430;--muted:#5b6b7c;--line:#dde5ee;--bg:#f6f9fc;--accent:#1f6feb;--warn:#b54708;--danger:#b42318;--ok:#027a48}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1120px;margin:0 auto;padding:32px 24px 80px}
+  header{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 26px;margin-bottom:22px}
+  h1{font-size:24px;line-height:1.35;margin:0 0 8px}
+  .sub{color:var(--muted);font-size:13px;margin:0}
+  .tags{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .tag{font-size:12px;padding:3px 10px;border-radius:999px;background:#eef4ff;color:#1f4fb8;border:1px solid #d6e4ff}
+  .tag.gray{background:#f2f5f8;color:#4a5a6a;border-color:#e2e8ef}
+  .tag.green{background:#ecfdf3;color:#027a48;border-color:#a6f4c5}
+  section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin:0 0 18px}
+  h2{font-size:18px;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h3{font-size:15px;margin:18px 0 8px;color:#243244}
+  h4{font-size:14px;margin:14px 0 6px;color:#33445a}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 20px;padding:0}
+  li{margin:4px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f2f6fb;font-weight:600}
+  tbody tr:nth-child(even){background:#fbfdff}
+  code{background:#f1f5f9;border:1px solid #e3eaf2;border-radius:4px;padding:0 4px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+  pre{background:#0f172a;color:#e6edf7;border-radius:8px;padding:12px 14px;overflow:auto;font-size:12.5px;line-height:1.55}
+  pre code{background:none;border:0;color:inherit;padding:0}
+  .note{border-left:3px solid var(--accent);background:#f4f8ff;padding:10px 12px;border-radius:0 8px 8px 0;margin:12px 0;font-size:13.5px}
+  .warn{border-left-color:var(--warn);background:#fff8ef}
+  .danger{border-left-color:var(--danger);background:#fff5f4}
+  .ok{border-left-color:var(--ok);background:#f3fbf6}
+  .pill{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid;white-space:nowrap}
+  .p-fact{color:#026aa2;border-color:#b9e6fe;background:#f0f9ff}
+  .p-rec{color:#027a48;border-color:#a6f4c5;background:#ecfdf3}
+  .p-asm{color:#b54708;border-color:#f5d0a9;background:#fff8ee}
+  .p-hi{color:#b42318;border-color:#f3b7b1;background:#fff2f0}
+  .p-mid{color:#b54708;border-color:#f5d0a9;background:#fff8ee}
+  .toc{columns:2;column-gap:26px;font-size:13.5px}
+  .toc a{color:var(--accent);text-decoration:none}
+  .muted{color:var(--muted)}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0}
+  .card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fcfdff}
+  .card.pick{border-color:#8fd4ab;background:#f5fdf8;box-shadow:0 0 0 1px #d6f5e2 inset}
+  .card h4{margin:0 0 6px;font-size:14.5px}
+  .card .score{font-size:22px;font-weight:600;color:#1f4fb8;line-height:1.2}
+  .card .score small{font-size:12px;font-weight:400;color:var(--muted)}
+  .card ul{margin:6px 0 0 18px;font-size:12.5px;color:#3c4c5e}
+  .mag{font-family:ui-monospace,Consolas,monospace;font-weight:600}
+  .mS{color:#027a48}.mM{color:#b54708}.mL{color:#b42318}.mXL{color:#7a1d13}
+  .bars{margin:14px 0 6px}
+  .barrow{display:flex;align-items:center;gap:10px;margin:8px 0}
+  .barlabel{width:150px;font-size:12.5px;color:#3c4c5e;flex:0 0 auto}
+  .track{flex:1;display:flex;height:22px;border-radius:6px;overflow:hidden;background:#eef2f7;border:1px solid var(--line)}
+  .seg{display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;white-space:nowrap}
+  .sS{background:#7bc79a}.sM{background:#e2a33d}.sL{background:#cf6152}.sXL{background:#8f2b1e}
+  .legend{font-size:12px;color:var(--muted);margin-top:6px}
+  .gate{display:grid;grid-template-columns:88px 1fr;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;background:#fcfdff;font-size:13.5px}
+  .gate b{color:#1f4fb8}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  table.matrix th,table.matrix td:first-child,table.matrix td:nth-child(2){white-space:nowrap}
+  @media (max-width:820px){.cards{grid-template-columns:1fr}.split{grid-template-columns:1fr}.toc{columns:1}.barlabel{width:110px}}
+  @media print{body{background:#fff}section,header{break-inside:avoid;border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>档案系统改造 vs 重做评估报告</h1>
+  <p class="sub">评估对象：紫光档案管理系统 3.8（PHP 业务主程序 <code>docphp</code> + Java 能力服务 <code>rest</code> / SOAP 网关 <code>unisInterface</code>），源码 <code>lg1807/git-lg</code> @ master（2026-12-23 10:51 推送）</p>
+  <p class="sub">报告版本 v0.1 · 2026-12-23 · 编制：项目经理 · 用途：作为「基建项目文件管理系统」M0 阶段「改造 / 重做」基线决策依据</p>
+  <div class="tags">
+    <span class="tag">事实 / 假设 / 建议 三分标注</span>
+    <span class="tag">8 维加权决策矩阵</span>
+    <span class="tag green">推荐：方案 B 双基线演进 + 门控决策</span>
+    <span class="tag gray">相对量级 S/M/L/XL，不含金额与人天</span>
+    <span class="tag gray">静态源码分析，未构建未运行</span>
+  </div>
+</header>
+
+<section>
+  <h2>0 决策摘要</h2>
+
+  <div class="note ok">
+    <strong><span class="pill p-rec">建议</span> 推荐方案 B（双基线演进 / Strangler）作为基线路线，并以三道门控约束投入节奏。</strong><br>
+    理由不是"B 分最高"，而是 <b>B 在三种不同权重场景下都位于前二</b>（见 5.3），且 <b>A 的全部动作都是 B 的前置阶段</b>——选 B 不等于现在就承诺全部重写，第一阶段与 A 完全重叠，随时可在门控处停下或转向。<br>
+    决策实质上被推迟到一个信息更充分的时间点：<b>补完事实基线 + 完成安全收口后，再确认是否推进服务化与业务域迁移</b>。
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h4>A 原样加固 / 渐进改造</h4>
+      <div class="score">3.07 <small>/ 5 · 第 3</small></div>
+      <ul>
+        <li>首轮投入 <span class="mag mS">S</span>，周期 <span class="mag mS">S–M</span>，风险 <span class="mag mM">M</span></li>
+        <li>业务零切换，短期最稳</li>
+        <li>但技术债不减少，黑盒框架依赖无法解除</li>
+        <li>仅当预算/时间刚性时进入首选</li>
+      </ul>
+    </div>
+    <div class="card pick">
+      <h4>B 双基线演进（Strangler）<span class="tag green" style="margin-left:6px">推荐</span></h4>
+      <div class="score">3.52 <small>/ 5 · 第 1</small></div>
+      <ul>
+        <li>累计投入 <span class="mag mL">L</span>，周期 <span class="mag mL">L</span>，风险 <span class="mag mM">M</span></li>
+        <li>保留 PHP 业务，逐步抽服务 / 换前端</li>
+        <li>每阶段可灰度、可回退、可停在任意门控</li>
+        <li>过渡期运维最复杂，需网关与契约先行</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>C 重做</h4>
+      <div class="score">3.26 <small>/ 5 · 第 2</small></div>
+      <ul>
+        <li>投入 <span class="mag mXL">XL</span>，周期 <span class="mag mXL">XL</span>，风险 <span class="mag mXL">XL</span></li>
+        <li>终态最干净，合规与寿命最优</li>
+        <li>需在"旧系统维持期"内完成全量业务规则提取</li>
+        <li>无测试网、无 DDL、框架缺失三条同时成立，前置成本最高</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>0.1 三道门控（建议）</h3>
+  <div class="gate"><b>Gate 0</b><div><b>事实基线补齐</b>：真实 DDL（<code>thams</code> information_schema）、PHP→Java 调用清单、<code>UnisFramework</code> 与 <code>lib/*.jar</code>、运行环境勘查。完成标志：本报告的"假设"项全部闭环。不通过则 <b>任何方案都不得进入实施</b>。</div></div>
+  <div class="gate"><b>Gate 1</b><div><b>安全收口完成</b>：Java 侧 <code>/common/doCmd</code>、<code>/db/*</code> 收口或下线；PHP 侧关 <code>APP_DEBUG</code>、开 CSRF、换密码算法、凭据外置。此时 A 的目标已达成——<b>可选择停在 A</b>，继续观察一个版本周期。</div></div>
+  <div class="gate"><b>Gate 2</b><div><b>首个业务域迁移试点通过</b>：选一个读多写少、与动态分表耦合低的域（建议检索或借阅）做端到端试点，验证契约、灰度与数据对拍能力。<b>通过则继续 B3；不通过则重新评估 C</b>，此时 B 已产出的契约与容器化资产可直接转入 C。</div></div>
+</section>
+
+<section>
+  <h2>目录</h2>
+  <div class="toc">
+    <p><a href="#s1">1 文档说明：范围、方法、前提假设</a></p>
+    <p><a href="#s2">2 现状基线摘要</a></p>
+    <p><a href="#s3">3 评估维度与权重</a></p>
+    <p><a href="#s4">4 三个方案的定义与适用条件</a></p>
+    <p><a href="#s5">5 决策矩阵与敏感性</a></p>
+    <p><a href="#s6">6 推荐、理由与改判条件</a></p>
+    <p><a href="#s7">7 事实 / 假设 / 建议 清单</a></p>
+    <p><a href="#s8">8 数据缺口与下一步</a></p>
+    <p><a href="#s9">附录 A 引用来源与口径</a></p>
+    <p><a href="#s10">附录 B 评分细则</a></p>
+  </div>
+</section>
+
+<section id="s1">
+  <h2>1 文档说明：范围、方法、前提假设</h2>
+
+  <h3>1.1 本文回答什么</h3>
+  <p>回答一个问题：<b>这套在役的档案系统，应当继续改造，还是重做？</b>本文给出三方案的可比框架、评分与推荐，作为「基建项目文件管理系统」M0 阶段的范围与路线决策输入；<b>不</b>回答选型细节（框架版本、数据库产品）、<b>不</b>给出报价或人天。</p>
+
+  <h3>1.2 方法与边界</h3>
+  <ul>
+    <li>输入为三份已完成报告：《PHP 侧源码技术画像 v0.1》《Java 侧源码技术画像 v0.1》《PHP 与 Java 对比分析 v0.1》，均基于<b>静态源码阅读</b>，未构建、未运行、未渗透测试。</li>
+    <li>本文所有"现状"描述均可回溯到上述报告的事实条目；凡属推断或判断，均单独标注（<span class="pill p-fact">事实</span> / <span class="pill p-asm">假设</span> / <span class="pill p-rec">建议</span>）。</li>
+    <li>成本、周期、风险<b>只用相对量级</b>（S/M/L/XL，口径见 3.3），不折算金额与人天——当前缺真实 DDL、调用清单与运行环境，任何绝对量化都会是编造。</li>
+    <li>本次未读取 Gitee 仓库源码（三份报告的静态统计已足够支撑决策粒度），未向仓库写入任何内容。</li>
+  </ul>
+
+  <h3>1.3 评估前提（假设，可调整）</h3>
+  <table>
+    <thead><tr><th style="width:150px">前提</th><th>内容</th><th style="width:250px">若不成立，结论如何变化</th></tr></thead>
+    <tbody>
+      <tr><td>P1 功能范围</td><td>按<b>全量功能</b>评估：收集、整理、库房、检索、借阅、统计、系统设置、对外归档接入全部保留。</td><td>若可裁剪（如只保留核心归档+检索），C 的成本量级由 XL 降至 L，C 的竞争力显著上升。</td></tr>
+      <tr><td>P2 时间约束</td><td><b>不设硬性上线时间</b>，允许按阶段推进。</td><td>若出现合规或业务硬期限（如上级检查、旧系统停服），短期内只剩 A 可行，B 需压缩为"仅安全收口"。</td></tr>
+      <tr><td>P3 团队能力</td><td><b>PHP 与 Java 都可用</b>，具备承接双栈的能力。</td><td>若 Java 侧人力不足或 PHP 侧仅有 1 人掌握，B 与 C 同时被削弱，A 上升为首选。</td></tr>
+      <tr><td>P4 采购</td><td><b>暂不引入大规模采购</b>（不替换为商用档案系统、不整包外购转换/OCR/OFD 商业组件）。</td><td>若放开采购，须新增<b>方案 D（替换/叠换）</b>再决策。本文<b>未评估</b>该路径，属明确的评估边界。</td></tr>
+    </tbody>
+  </table>
+  <div class="note warn">
+    <strong><span class="pill p-asm">假设</span> 前提 P1–P4 是本次评分的输入条件，不是已确认的业务约束。</strong>其中 P1（功能范围）与 P2（时间）对结论影响最大：P1 决定 C 的量级，P2 决定 A 是否成为唯一可行项。建议在 Gate 0 一并由用户确认。
+  </div>
+</section>
+
+<section id="s2">
+  <h2>2 现状基线摘要</h2>
+
+  <h3>2.1 系统构成与职责边界</h3>
+  <p><span class="pill p-fact">事实</span> 这不是"两套系统"，而是<b>一个产品的两个部分</b>：PHP 承担业务与人机交互，Java 承担后台作业与对外集成。二者不能互为替代。</p>
+  <table>
+    <thead><tr><th style="width:120px">部分</th><th>形态与规模</th><th>职责（事实）</th><th>缺失的能力</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>PHP 业务主程序</b><br><span class="muted">docphp</span></td>
+        <td>单体 Web 应用，单入口 <code>index.php</code>；821 文件；PHP 125,317 行（191 文件）+ 模板 141,706 行（563 个 <code>.utpl</code>）；68 控制器 / 92 模型 / 10 业务模块；版本 3.8.20260817(101348)</td>
+        <td><b>全量业务链路</b>：登录/SSO/权限、全宗门类建模、著录整理、四性检测、档号申请、库房上架倒架、检索、借阅利用、统计报表、系统设置；元数据驱动 + 按单位/部门物理分表</td>
+        <td>无格式转换、无 OCR、无 SIP/AIP 打包、无检索索引能力（Solr 控制器缺失）</td>
+      </tr>
+      <tr>
+        <td><b>Java 能力服务</b><br><span class="muted">rest</span></td>
+        <td>Spring Boot 1.4.5，jar，端口 8081，上下文 <code>/rest</code>；310 个 <code>.java</code> / 74,894 行（两工程合计）；33 控制器；版本 3.8.0.250619(95383)</td>
+        <td><b>后台作业集群</b>：格式转换（6,088 行）、OCR 多引擎、SIP/AIP 导入导出（9,367 行）、ES 7.6.1 索引、水印/电子章、报表文件生成、定时任务、短信邮件、盘库移位</td>
+        <td>无用户体系、无权限、无 UI、无档案著录</td>
+      </tr>
+      <tr>
+        <td><b>Java 接口网关</b><br><span class="muted">unisInterface</span></td>
+        <td>Spring Boot 2.0.6，war，端口 8070；Axis2 SOAP；V4/V5/V6 三套 WSDL + 12/12/4 个 POJO；版本 5.0.0.191210(49528)</td>
+        <td><b>对外归档接入</b>：接收第三方系统推送的档案报文并落库</td>
+        <td>无鉴权（仅 license 校验，且异常吞没放行）</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 耦合面（决定"能不能只动一边"）</h3>
+  <p><span class="pill p-fact">事实</span> 两侧通过<b>文件系统 + 同一数据库</b>双向耦合，这是三方案成本差异的根因：</p>
+  <ul>
+    <li><b>同一 MySQL 库</b> <code>thams</code>（127.0.0.1:3306，utf8mb4，root + 明文口令），两侧都直接读写同一批表。</li>
+    <li><b>同一文件目录</b>：Java <code>application.yml</code> 的 <code>rootPath: c:/edoc/docphp</code>、<code>uploadsDirName: uploads</code> 直接指向 PHP 安装目录，读写 PHP 的上传目录。</li>
+    <li><b>表名不一致尚未解释</b>：PHP 用 <code>fonds</code> / <code>role</code> / <code>role_obj</code>，Java 用 <code>s_fonds</code> / <code>role</code> + <code>s_roleuser</code>。可能是同义表或视图，<b>必须以真实库核对</b>。</li>
+    <li><b>检索双轨</b>：PHP 仍指向 Solr（开关 <code>TESTOSOLR_SWITCH=true</code>，且对应控制器缺失），Java 已迁至 ES。</li>
+    <li><b>版本号三套体系互不对应</b>：PHP 3.8.20260817 / rest 3.8.0.250619 / unisInterface 5.0.0.191210，无法判断是否同批次发布。</li>
+  </ul>
+  <div class="note danger">
+    <strong>关键推论：任何"只重构一边"的方案，都必须先画清调用边界。</strong>PHP 侧只替换 UI、或 Java 侧单独换框架，都会在未察觉处打断另一侧——这是 B（strangler）必须先做契约清单、C（重做）必须先做业务规则提取的共同原因。
+  </div>
+
+  <h3>2.3 资产完整性（可运行性）</h3>
+  <table>
+    <thead><tr><th style="width:120px">部分</th><th>缺失资产（事实）</th><th style="width:220px">后果</th></tr></thead>
+    <tbody>
+      <tr><td>PHP</td><td><code>UnisFramework/</code>（框架层）、<code>Public/</code>（静态资源，模板引用 1,891 次 JS / 1,049 次 CSS）、<code>uploads/</code>、<code>Application/Tools</code> 模块、<code>Searchnew/Solr</code> 控制器、<code>rsaConfig.php</code>（私钥）、初始化 SQL</td><td>按包内容<b>无法登录、无法运行</b>；zip 是可读快照，不是可部署产物</td></tr>
+      <tr><td>Java</td><td><code>lib/</code> 下 10 个 system-scope jar（license / hvocr / gridreport）、原生 DLL/EXE、OpenOffice、<code>mp30.dll</code> 安全模块</td><td>结构完整但<b>无法构建</b>；许可校验、OCR、报表实现不可见</td></tr>
+    </tbody>
+  </table>
+  <p><span class="pill p-asm">假设</span> 上述缺失资产在真实交付环境中<b>存在</b>（否则系统不可能在役）。缺失只说明本次拿到的源码快照不完整，不说明系统不能用。但由此推出一条硬约束：<b>在拿到框架层与 DDL 之前，任何改造都无法验证</b>。</p>
+
+  <h3>2.4 基线风险（改造与重做共同的前置项）</h3>
+  <table>
+    <thead><tr><th style="width:60px">级别</th><th style="width:170px">风险</th><th>事实证据</th><th style="width:230px">对方案选择的影响</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill p-hi">高</span></td><td>Java 任意命令执行</td><td><code>/common/doCmd</code> 直接 <code>Runtime.exec("/bin/sh","-c",cmd)</code>，无白名单无鉴权；同类 <code>Runtime.exec</code> 共 6 处</td><td rowspan="3">三项构成"必须先收口"的硬前置。<b>不因方案不同而免除</b>——A/B/C 都要先做，也是 Gate 1 的依据</td></tr>
+      <tr><td><span class="pill p-hi">高</span></td><td>Java 通用 SQL 执行器</td><td><code>/db/query</code>、<code>/db/execute</code> 接收任意 SQL 执行，配合 root 账号可读写全库</td></tr>
+      <tr><td><span class="pill p-hi">高</span></td><td>Java 无认证体系</td><td>依赖树中无 security/shiro/oauth/jwt；<code>AuthFilter</code> 仅校验 license 且 <code>catch(Exception){}</code> 后放行（fail-open）</td></tr>
+      <tr><td><span class="pill p-hi">高</span></td><td>PHP 调试模式常开</td><td><code>index.php:18</code> <code>define('APP_DEBUG', true)</code> 硬编码</td><td>可独立修复，与方案无关</td></tr>
+      <tr><td><span class="pill p-hi">高</span></td><td>明文凭据 + root 账号</td><td>两侧 <code>config.php</code> / <code>application.yml</code> 均为 root + 明文口令</td><td>可独立修复，与方案无关</td></tr>
+      <tr><td><span class="pill p-hi">高</span></td><td>PHP SQL 注入面</td><td>104 处字符串内插值（另有 335 处绑定 + 表名白名单，说明新旧两套并存）</td><td>A 只能逐点修；B/C 可在新域根治</td></tr>
+      <tr><td><span class="pill p-mid">中</span></td><td>PHP CSRF 默认关闭 / 弱哈希</td><td><code>OPEN_TOKEN_ON=false</code>，仅 6 处校验；主路径 md5/sha256 双盐，注册路径裸 <code>md5()</code>，两条路径算法不一致</td><td>改哈希需强制重置全员密码 → <b>有业务扰动</b></td></tr>
+      <tr><td><span class="pill p-mid">中</span></td><td>动态分表 + 黑盒框架</td><td><code>f{comid}_{deptid}_{project|volume|box|document}</code>；<code>record_{fondsId}</code> 未走白名单；<code>UnisController</code>/Proxy/DB 门面在包外</td><td><b>决定 A 的上限</b>：业务语义与表名映射都在运行时生成，静态重构工具失效</td></tr>
+      <tr><td><span class="pill p-mid">中</span></td><td>零测试网</td><td>PHP 0 个测试文件；Java 1 个测试类（等价于 0）</td><td><b>决定 C 的最大风险</b>：重做无"对拍"参照，只能靠人工验收</td></tr>
+      <tr><td><span class="pill p-mid">中</span></td><td>Windows 强绑定</td><td><code>c:/edoc</code>、jacob COM、18 个 DLL、<code>mencoder/ffmpeg/wkhtmltopdf</code> 的 exe；PDF 渲染/OCR/Office 转换全依赖原生件</td><td>容器化与国产化替代都需要替换组件，<b>与"是否重做"独立</b></td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.5 可复用资产（重做时能省下的部分）</h3>
+  <p><span class="pill p-fact">事实</span> 以下资产具备"跨方案复用"价值，是 C 的成本没有想象中那么高的原因，也是 B 的分阶段收益来源：</p>
+  <table>
+    <thead><tr><th style="width:230px">资产</th><th>复用方式</th><th style="width:90px">复用价值</th></tr></thead>
+    <tbody>
+      <tr><td>档案元数据字典<br><span class="muted"><code>createtable.xml</code> 11 默认字段 + <code>businessTableConfig.php</code></span></td><td>直接转为新系统 schema 与字段校验规则</td><td>高</td></tr>
+      <tr><td>SIP/AIP 打包（9,367 行）</td><td>抽为独立"归档包服务"，行业标准实现，重写代价最高</td><td>最高</td></tr>
+      <tr><td>格式转换流水线（6,088 行）</td><td>Attachment 工厂 + 14 种类型策略，可平移到转换微服务</td><td>高</td></tr>
+      <tr><td>OCR 管线 / ES 索引服务（1,208 行）</td><td>多引擎适配与索引重建逻辑可直接复用</td><td>高</td></tr>
+      <tr><td>V4/V5/V6 WSDL 契约</td><td>现成接口规范，可转 OpenAPI 或保留 SOAP 兼容层</td><td>高</td></tr>
+      <tr><td>四性检测规则 / 档号与分类规则 / 统计口径</td><td>规则引擎化后跨端复用，避免重新推导业务规则</td><td>高</td></tr>
+      <tr><td>权限模型（role / role_obj / data_auth / resource）</td><td>作为新系统 RBAC + 数据权限的参照</td><td>中</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s3">
+  <h2>3 评估维度与权重</h2>
+
+  <h3>3.1 维度定义与权重</h3>
+  <p><span class="pill p-asm">假设</span> 权重为项目管理判断，不是业务方给定值。设定依据见"权重理由"列，建议在 Gate 1 评审时由用户与架构师确认或调整；调整后的影响见 5.3 敏感性分析。</p>
+  <table>
+    <thead><tr><th style="width:130px">维度</th><th style="width:70px">权重</th><th>定义（评什么）</th><th style="width:280px">权重理由</th></tr></thead>
+    <tbody>
+      <tr><td>业务连续性</td><td><b>20</b></td><td>迁移/改造期间业务是否可不停、不错档、不丢附件</td><td>档案业务具法定属性：档号唯一、四性检测、借阅留痕。中断或错档的后果不可逆，权重最高</td></tr>
+      <tr><td>可维护性</td><td><b>15</b></td><td>新增/修改一个业务规则的成本；是否有分层、测试、可读边界</td><td>决定系统能否自主演进，是"改造 vs 重做"的核心分歧点</td></tr>
+      <tr><td>安全合规</td><td><b>15</b></td><td>能否收敛现有高危面；能否满足等保/密评/审计要求</td><td>现状已有 RCE 与通用 SQL 执行器，且档案系统受合规约束；但可由 Gate 1 部分对冲，故低于业务连续性</td></tr>
+      <tr><td>交付成本</td><td><b>15</b></td><td>达到"可交付状态"所需的相对投入总量</td><td>直接决定方案能否被批准；以量级而非金额衡量</td></tr>
+      <tr><td>迁移风险</td><td><b>10</b></td><td>实施过程中的失败概率与失败后果可控性</td><td>与业务连续性相关但不同：连续性看"结果影响"，此处看"过程可控性"（能否灰度、回退）</td></tr>
+      <tr><td>技术生态寿命</td><td><b>10</b></td><td>所选技术栈的可获得支持年限与升级路径</td><td>PHP 框架为无 composer 的黑盒定制；Spring Boot 1.4.5 已 EOL。决定 3–5 年后的处境</td></tr>
+      <tr><td>运维复杂度</td><td><b>8</b></td><td>部署单元数量、原生依赖、中间件数量、排障难度</td><td>现状已是双栈 + Windows + ES/Solr/Redis/OpenOffice 多中间件；但不构成决策主因</td></tr>
+      <tr><td>团队能力</td><td><b>7</b></td><td>团队对该技术栈与该业务域的掌握程度</td><td>前提 P3 已声明双栈可用，因此该维度权重下调，避免"会用 Java"直接推出"应该重做"</td></tr>
+      <tr><td colspan="2"><b>合计</b></td><td colspan="2">100 分制；加权得分 = Σ(维度得分 × 权重) / 100，满分 5.00</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.2 打分口径</h3>
+  <table>
+    <thead><tr><th style="width:80px">分值</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td><b>5</b></td><td>该维度表现最好，明显优于其他方案</td></tr>
+      <tr><td><b>4</b></td><td>良好，有可控短板</td></tr>
+      <tr><td><b>3</b></td><td>中等，短板需要专门措施对冲</td></tr>
+      <tr><td><b>2</b></td><td>较差，短板会持续消耗资源</td></tr>
+      <tr><td><b>1</b></td><td>最差，短板本身构成项目风险</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">注：分值越高越"有利于项目目标"，不是越"先进"。例如 C 在"交付成本"上得 1 分，是因为它最贵，而非它最差。</p>
+
+  <h3>3.3 相对量级口径（S/M/L/XL）</h3>
+  <table>
+    <thead><tr><th style="width:80px">量级</th><th>判定标准（不折算人天/金额）</th></tr></thead>
+    <tbody>
+      <tr><td><span class="mag mS">S</span></td><td>单模块或局部；不改变部署形态；可在既有迭代节奏内完成；可由 1 个角色独立推进</td></tr>
+      <tr><td><span class="mag mM">M</span></td><td>跨模块；需一轮以上迭代与联调；部署形态基本不变；需 2–3 个角色协同</td></tr>
+      <tr><td><span class="mag mL">L</span></td><td>多阶段；引入新部署单元或新组件；需停机窗口或灰度方案；需全角色参与并配套测试</td></tr>
+      <tr><td><span class="mag mXL">XL</span></td><td>全量业务重写或全量切换；需独立项目治理、并行双跑与业务方深度参与；失败后难以回退</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s4">
+  <h2>4 三个方案的定义与适用条件</h2>
+
+  <h3>4.1 方案 A：原样加固 / 渐进改造</h3>
+  <p><b>定义</b>：保持现有 PHP + Java 双进程结构与全部技术选型不变，只做"止血式"整改与局部增强，不新增部署单元、不改交互形态。</p>
+  <table>
+    <thead><tr><th style="width:110px">项</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>范围</td><td>① 高危收口（<code>doCmd</code>/<code>/db/*</code> 下线或内网 token、认证前置）；② PHP 安全整改（关 debug、开 CSRF、统一密码算法、凭据外置、上传网关）；③ 逐点参数化 104 处 SQL 拼接；④ 补最小测试与部署脚本。业务功能<b>零变更</b>。</td></tr>
+      <tr><td>首轮投入</td><td><span class="mag mS">S</span>（安全收口 + 配置外置为主）</td></tr>
+      <tr><td>持续投入</td><td><span class="mag mM">M</span>（长期：每加一个功能仍在 PHP 模板 + 动态分表里加，每修一次安全债都要逐点排查）</td></tr>
+      <tr><td>周期</td><td><span class="mag mS">S–M</span> 可见效；但"技术债不减少"是永久状态</td></tr>
+      <tr><td>风险</td><td><span class="mag mM">M</span>——<b>不是实施风险，而是战略风险</b>：无回退需求，故过程风险低；但黑盒框架、动态分表、零测试三项一个都不解决</td></tr>
+      <tr><td>立即收益</td><td>致命项清零，业务零改动，是<b>唯一可在数周内显著降低风险</b>的路径</td></tr>
+      <tr><td>适用条件</td><td>① 预算与时间刚性；② 系统仅需再服役一个较短周期；③ 厂商继续提供框架层支持；④ 合规未提出硬性改造期限；⑤ 业务量不大，不需要新的检索/前端体验</td></tr>
+      <tr><td>不适用条件</td><td>① <code>UnisFramework</code> 不可得或厂商停止支持（此后无法升级框架）；② 需要新增大量业务模块；③ 需要国产化/容器化/去 Windows</td></tr>
+      <tr><td>退出方式</td><td>无需退出机制——这也意味着<b>沉没成本无法转化为资产</b>：A 的投入在后续若转 B/C，不能复用（除安全配置外）</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 方案 B：双基线演进（Strangler）<span class="tag green" style="margin-left:6px">推荐</span></h3>
+  <p><b>定义</b>：以 PHP 为<b>业务事实基线</b>（功能覆盖与数据语义以它为准），以 Java/Spring 为<b>技术底座基线</b>（新代码的语言与工程规范）；保留 PHP 业务在线运行，通过"抽服务 + 换前端 + 分域迁移"逐步收窄 PHP 的职责，最终使其退场或仅保留少量稳定性极高的页面。</p>
+  <table>
+    <thead><tr><th style="width:60px">阶段</th><th style="width:210px">内容</th><th style="width:70px">量级</th><th>完成标志 / 可回退点</th></tr></thead>
+    <tbody>
+      <tr><td><b>B0</b></td><td>事实基线补齐：DDL、PHP→Java 调用清单、框架层与 lib、运行环境</td><td><span class="mag mS">S</span></td><td>本报告"假设"项全部闭环；<b>此时才允许提交架构方案</b></td></tr>
+      <tr><td><b>B1</b></td><td>安全收口（与 A 完全重合）：Java 高危接口收口，PHP 安全整改，凭据外置</td><td><span class="mag mS">S–M</span></td><td>致命项清零，业务零改动；<b>此处可停下改选 A</b></td></tr>
+      <tr><td><b>B2</b></td><td>能力服务化：按「转换 / OCR / SIP-AIP / 索引 / 通知 / 调度」六个边界拆为独立服务，去 Windows 原生依赖，接口契约固定</td><td><span class="mag mM">M–L</span></td><td>六服务可独立部署与升级；PHP 通过契约调用，调用点从"隐式"变"显式"</td></tr>
+      <tr><td><b>B3</b></td><td>业务域按序迁移（strangler）：先读多写少域（检索 → 借阅/利用 → 统计），再写密集域（收集/整理 → 库房 → 系统设置）；前端由 <code>.utpl</code> 服务端渲染逐步换为独立前端</td><td><span class="mag mL">L</span>（分域累计，单域 M）</td><td>每个域独立上线、旧域灰度下线；<b>单域失败不影响其他域</b></td></tr>
+      <tr><td><b>B4</b></td><td>数据层收敛：动态分表策略显式化（元数据 + 分区/分表中间件），统一表名（解决 <code>fonds</code> vs <code>s_fonds</code> 歧义）</td><td><span class="mag mL">L</span></td><td>schema 有唯一可维护定义，不再依赖运行时字符串拼表名</td></tr>
+      <tr><td><b>B5</b></td><td>PHP 退场：剩余页面重写或下线，运维切为单栈</td><td><span class="mag mM">M</span></td><td>PHP 进程可停；旧库只读归档</td></tr>
+      <tr><td colspan="2"><b>累计投入 / 周期 / 风险</b></td><td><b><span class="mag mL">L</span></b></td><td>周期 <span class="mag mL">L</span>；风险 <span class="mag mM">M</span>（每阶段可灰度、可回退、可停在门控）</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    <strong>结构上的关键性质：<code>A ⊂ B</code>。</strong>B 的 B0–B1 与 A 的动作<b>完全重叠</b>。这意味着"选 B"在最初阶段的资源承诺与"选 A"等价，决策可在 Gate 1 之后再确认——B 因此具备<b>可延迟决策</b>的价值，而不是一次性押注重写。
+  </div>
+  <p><b>适用条件</b>：① 全量功能保留（P1）；② 无硬性上线时间（P2）；③ 双栈团队可用（P3）；④ 存在可识别的模块边界（已确认：PHP/Java 职责边界清晰，见 2.1）；⑤ 业务方接受"界面与交互在迁移过程中逐步变化"。</p>
+  <p><b>不适用条件</b>：① 业务范围可大幅裁剪到核心归档（此时 C 更划算）；② 团队无法承担"过渡期同时运维两套栈"的负担；③ 业务方要求一次性交付全新体验。</p>
+  <p><b>主要风险</b>：过渡期运维最复杂（双栈 + 网关 + 双前端）；若 B2 的契约没有真正固定，B3 会退化为"边迁边改"，成本失控。缓冲措施：把 B2 的"契约固定"设为不可跳过的门控。</p>
+
+  <h3>4.3 方案 C：重做</h3>
+  <p><b>定义</b>：不停留在现有代码结构上，按业务事实基线重新实现业务层，仅保留 Java 侧最高价值的作业资产（SIP/AIP、转换、OCR、索引）作为独立服务；旧系统在切换前继续运行，作为业务规则参照与数据来源。</p>
+  <table>
+    <thead><tr><th style="width:60px">阶段</th><th style="width:210px">内容</th><th style="width:70px">量级</th><th>完成标志</th></tr></thead>
+    <tbody>
+      <tr><td><b>C0</b></td><td>业务规则提取与契约设计：从 PHP 提取 10 模块 / 68 控制器 / 92 模型的规则，产出领域模型与 OpenAPI 契约</td><td><span class="mag mL">L–XL</span></td><td>规则可评审、可对拍；<b>这是 C 成败的分水岭</b></td></tr>
+      <tr><td><b>C1</b></td><td>新平台搭建：统一技术底座、工程规范、鉴权网关、测试网</td><td><span class="mag mL">L</span></td><td>骨架可跑通一条最小链路</td></tr>
+      <tr><td><b>C2</b></td><td>业务域重建（全量 10 模块 + 前端重做）</td><td><span class="mag mXL">XL</span></td><td>功能对齐旧系统</td></tr>
+      <tr><td><b>C3</b></td><td>数据迁移与双跑对拍：分表数据、附件目录、ES 索引重建</td><td><span class="mag mL">L</span></td><td>新旧数据一致，差异可解释</td></tr>
+      <tr><td><b>C4</b></td><td>切换与旧系统退役</td><td><span class="mag mM">M</span></td><td>旧系统停机，形成回退预案的可执行结论</td></tr>
+      <tr><td colspan="2"><b>累计投入 / 周期 / 风险</b></td><td><b><span class="mag mXL">XL</span></b></td><td>周期 <span class="mag mXL">XL</span>；风险 <span class="mag mXL">XL</span>（一次性切换，失败代价最高）</td></tr>
+    </tbody>
+  </table>
+  <p><b>适用条件</b>：① 合规或国产化提出硬性要求（密码算法、审计、去 Windows、去 Oracle）；② 业务范围可裁剪到核心链路；③ 旧系统框架层已不可得，继续维护不成立；④ 组织愿意接受长周期投入且能承受过渡期并行成本。</p>
+  <p><b>不适用条件</b>：① 全量功能 + 无硬期限 + 有可维护的渐进路径（即 B 可行时）——此时 C 是用"过渡期更长"换"终态更干净"，性价比不成立；② 缺乏可靠的对拍基线（当前 <b>0 测试、无 DDL</b>，对拍成本极高）。</p>
+  <p><b>主要风险</b>：业务规则藏在 141,706 行模板 + 137 KB <code>ArchTypeModel</code> + 124 KB <code>CatalogModel</code> 的数据配置里，<b>提取不完整导致的"功能隐性缺失"是最难验收的失败模式</b>；且旧系统必须维持到切换完成，过渡期总成本最高。</p>
+
+  <h3>4.4 三方案的投入节奏对比</h3>
+  <div class="bars">
+    <div class="barrow"><div class="barlabel">A 原样加固</div><div class="track"><div class="seg sS" style="width:18%">S 收口</div><div class="seg sM" style="width:82%;background:#e9c07a">M 永久维护（持续，不收敛）</div></div></div>
+    <div class="barrow"><div class="barlabel">B 双基线演进</div><div class="track"><div class="seg sS" style="width:10%">B0</div><div class="seg sM" style="width:16%">B1</div><div class="seg sL" style="width:24%">B2</div><div class="seg sL" style="width:30%;background:#c04a3a">B3</div><div class="seg sL" style="width:12%;background:#b85545">B4</div><div class="seg sM" style="width:8%;background:#d9903d">B5</div></div></div>
+    <div class="barrow"><div class="barlabel">C 重做</div><div class="track"><div class="seg sL" style="width:22%">C0 规则提取</div><div class="seg sL" style="width:14%;background:#c04a3a">C1</div><div class="seg sXL" style="width:44%">C2 全量重建</div><div class="seg sL" style="width:12%;background:#c04a3a">C3</div><div class="seg sM" style="width:8%;background:#d9903d">C4</div></div></div>
+  </div>
+  <div class="legend">横轴为相对持续时间（非实际时长）。<span class="mag mS">S</span> 局部 · <span class="mag mM">M</span> 跨模块 · <span class="mag mL">L</span> 多阶段 · <span class="mag mXL">XL</span> 全量重写。C 的 C0 与 C2 阶段期间，<b>旧系统必须全量维持</b>，这是其总成本高于 B 的主因。</div>
+</section>
+
+<section id="s5">
+  <h2>5 决策矩阵与敏感性</h2>
+
+  <h3>5.1 评分矩阵</h3>
+  <p><span class="pill p-asm">假设</span> 分值为项目管理判断，每格附判断依据。凡依据来自事实的，均指向第 2 节证据。</p>
+  <table class="matrix">
+    <thead><tr><th style="width:106px">维度</th><th style="width:44px">权重</th><th style="width:29%">A 原样加固</th><th style="width:29%">B 双基线演进</th><th style="width:29%">C 重做</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>业务连续性</td><td>20</td>
+        <td><b>5</b> 不切换，零停机风险，无数据迁移</td>
+        <td><b>4</b> 分域灰度，单域可回退；但前端与登录态变化会影响用户</td>
+        <td><b>2</b> 一次性切换，需全量对拍；错档后果不可逆</td>
+      </tr>
+      <tr>
+        <td>可维护性</td><td>15</td>
+        <td><b>2</b> 新增功能仍堆在模板 + 动态分表；黑盒框架无解；测试仍为 0</td>
+        <td><b>4</b> 新域走 Java 分层，旧域冻结不再加功能；遗留域仍难维护</td>
+        <td><b>5</b> 可重新设计分层、测试与契约边界</td>
+      </tr>
+      <tr>
+        <td>安全合规</td><td>15</td>
+        <td><b>2</b> 致命项可清，但 104 处拼接 / CSRF / 弱哈希需逐点长期维护</td>
+        <td><b>4</b> 高危面在 B1 一次性收口，新域按安全基线内建；旧域合规面随迁移递减</td>
+        <td><b>5</b> 终态最优、可内建合规；但过渡期双系统并存需额外管控</td>
+      </tr>
+      <tr>
+        <td>交付成本</td><td>15</td>
+        <td><b>4</b> 首轮 S，见效快</td>
+        <td><b>2</b> 累计 L，分阶段可融资</td>
+        <td><b>1</b> XL，且过渡期需维持两套</td>
+      </tr>
+      <tr>
+        <td>迁移风险</td><td>10</td>
+        <td><b>4</b> 无迁移，过程可控；但存在"永久改不动"的战略风险（已计入可维护性）</td>
+        <td><b>3</b> 过渡期复杂，需契约与网关先行；可分阶段止损</td>
+        <td><b>1</b> 一次性押注，失败难回退</td>
+      </tr>
+      <tr>
+        <td>运维复杂度</td><td>8</td>
+        <td><b>2</b> 双栈 + Windows + 原生件 + ES/Solr/Redis/OpenOffice 全部保留</td>
+        <td><b>3</b> 过渡期最复杂（两栈 + 网关），终态中等</td>
+        <td><b>5</b> 终态单栈最简；但需自建全部能力（OCR/转换/打包）</td>
+      </tr>
+      <tr>
+        <td>团队能力</td><td>7</td>
+        <td><b>3</b> PHP 可用，但框架层是黑盒，需原开发者/厂商知识</td>
+        <td><b>4</b> 双栈可用，与 B 的分工天然匹配</td>
+        <td><b>3</b> 重写需同时掌握档案业务域与 8 类规则，沉淀不足</td>
+      </tr>
+      <tr>
+        <td>技术生态寿命</td><td>10</td>
+        <td><b>1</b> ThinkPHP 3.2 定制版 + 无 composer + 无测试，生态已断供</td>
+        <td><b>4</b> 新域可用 LTS 版本；旧域寿命问题仍在，但可控制</td>
+        <td><b>5</b> 全新 LTS 栈，寿命最长</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 加权结果</h3>
+  <table>
+    <thead><tr><th style="width:160px">方案</th><th>计算</th><th style="width:90px">加权得分</th><th style="width:70px">排名</th></tr></thead>
+    <tbody>
+      <tr><td><b>A 原样加固</b></td><td>5×20 + 2×15 + 2×15 + 4×15 + 4×10 + 2×8 + 3×7 + 1×10 = 307</td><td><b>3.07</b></td><td>3</td></tr>
+      <tr style="background:#f5fdf8"><td><b>B 双基线演进</b></td><td>4×20 + 4×15 + 4×15 + 2×15 + 3×10 + 3×8 + 4×7 + 4×10 = 352</td><td><b>3.52</b></td><td><b>1</b></td></tr>
+      <tr><td><b>C 重做</b></td><td>2×20 + 5×15 + 5×15 + 1×15 + 1×10 + 5×8 + 3×7 + 5×10 = 326</td><td><b>3.26</b></td><td>2</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">差距不大（3.07–3.52），说明<b>三方案都不存在压倒性优势</b>——这与"两边源码各缺一半事实基线"的现状一致：信息不足时，任何单点结论都不该被当作定论。这正是本文主张门控式推进而非一次性押注的根本理由。</p>
+
+  <h3>5.3 敏感性分析（结论是否稳健）</h3>
+  <p><span class="pill p-asm">假设</span> 权重是本报告最主观的输入。下表用三组不同权重检验结论是否只对某一组权重成立。</p>
+  <table>
+    <thead><tr><th style="width:170px">场景</th><th width="90px">A</th><th width="90px">B</th><th width="90px">C</th><th>解读</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>S0 基准</b><br><span class="muted">业务20 可维护15 安全15 成本15 迁移10 运维8 团队7 生态10</span></td>
+        <td>3.07</td><td><b>3.52</b></td><td>3.26</td>
+        <td>B 领先，但只领先 C 约 0.26 分</td>
+      </tr>
+      <tr>
+        <td><b>S1 预算/时间刚性</b><br><span class="muted">业务25 成本25 可维护10 安全10 迁移10 运维5 团队5 生态10</span></td>
+        <td><b>3.40</b></td><td>3.35</td><td>2.75</td>
+        <td><b>A 与 B 基本持平（领先 0.05）</b>。若用户明确"今年必须交付且预算封顶"，应直接选 A 并只做安全收口</td>
+      </tr>
+      <tr>
+        <td><b>S2 安全合规为红线</b><br><span class="muted">安全30 可维护15 业务连续15 生态15 迁移10 成本5 运维5 团队5</span></td>
+        <td>2.65</td><td>3.75</td><td><b>3.85</b></td>
+        <td>C 反超 B，但差距仅 0.10。<b>合规刚性时 C 与 B 等价可行</b>，应结合"业务范围能否裁剪"决定</td>
+      </tr>
+      <tr>
+        <td><b>S3 长期自主可控</b><br><span class="muted">生态20 可维护20 安全15 业务连续15 迁移10 成本5 运维10 团队5</span></td>
+        <td>2.60</td><td>3.70</td><td><b>3.85</b></td>
+        <td>同 S2：C 略优。若组织以"彻底摆脱黑盒框架"为首要目标，C 成为合理选择</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="note">
+    <strong>稳健性结论（这是本文最值得看的一段）：</strong>
+    <ul style="margin-top:6px">
+      <li><b>B 在全部四种权重下稳定位于前二</b>，且从未跌出"可接受"区间——它不依赖任何单一场景成立。</li>
+      <li><b>A 只在 S1（预算/时间刚性）成立</b>；一旦时间宽裕，A 的得分立刻落后。</li>
+      <li><b>C 只在 S2/S3（合规或自主可控为刚性）领先，且领先幅度都很小</b>（0.10–0.15）。这意味着：C 是一个"特定约束下的正确选择"，不是一个"普遍更优的选择"。</li>
+      <li>因此推荐的表述应是：<b>B 是默认路线，A 与 C 是两组明确触发条件下的替代路线</b>，而非"B 全面优于 A 和 C"。</li>
+    </ul>
+  </div>
+
+  <h3>5.4 门槛与非加权否决项</h3>
+  <p>有些因素不应进入加权——它们是否决性的。以下任一成立，无论得分如何都必须改变方案：</p>
+  <table>
+    <thead><tr><th style="width:60px">编号</th><th style="width:290px">否决条件</th><th>后果</th></tr></thead>
+    <tbody>
+      <tr><td>K1</td><td><code>UnisFramework</code> 与厂商支持均不可得</td><td>PHP 域<b>不可维护</b>，A 出局，B 的 B3 阶段被迫加速，实质转为 C</td></tr>
+      <tr><td>K2</td><td>合规审计给出带期限的硬性要求（密码算法 / 审计留痕 / 去 Windows）</td><td>A 出局（无法在期限内达成）；B 与 C 择优，倾向 C</td></tr>
+      <tr><td>K3</td><td>业务范围可裁剪到核心归档 + 检索</td><td>C 量级由 XL 降至 L，C 成为首选</td></tr>
+      <tr><td>K4</td><td>出现硬性上线期限（&lt; 一个版本周期）</td><td>只剩 A 可行，B/C 均需推迟</td></tr>
+      <tr><td>K5</td><td>Java 侧人力不足或 PHP 侧仅个别人掌握</td><td>B 与 C 同时不可行，A 上升；需先补人</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s6">
+  <h2>6 推荐、理由与改判条件</h2>
+
+  <h3>6.1 推荐结论</h3>
+  <div class="note ok">
+    <strong>采用方案 B（双基线演进），并按 Gate 0 → Gate 1 → Gate 2 三道门控推进。</strong>
+    <ul style="margin-bottom:0">
+      <li><b>基线路线</b>：B。理由：四种权重场景下均在前二，且首阶段与 A 等价，可延迟决策。</li>
+      <li><b>B0 为不可跳过的前置</b>：DDL、调用清单、框架层、运行环境四项未闭环，不进实施。</li>
+      <li><b>B1 为无条件必做</b>：无论最终选 A/B/C，安全收口都要做——它是三个方案的公共前置，不是 B 的专属投入。</li>
+      <li><b>Gate 1 后可停在 A</b>：若届时预算或时间收紧，停在 A 不构成返工，已投入的收口工作全部有效。</li>
+      <li><b>C 作为 Gate 2 的备选</b>：仅在 K1/K2/K3 触发，或首域迁移试点失败时启用；届时 B 已产出的契约、容器化服务、测试网可直接复用。</li>
+    </ul>
+  </div>
+
+  <h3>6.2 为什么不是 A（尽管它最便宜）</h3>
+  <ul>
+    <li><b>A 不减少技术债，只是让它更体面。</b>黑盒框架、动态分表、零测试、26.7 万行代码四项在 A 之下全部保留，下一轮需求到来时仍要面对同一套约束。</li>
+    <li><b>A 的投入不可转化为资产。</b>后续若因 K1/K2 被迫转 C，A 阶段除安全配置外的工作全部沉没；而 B 的 B0–B1 在转 C 时仍有效。</li>
+    <li><b>A 的"低风险"是相对的。</b>它没有迁移风险，却有更高的长期风险：生态已断供（无 composer、定制 ThinkPHP 3.2、框架层不可得），任何依赖升级都会变成项目。</li>
+    <li><b>但 A 在两种情况下是正确的</b>：S1 场景（预算/时间刚性）与 K4（硬期限）。这不是妥协，是合理选择——本文不认为 A 是错误答案，只认为它不是默认答案。</li>
+  </ul>
+
+  <h3>6.3 为什么不是 C（尽管它最干净）</h3>
+  <ul>
+    <li><b>C 的前置条件当前不成立</b>：没有真实 DDL、没有测试基线、业务规则大量藏在模板与 137 KB/124 KB 的数据配置里。C0 阶段的规则提取本身就是 L–XL 量级，且提取遗漏无法通过自动化发现。</li>
+    <li><b>C 的失败模式最难验收</b>：不是"跑不起来"，而是"少了一条业务规则，半年后用户才发现"。这在档案系统（法定留痕）里代价很高。</li>
+    <li><b>C 的成本包含"旧系统全量维持期"</b>：C0 + C2 期间两侧并行，峰值资源需求高于 B 的任一阶段。</li>
+    <li><b>但 C 在 S2/S3 下确实略优</b>，且如果 K2（合规硬期限）或 K3（范围可裁剪）成立，C 应当被正式提为首选，而不是被排除。</li>
+  </ul>
+
+  <h3>6.4 与既有《PHP 与 Java 对比分析 v0.1》的关系</h3>
+  <table>
+    <thead><tr><th style="width:230px">既有结论</th><th>本文的处理</th></tr></thead>
+    <tbody>
+      <tr><td>"双基线"（业务事实基线 = PHP，技术底座基线 = Java）</td><td><b>完全继承</b>，并把它落成方案 B 的定义</td></tr>
+      <tr><td>"先补 3–4 周事实基线，再定重构方案"</td><td><b>继承并强化为 Gate 0</b>：补齐前不进入任何方案实施，且补齐后仍需再过 Gate 1</td></tr>
+      <tr><td>"新系统形态：Java 技术栈重写业务层，Java 现有作业能力复用，PHP 退为对照与数据来源"</td><td><b>承接但去掉"必然重写"的预设</b>：该形态等价于 B3–B5；本文认为是否走到 B3，应由 Gate 2 的试点结果决定，而非现在决定</td></tr>
+      <tr><td>第 9.3 节的四步路线（补基线 → 安全收口 → 服务化 → 业务层重写 → 数据层收敛）</td><td>与 B0–B4 一一对应，本文补充了<b>门控点、可停点、改判条件与敏感性依据</b></td></tr>
+    </tbody>
+  </table>
+  <p><span class="pill p-rec">建议</span> 两份文档可并行存在：对比报告回答"两套源码各自是什么"，本报告回答"接下来走哪条路"。归档时建议在 <code>docs/00-项目/</code> 下并列，并在项目启动计划 v0.3 中引用本报告的 Gate 定义。</p>
+
+  <h3>6.5 改判条件（何时应推翻本推荐）</h3>
+  <table>
+    <thead><tr><th style="width:170px">触发信号</th><th style="width:90px">改为</th><th>判断依据</th></tr></thead>
+    <tbody>
+      <tr><td>Gate 0 发现 <code>UnisFramework</code> 与厂商支持均不可得</td><td><b>C</b>（被迫）</td><td>K1。PHP 域已不可维护，B 的渐进路径失去"可维护的旧域"这一前提</td></tr>
+      <tr><td>合规审计给出带期限的硬性要求</td><td><b>C</b> 或压缩版 B</td><td>K2。需先确认期限长度：若期限 &lt; 一个版本周期，实际只剩 A + 应急</td></tr>
+      <tr><td>业务范围确认可裁剪</td><td><b>C</b></td><td>K3。C 量级由 XL 降至 L，性价比结构改变</td></tr>
+      <tr><td>出现硬性上线期限</td><td><b>A</b></td><td>K4。此时 B/C 均不可行，A 是唯一能按期交付的路径</td></tr>
+      <tr><td>调用清单显示 PHP→Java 耦合点极少（个位数）</td><td><b>B 加速</b>或 <b>C</b></td><td>耦合面缩小意味着"只动一边"变得可行，B 的分域迁移与 C 的并行重建成本同时下降</td></tr>
+      <tr><td>Gate 2 首域试点失败（契约不稳或灰度不可行）</td><td><b>C</b></td><td>渐进路径的基本假设被证伪，此时继续 B3 会放大返工</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s7">
+  <h2>7 事实 / 假设 / 建议 清单</h2>
+  <p>为使评审可逐条核对，本节把全文结论按性质拆开。<b>只有"事实"列可作为设计依据</b>；"假设"列需在 Gate 0 验证；"建议"列需评审确认。</p>
+
+  <h3>7.1 事实（可回溯源码，静态可核验）</h3>
+  <table>
+    <thead><tr><th style="width:56px">#</th><th>事实</th></tr></thead>
+    <tbody>
+      <tr><td>F1</td><td>PHP 是唯一覆盖完整业务链路的实现（10 模块 / 68 控制器 / 92 模型 / 563 模板 / 125,317 行 + 141,706 行模板）。</td></tr>
+      <tr><td>F2</td><td>Java 侧无登录、无权限、无著录、无 UI；只提供作业接口与 SOAP 归档入口（310 文件 / 74,894 行）。</td></tr>
+      <tr><td>F3</td><td>两侧共用同一 MySQL 库 <code>thams</code> 与同一文件目录（Java <code>rootPath: c:/edoc/docphp</code> 指向 PHP 安装目录）。</td></tr>
+      <tr><td>F4</td><td>两侧均无法直接构建运行：PHP 缺 <code>UnisFramework</code>/<code>Public</code>/初始化 SQL/<code>rsaConfig.php</code>；Java 缺 10 个 <code>lib/*.jar</code> 与原生组件。</td></tr>
+      <tr><td>F5</td><td>Java 侧存在任意命令执行（<code>/common/doCmd</code>，6 处 <code>Runtime.exec</code>）、通用 SQL 执行器（<code>/db/query</code>、<code>/db/execute</code>）、无认证框架（<code>AuthFilter</code> fail-open）。</td></tr>
+      <tr><td>F6</td><td>PHP 侧 <code>APP_DEBUG=true</code> 硬编码、<code>OPEN_TOKEN_ON=false</code>、104 处 SQL 字符串内插值、弱哈希且注册路径与主路径算法不一致、root + 明文口令。</td></tr>
+      <tr><td>F7</td><td>核心档案数据按单位/部门物理分表（<code>f{comid}_{deptid}_{project|volume|box|document}</code>），表名在运行时由元数据拼接；<code>record_{fondsId}</code> 未走白名单。</td></tr>
+      <tr><td>F8</td><td>两套源码的测试基线为 0（PHP 0 个测试文件，Java 1 个测试类）。</td></tr>
+      <tr><td>F9</td><td>版本号三套体系不一致（PHP 3.8.20260817 / rest 3.8.0.250619 / unisInterface 5.0.0.191210），无法判断是否同批次发布。</td></tr>
+      <tr><td>F10</td><td>高价值可复用资产集中在 Java：SIP/AIP（9,367 行）、转换（6,088 行）、OCR、ES 索引（1,208 行）、V4/V5/V6 契约。</td></tr>
+      <tr><td>F11</td><td>Java 侧 Windows 强绑定（<code>c:/edoc</code>、COM/jacob、18 个 DLL、<code>.exe</code> 转码工具）；Spring Boot 1.4.5 已停止维护。</td></tr>
+      <tr><td>F12</td><td>PHP 侧无 <code>shell_exec/system/exec</code>（命中 0），且已完成 PHP 7 语法现代化（<code>mysql_*</code>/<code>ereg*</code>/<code>eval</code> 命中 0）。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.2 假设（未验证，影响结论）</h3>
+  <table>
+    <thead><tr><th style="width:56px">#</th><th>假设</th><th style="width:200px">验证方式</th></tr></thead>
+    <tbody>
+      <tr><td>A1</td><td>全量功能保留（P1）</td><td>业务范围确认会</td></tr>
+      <tr><td>A2</td><td>不设硬性上线时间（P2）</td><td>业务方 / 上级要求确认</td></tr>
+      <tr><td>A3</td><td>团队 PHP 与 Java 均可用（P3）</td><td>人员盘点</td></tr>
+      <tr><td>A4</td><td>暂不引入大规模采购（P4）</td><td>预算口径确认</td></tr>
+      <tr><td>A5</td><td>缺失的框架层与 <code>lib/*.jar</code> 在真实环境中存在且可用</td><td>向厂商索取 / 现场打包</td></tr>
+      <tr><td>A6</td><td>本文各维度权重与分值合理</td><td>Gate 1 评审确认；已用 4 组权重做敏感性检验</td></tr>
+      <tr><td>A7</td><td><code>fonds</code> / <code>s_fonds</code> 等表名差异对应同一批表（或视图）</td><td>真实 DDL 核对</td></tr>
+      <tr><td>A8</td><td>PHP 的业务规则可被完整提取为领域模型</td><td>C0 阶段产出评审（这是 C 的最关键假设）</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.3 建议（需评审确认，非既定计划）</h3>
+  <table>
+    <thead><tr><th style="width:56px">#</th><th>建议</th><th style="width:110px">责任人</th></tr></thead>
+    <tbody>
+      <tr><td>R1</td><td>采用方案 B 作为基线路线，以 Gate 0/1/2 约束投入节奏</td><td>项目经理 + 用户</td></tr>
+      <tr><td>R2</td><td>B0（事实基线）列为 M0–M1 唯一强制交付，未完成不启动架构评审</td><td>架构师 + DBA</td></tr>
+      <tr><td>R3</td><td>B1（安全收口）作为独立工作项，与方案选择解耦，立即立项</td><td>后端 + 安全</td></tr>
+      <tr><td>R4</td><td>B2 的"六个能力边界 + 契约固定"设为不可跳过的门控</td><td>架构师 + 接口开发</td></tr>
+      <tr><td>R5</td><td>首个迁移域选"检索"或"借阅"（读多写少、分表耦合低）</td><td>项目经理 + 架构师</td></tr>
+      <tr><td>R6</td><td>在项目启动计划 v0.3 中引用本文 Gate 定义，并把 K1–K5 写入风险登记册</td><td>项目经理</td></tr>
+      <tr><td>R7</td><td>不把"重写"写入当前范围承诺；重写决策留给 Gate 2</td><td>项目经理</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s8">
+  <h2>8 数据缺口与下一步</h2>
+
+  <h3>8.1 五项关键缺口</h3>
+  <table>
+    <thead><tr><th style="width:56px">#</th><th style="width:180px">缺口</th><th>为什么它会改变结论</th><th style="width:200px">补齐方式</th><th style="width:80px">责任角色</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>G1</td><td><b>真实 DDL</b>（<code>thams</code> 全表结构）</td>
+        <td>当前数据模型为"中/低置信度推断"，存在表名不一致（F7/A7）。<b>分表策略与表数量直接决定 B4 与 C3 的量级</b>：若物理表数量庞大，数据层收敛会从 L 升到 XL</td>
+        <td><code>mysqldump --no-data</code> 或 <code>information_schema</code> 导出；含索引、触发器、视图</td>
+        <td>DBA</td>
+      </tr>
+      <tr>
+        <td>G2</td><td><b>PHP → Java 调用清单</b></td>
+        <td>决定 Java 侧哪些接口可下线、哪些必须保留、哪些被外部系统依赖。<b>无此清单，B2 的服务边界无法确定，C 的契约无法冻结</b></td>
+        <td>PHP 侧 <code>REST_BASEURL</code> 调用点 grep + 运行期访问日志（建议各取一份交叉验证）</td>
+        <td>后端 + 接口开发</td>
+      </tr>
+      <tr>
+        <td>G3</td><td><b><code>UnisFramework</code> 与 <code>lib/*.jar</code></b></td>
+        <td>前者是 PHP 权限/上传/DB 行为的最后一块黑盒（决定 A 的上限是否成立，K1）；后者含 license 校验、OCR、报表实现（决定能否去 Windows、能否自主构建）</td>
+        <td>向厂商索取交付包；必要时反编译 + 厂商文档</td>
+        <td>项目经理 + 架构师</td>
+      </tr>
+      <tr>
+        <td>G4</td><td><b>运行环境</b>（OS、JDK/PHP 版本、端口暴露面、现有 CI/CD）</td>
+        <td>决定 Java 侧风险的真实等级（8081/8070 是否可路由直接决定 F5 是否等同于线上 RCE），也决定升级路径（JDK 8 → 11/17）与容器化可行性</td>
+        <td>现场勘查：<code>java -version</code>、<code>php -v</code>、端口扫描、部署脚本收集</td>
+        <td>运维 + 安全</td>
+      </tr>
+      <tr>
+        <td>G5</td><td><b>业务范围与约束</b></td>
+        <td>A1/A2/A4 三个假设全部落在这里。<b>范围能否裁剪（K3）与是否有硬期限（K4）是本文两组替代路线的唯一触发器</b></td>
+        <td>业务范围确认会：模块清单逐项确认保留/裁剪/延后，并明确时间与预算口径</td>
+        <td>项目经理 + 用户</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>8.2 下一步（按门控排序，不排时间）</h3>
+  <table>
+    <thead><tr><th style="width:70px">顺序</th><th style="width:230px">动作</th><th>产出</th><th style="width:140px">门控</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>业务范围与约束确认会</td><td>模块级保留/裁剪清单；时间与预算口径</td><td>Gate 0（G5）</td></tr>
+      <tr><td>2</td><td>导出真实 DDL 并做表清单对账</td><td>可核验的数据模型；<code>fonds</code>/<code>s_fonds</code> 歧义闭环</td><td>Gate 0（G1）</td></tr>
+      <tr><td>3</td><td>整理 PHP→Java 调用清单</td><td>接口契约清单（含调用方、频次、可否下线）</td><td>Gate 0（G2）</td></tr>
+      <tr><td>4</td><td>索取框架层与 lib jar；勘查运行环境</td><td>可构建基线 + 风险评估输入</td><td>Gate 0（G3/G4）</td></tr>
+      <tr><td>5</td><td><b>安全收口立项</b>（与方案选择解耦，可提前）</td><td>致命项清零报告</td><td>Gate 1</td></tr>
+      <tr><td>6</td><td>产出架构方案与 ADR（基于 B 的路线）</td><td>架构方案、ADR、六服务边界</td><td>B2 准入</td></tr>
+      <tr><td>7</td><td>首个业务域迁移试点</td><td>试点报告 + 灰度与对拍方案</td><td>Gate 2</td></tr>
+      <tr><td>8</td><td>门控评审：确认继续 B3 / 停 A / 转 C</td><td>决策纪要 + 计划更新</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.3 需用户确认的事项</h3>
+  <div class="note warn">
+    <ol style="margin:6px 0 0 18px">
+      <li><b>功能范围</b>：10 个业务模块是否全部保留？是否有可裁剪项（如对外报表、CMS、光盘刻录）？—— 直接决定 C 的量级。</li>
+      <li><b>时间约束</b>：是否存在合规检查、上级验收或旧系统停服的硬期限？—— 直接决定 A 是否成为唯一可行项。</li>
+      <li><b>团队构成</b>：PHP 与 Java 各有多少人可投入？是否有人掌握现有框架层的隐性知识？</li>
+      <li><b>采购边界</b>：P4"暂不引入大规模采购"是否包括商用 OCR / OFD / 格式转换组件的单独采购？若包括，需补方案 D。</li>
+      <li><b>合规要求</b>：是否有等保级别、密评、国产化（信创）或去 Windows 的明确要求？—— 这是 K2 的输入。</li>
+      <li><b>厂商关系</b>：是否可从厂商获得框架层、lib jar 与后续支持？—— 这是 K1 的输入，也是 A 是否成立的前提。</li>
+    </ol>
+  </div>
+</section>
+
+<section id="s9">
+  <h2>附录 A 引用来源与口径</h2>
+  <table>
+    <thead><tr><th style="width:300px">来源</th><th>引用内容</th></tr></thead>
+    <tbody>
+      <tr><td>《PHP 侧源码技术画像 v0.1》（2026-12-23）</td><td>PHP 技术栈、10 模块与 68 控制器 / 92 模型 / 563 模板、动态分表规则、13 项风险与技术债、可迁移性难点与可复用资产</td></tr>
+      <tr><td>《Java 侧源码技术画像 v0.1》（2026-12-23）</td><td>Java 技术栈与双工程结构、能力域行数、后端接口与安全风险（<code>doCmd</code>/<code>db</code>/无认证）、可复用资产（SIP-AIP/转换/OCR/索引）</td></tr>
+      <tr><td>《PHP 与 Java 对比分析 v0.1》（2026-12-23）</td><td>七维度对比、职责边界（PHP=业务与交互，Java=作业与集成）、耦合事实（同库同目录）、迁移成本对比、数据缺口与"双基线"结论</td></tr>
+    </tbody>
+  </table>
+  <p><b>口径说明</b>：源码统计均为静态阅读（未 clone、未构建、未运行、未渗透）；行数为物理行（含注释与空行）；口令类配置一律脱敏。本文在既有事实之上只做<b>方案层判断</b>，不新增源码级结论。</p>
+  <p><b>未覆盖</b>：编译与运行行为、ES/Redis/OpenOffice 实际交互、<code>lib/*.jar</code> 内部实现、真实库结构、前端（Java 侧无前端）、采购替代路径（方案 D）。</p>
+
+  <h3 id="s10">附录 B 评分细则（便于复核与调整）</h3>
+  <table>
+    <thead><tr><th style="width:130px">维度</th><th style="width:90px">判断依据</th><th>A=?</th><th>B=?</th><th>C=?</th></tr></thead>
+    <tbody>
+      <tr><td>业务连续性</td><td>是否有切换点</td><td>5 无切换</td><td>4 分域灰度</td><td>2 一次性切换</td></tr>
+      <tr><td>可维护性</td><td>新增规则的成本与边界</td><td>2 仍堆在模板/分表</td><td>4 新域分层、旧域冻结</td><td>5 全新分层与测试</td></tr>
+      <tr><td>安全合规</td><td>高危面能否收敛</td><td>2 逐点长期维护</td><td>4 一次收口 + 新域内建</td><td>5 终态内建</td></tr>
+      <tr><td>交付成本</td><td>相对投入总量</td><td>4 S 首轮</td><td>2 累计 L</td><td>1 XL</td></tr>
+      <tr><td>迁移风险</td><td>过程可控性</td><td>4 无迁移</td><td>3 复杂但可止损</td><td>1 一次性押注</td></tr>
+      <tr><td>运维复杂度</td><td>部署单元与原生依赖</td><td>2 全部保留</td><td>3 过渡期最复杂</td><td>5 终态单栈</td></tr>
+      <tr><td>团队能力</td><td>知识可获得性</td><td>3 黑盒框架</td><td>4 双栈匹配</td><td>3 业务域沉淀不足</td></tr>
+      <tr><td>技术生态寿命</td><td>支持年限与升级路径</td><td>1 生态断供</td><td>4 新域 LTS</td><td>5 全新 LTS</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">调整方法：修改 3.1 的权重并重算 Σ(分×权)/100；已预置的四组场景（5.3）覆盖了最可能出现的权重分歧。若结论发生翻转，请以翻转后的场景条件为准执行对应方案，而非继续沿用基准推荐。</p>
+</section>
+
+<footer>
+  档案系统改造 vs 重做评估报告 v0.1 · 2026-12-23 · 编制：项目经理 · 事实 / 假设 / 建议 已分别标注 · 相对量级 S/M/L/XL，不含金额与人天<br>
+  决策输入基于三份 v0.1 技术画像与对比报告（静态源码分析），数据缺口见第 8 节；补齐 Gate 0 后应发布 v0.2 修订版
+</footer>
+
+</div>
+</body>
+</html>

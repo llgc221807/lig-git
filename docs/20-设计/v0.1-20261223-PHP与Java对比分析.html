@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHP 与 Java 两套源码对比分析</title>
+<style>
+  :root{--ink:#1b2430;--muted:#5b6b7c;--line:#dde5ee;--bg:#f6f9fc;--accent:#1f6feb;--warn:#b54708;--danger:#b42318;--ok:#027a48}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1120px;margin:0 auto;padding:32px 24px 80px}
+  header{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 26px;margin-bottom:22px}
+  h1{font-size:24px;line-height:1.35;margin:0 0 8px}
+  .sub{color:var(--muted);font-size:13px;margin:0}
+  .tags{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .tag{font-size:12px;padding:3px 10px;border-radius:999px;background:#eef4ff;color:#1f4fb8;border:1px solid #d6e4ff}
+  .tag.gray{background:#f2f5f8;color:#4a5a6a;border-color:#e2e8ef}
+  section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin:0 0 18px}
+  h2{font-size:18px;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h3{font-size:15px;margin:18px 0 8px;color:#243244}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 20px;padding:0}
+  li{margin:4px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f2f6fb;font-weight:600}
+  tbody tr:nth-child(even){background:#fbfdff}
+  code{background:#f1f5f9;border:1px solid #e3eaf2;border-radius:4px;padding:0 4px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+  pre{background:#0f172a;color:#e6edf7;border-radius:8px;padding:12px 14px;overflow:auto;font-size:12.5px;line-height:1.55}
+  pre code{background:none;border:0;color:inherit;padding:0}
+  .note{border-left:3px solid var(--accent);background:#f4f8ff;padding:10px 12px;border-radius:0 8px 8px 0;margin:12px 0;font-size:13.5px}
+  .warn{border-left-color:var(--warn);background:#fff8ef}
+  .danger{border-left-color:var(--danger);background:#fff5f4}
+  .ok{border-left-color:var(--ok);background:#f3fbf6}
+  .pill{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid}
+  .p-fact{color:#026aa2;border-color:#b9e6fe;background:#f0f9ff}
+  .p-rec{color:#027a48;border-color:#a6f4c5;background:#ecfdf3}
+  .p-hi{color:#b42318;border-color:#f3b7b1;background:#fff2f0}
+  .p-mid{color:#b54708;border-color:#f5d0a9;background:#fff8ee}
+  .toc{columns:2;column-gap:26px;font-size:13.5px}
+  .toc a{color:var(--accent);text-decoration:none}
+  .muted{color:var(--muted)}
+  .win{background:#ecfdf3}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px}
+  @media print{body{background:#fff}section,header{break-inside:avoid;border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>PHP 与 Java 两套源码对比分析</h1>
+  <p class="sub">对比对象：<code>docphp.zip</code>（PHP，821 文件 / 26.7 万行 PHP+模板）vs <code>java源代码/</code>（Java，310 文件 / 74,894 行）；同一仓库 <code>lg1807/git-lg</code> master，2026-12-23 10:51:02 推送</p>
+  <p class="sub">报告版本 v0.1 · 2026-12-23 · 编制：项目经理 · 配套《PHP 侧技术画像 v0.1》《Java 侧技术画像 v0.1》</p>
+  <div class="tags">
+    <span class="tag">事实 / 建议分离标注</span>
+    <span class="tag">七维度对比</span>
+    <span class="tag">结论：双基线</span>
+    <span class="tag gray">静态分析，未运行</span>
+  </div>
+</header>
+
+<section>
+  <h2>0 读法与总结论</h2>
+  <p><span class="pill p-fact">事实</span> 标注为代码/配置中的可核验结论；<span class="pill p-rec">建议</span> 标注为项目管理判断，需评审确认。全文不含推测性数据，数据缺口见第 8 节。</p>
+  <div class="note ok">
+    <strong><span class="pill p-rec">建议</span> 总结论：采用「双基线」——</strong><br>
+    ① <b>业务事实基线 = PHP</b>：功能覆盖、业务规则、数据语义以 PHP 为准（它是完整产品）；<br>
+    ② <b>技术底座基线 = Java</b>：新系统的语言/框架/工程规范以 Java 侧为起点（代码量小、分层清晰、可服务化）；<br>
+    ③ 两套都不是可直接继承的干净底座：PHP 缺框架与静态资源、Java 缺认证与工程规范。因此建议「先用 3–4 周补齐两套的事实基线（库结构 + 调用清单 + 框架层），再定重构方案」，而不是现在二选一。
+  </div>
+  <div class="toc">
+    <a href="#c1">1 技术栈对比</a><br>
+    <a href="#c2">2 架构分层对比</a><br>
+    <a href="#c3">3 功能覆盖与职责边界</a><br>
+    <a href="#c4">4 数据模型对比</a><br>
+    <a href="#c5">5 部署依赖对比</a><br>
+    <a href="#c6">6 代码质量与安全对比</a><br>
+    <a href="#c7">7 迁移/重构成本</a><br>
+    <a href="#c8">8 数据缺口</a><br>
+    <a href="#c9">9 决策建议与依据</a><br>
+    <a href="#c10">附录 事实清单</a>
+  </div>
+</section>
+
+<section id="c1">
+  <h2>1 技术栈对比</h2>
+  <table>
+    <thead><tr><th style="width:120px">维度</th><th style="width:38%">PHP（docphp.zip）</th><th style="width:38%">Java（java源代码/）</th><th>判断</th></tr></thead>
+    <tbody>
+      <tr><td>语言/运行时</td><td>PHP 7.0+（入口写 5.3，实码用 <code>??</code> 41 处）</td><td>Java 8（两工程均为 1.8）</td><td>PHP 升级成本低；Java 8 已是维保末期</td></tr>
+      <tr><td>框架</td><td><b>UnisPHP</b>（ThinkPHP 3.2 深度定制），框架层 <code>UnisFramework</code> <b>不在包内</b></td><td>Spring Boot <b>1.4.5</b>（rest）+ <b>2.0.6</b>（unisInterface），版本双轨</td><td>Java 生态成熟但版本过旧；PHP 框架黑盒</td></tr>
+      <tr><td>数据访问</td><td>自研 DB 门面：<code>['sql'=&gt;'id=?','data'=&gt;[…]]</code> 绑定 335 处 + 字符串拼接 104 处</td><td><b>JdbcTemplate 原生 SQL</b> 为主（<code>DbController</code> 通用执行器）+ MyBatis-Plus 3.5.2（仅 3 实体）</td><td>两者都是「SQL 在手」风格，Java 有 ORM 但基本没用</td></tr>
+      <tr><td>前端</td><td>563 个 <code>.utpl</code> 模板 + jQuery + 第三方控件（PageOffice/金格/pdf.js/CAD）</td><td><b>无前端</b>（纯后台服务）</td><td>UI 资产只在 PHP</td></tr>
+      <tr><td>检索</td><td>Solr 开关 <code>TESTOSOLR_SWITCH=true</code>，<code>Searchnew/Solr</code> 控制器缺失</td><td><b>Elasticsearch 7.6.1</b> + 遗留 <code>noggit</code>/Solr 开关</td><td>Java 侧已向 ES 迁移，PHP 侧仍指 Solr</td></tr>
+      <tr><td>缓存</td><td>Redis 可选（默认关闭）</td><td>自研 CacheService：单机/哨兵/集群/内存</td><td>Java 更完整</td></tr>
+      <tr><td>对外接口</td><td>SOAP <code>receiveArch(archXml)</code> + FTP 附件（2016 年规范文档）</td><td><b>Axis2 SOAP V4/V5/V6</b>，WSDL + 12/12/4 个 POJO</td><td>Java 侧是对外接口的实现方</td></tr>
+      <tr><td>文档处理</td><td>调用外部转换服务（自身不做）</td><td>PDFBox/POI/Tika/jacob/OpenOffice/JODConverter/wkhtmltopdf/ffmpeg</td><td>文件能力集中在 Java</td></tr>
+      <tr><td>OCR</td><td>仅配置图片格式清单（<code>OCR_IMGEXTENSIONT</code>）</td><td>tess4j 4.5.1 + 汉王 <code>hvocr</code> + 13 个 DLL，多引擎可切</td><td>OCR 能力在 Java</td></tr>
+      <tr><td>序列化/安全库</td><td>openssl（RSA/AES-ECB）、<code>md5/sha256</code> 双盐</td><td>fastjson 1.2.83（历史高危）、jackson-asl 1.9.13、bcprov/bcpkix、xmlsec</td><td>两边都有明显旧组件</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="c2">
+  <h2>2 架构分层对比</h2>
+  <table>
+    <thead><tr><th style="width:130px">项</th><th style="width:37%">PHP</th><th style="width:37%">Java</th><th>判断</th></tr></thead>
+    <tbody>
+      <tr><td>形态</td><td><b>单体 Web 应用</b>（单入口 <code>index.php</code>）</td><td><b>两个独立服务</b>：<code>rest</code>(8081, jar) + <code>unisInterface</code>(8070, war)</td><td>Java 天然可拆服务，PHP 是单体</td></tr>
+      <tr><td>组织方式</td><td>10 个<b>业务模块</b>，每模块 Controller/Model/Proxy/Conf/Template 五层</td><td>按<b>能力域分包</b>（business/transfer/standard/ocr/schedule/interfaces），无 DAO 层</td><td>PHP 分层更"传统"，Java 更"按事分"</td></tr>
+      <tr><td>目录深度</td><td>最多 3 层，10 个模块并列</td><td>最多 12 层（<code>business/service/archive/pojoV6</code>）</td><td>PHP 扁平易读；Java 深但语义清晰</td></tr>
+      <tr><td>控制器数</td><td>68 个</td><td>33 个（含 21 个业务控制器）</td><td>—</td></tr>
+      <tr><td>抽象层</td><td>Model 封装领域规则（92 个模型）</td><td>Service 封装编排，SQL 直写，Entity 仅 3 个</td><td>PHP 有"模型"但很重；Java 有"服务"但缺模型</td></tr>
+      <tr><td>可独立部署单元</td><td>1 个（必须整站部署）</td><td>2 个（但强依赖 PHP 目录与库）</td><td>两边都不真正独立</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    <span class="pill p-fact">事实</span> 两套代码<b>通过文件系统与数据库双向耦合</b>：Java <code>application.yml</code> 的 <code>rootPath: c:/edoc/docphp</code> 指向 PHP 安装目录，<code>uploadsDirName: uploads</code> 直接读写 PHP 的上传目录；两边共用同一 MySQL 库 <code>thams</code>。这意味着任何一侧单独重构都会牵动另一侧。
+  </div>
+</section>
+
+<section id="c3">
+  <h2>3 功能覆盖与职责边界</h2>
+  <table>
+    <thead><tr><th style="width:200px">功能域</th><th style="width:78px">PHP</th><th style="width:78px">Java</th><th>说明（事实）</th></tr></thead>
+    <tbody>
+      <tr><td>登录 / SSO / 密码</td><td class="win">✔ 主力</td><td>仅 SSO 票据接口（<code>/ssoServiceImpl/getTicket</code>）</td><td>身份体系在 PHP</td></tr>
+      <tr><td>用户 / 角色 / 数据权限</td><td class="win">✔ 主力</td><td>仅组织用户同步（<code>SynOrgUser</code>）</td><td>权限判定在 PHP；Java 只写 admin 授权记录</td></tr>
+      <tr><td>档案著录 / 整理 / 四性检测</td><td class="win">✔ 主力</td><td>校验类（<code>FileValidateCheck</code>、<code>FondsValidateCheck</code>）</td><td>四性检测规则在 PHP，Java 做文件级校验</td></tr>
+      <tr><td>收集移交 / 档号申请 / 离线收集</td><td class="win">✔ 主力</td><td>—</td><td>—</td></tr>
+      <tr><td>库房 / 上架下架 / 倒架</td><td class="win">✔ 主力</td><td>盘库相关 <code>DivertService</code>（1,722 行）</td><td>Java 承担跨库房批量移位作业</td></tr>
+      <tr><td>检索 / 组合检索 / 订阅</td><td class="win">✔ 界面与查询</td><td>ES 索引维护 + 订阅定时推送</td><td>查询走 PHP，索引由 Java 建</td></tr>
+      <tr><td>借阅 / 利用 / 工作流</td><td class="win">✔ 主力</td><td>审批回调（<code>/workflow/approveOfBorrow</code>）</td><td>流程在 OA，Java 收回调再落库</td></tr>
+      <tr><td>统计报表</td><td class="win">✔ 主力（<code>StatController</code> 6,730 行）</td><td>报表文件生成（<code>ReportService</code>/gridreport）</td><td>口径在 PHP，出文件在 Java</td></tr>
+      <tr><td>格式转换 / 预览</td><td>—</td><td class="win">✔ 主力（transfer 6,088 行）</td><td>—</td></tr>
+      <tr><td>OCR</td><td>仅配置</td><td class="win">✔ 主力（多引擎）</td><td>—</td></tr>
+      <tr><td>水印 / 电子章</td><td>配置开关</td><td class="win">✔ 主力（<code>WaterMarkController</code>、<code>GenerateElectricSeal</code>）</td><td>—</td></tr>
+      <tr><td>SIP / AIP 归档包</td><td>—</td><td class="win">✔ 主力（standard 9,367 行）</td><td>行业标准实现只在 Java</td></tr>
+      <tr><td>对外归档接入</td><td>SOAP 规范文档（历史）</td><td class="win">✔ 现役 V4/V5/V6</td><td>—</td></tr>
+      <tr><td>定时任务 / 监控</td><td>PHP 侧少量脚本</td><td class="win">✔ 框架化（<code>schedule</code> 2,321 行）</td><td>—</td></tr>
+      <tr><td>短信 / 邮件</td><td>SMTP 配置</td><td class="win">✔ <code>SmsController</code>(531)、<code>EmailController</code></td><td>—</td></tr>
+    </tbody>
+  </table>
+  <div class="note ok">
+    <span class="pill p-fact">事实</span> 职责边界非常清晰：<b>PHP = 业务与人机交互；Java = 作业与对外集成</b>。Java 没有登录、没有 UI、没有档案著录，PHP 没有转换/OCR/SIP 能力。二者不是"重复实现的两套系统"，而是<b>一个产品的两个部分</b>。
+  </div>
+</section>
+
+<section id="c4">
+  <h2>4 数据模型对比</h2>
+  <table>
+    <thead><tr><th style="width:150px">项</th><th style="width:36%">PHP</th><th style="width:36%">Java</th></tr></thead>
+    <tbody>
+      <tr><td>模型表达</td><td>92 个 Model 类 + <code>createtable.xml</code> 默认字段模板 + <code>businessTableConfig.php</code> 字段长度字典</td><td><b>无实体层</b>：SQL 字符串 + <code>DbController</code> 统一执行；仅 3 个 MyBatis-Plus 实体</td></tr>
+      <tr><td>核心分表</td><td><code>f{comid}_{deptid}_{project|volume|box|document}</code>，由 <code>safe_filter_archtable()</code> 正则白名单保护</td><td>同样拼接该分表（按 <code>tableid</code>），并通过 <code>information_schema</code>/<code>user_tables</code>/<code>sysobjects</code>/<code>all_triggers</code> 自省</td></tr>
+      <tr><td>全宗分表</td><td><code>record_{fondsId}</code>、<code>classify_{fondsId}</code></td><td>未见（待确认，可能通过 PHP 完成）</td></tr>
+      <tr><td>元数据表</td><td>门类/字段/分类/编号规则（<code>ArchTypeModel</code> 137 KB、<code>CatalogModel</code> 124 KB）</td><td><code>s_archive_type</code>、<code>s_archive_field</code>、<code>s_fieldasso(detail)</code>、<code>catalog</code>、<code>classifyflag</code></td></tr>
+      <tr><td>业务表</td><td><code>reposit</code>、<code>borrowlog</code>、<code>sx_check_record</code>、<code>apply</code>…（部分推断）</td><td><code>e_record</code>、<code>s_file_relation</code>、<code>archive_change_task</code>、<code>outapply_order</code>、<code>wf_tache</code></td></tr>
+      <tr><td>权限表</td><td><code>role</code>、<code>role_obj</code>、<code>data_auth</code>、<code>resource</code></td><td><code>role</code>、<code>s_roleuser</code>、<code>s_rolearchive</code>、<code>s_auth_org</code>、<code>s_auth_user</code></td></tr>
+      <tr><td>表名前缀</td><td>无统一前缀；<code>fonds</code>、<code>catalog</code>、<code>e_record</code></td><td>系统表统一 <code>s_</code> 前缀：<code>s_fonds</code>、<code>s_user</code>、<code>s_company</code>、<code>s_codeorg</code>、<code>s_parttime</code>、<code>s_code</code></td></tr>
+      <tr><td>模型可信度</td><td>中（有默认字段模板 + 字段字典，但无 DDL）</td><td><b>低</b>（纯 SQL 推断，无 DDL、无实体）</td></tr>
+    </tbody>
+  </table>
+  <div class="note warn">
+    <span class="pill p-fact">事实</span> 两边存在<b>表名不一致</b>：PHP 用 <code>fonds</code>，Java 用 <code>s_fonds</code>；PHP 用 <code>role</code> 与 <code>role_obj</code>，Java 用 <code>role</code> + <code>s_roleuser</code>。这不必然是两套表，也可能是 PHP 侧存在同义表或视图。<b>必须以真实库核对</b>，否则第 4 节的任何结论都不能作为设计依据。<br>
+    <span class="pill p-rec">建议</span> 数据建模工作以「<code>information_schema</code> 导出 + 表清单对账」作为 M0 交付物，先于任何架构评审。
+  </div>
+</section>
+
+<section id="c5">
+  <h2>5 部署依赖对比</h2>
+  <table>
+    <thead><tr><th style="width:150px">类型</th><th style="width:36%">PHP</th><th style="width:36%">Java</th></tr></thead>
+    <tbody>
+      <tr><td>运行时</td><td>PHP 7.x + Nginx/Apache + URL 重写</td><td>JDK 8 + 内嵌 Tomcat（rest）/ 外置 Tomcat（war）</td></tr>
+      <tr><td>缺失资产</td><td><b>缺 4 类</b>：<code>UnisFramework/</code>、<code>Public/</code>、初始化 SQL、<code>rsaConfig.php</code>（导致按包部署无法登录）</td><td>缺 <code>lib/*.jar</code>（10 个）、原生 DLL/EXE、OpenOffice、Tesseract 语言包</td></tr>
+      <tr><td>数据库</td><td>MySQL（root + 明文口令）</td><td><b>同一库</b> MySQL/Oracle/达梦（root + 明文口令）</td></tr>
+      <tr><td>中间件</td><td>Solr（缺失控制器）、Redis 可选、FTP</td><td>ES 7.6.1、Redis、OpenOffice、OFD 服务(:8901)</td></tr>
+      <tr><td>OS 绑定</td><td>跨平台（Linux 可跑）</td><td><b>Windows 强绑定</b>：<code>c:/edoc</code>、COM(jacob)、18 个 DLL、mencoder/ffmpeg/wkhtmltopdf 的 exe</td></tr>
+      <tr><td>启动方式</td><td>Web 服务器单入口</td><td>两进程（8081/8070）+ 一组外部服务</td></tr>
+      <tr><td>容器化难度</td><td>中（缺框架与静态资源，补上即可）</td><td><b>高</b>（原生二进制与 COM，需要替换组件）</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="c6">
+  <h2>6 代码质量与安全对比</h2>
+  <table>
+    <thead><tr><th style="width:150px">指标</th><th style="width:33%">PHP</th><th style="width:33%">Java</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>规模</td><td>821 文件；PHP 125,317 行 + 模板 141,706 行</td><td>310 文件；74,894 行</td><td>PHP 总量约为 Java 的 3.6 倍</td></tr>
+      <tr><td>单文件体量</td><td>12 个 &gt;100 KB，最大 6,730 行</td><td>6 个 &gt;1,500 行，最大 4,838 行</td><td>两边都有"巨型文件"</td></tr>
+      <tr><td>平均文件行数</td><td>约 656 行（PHP）</td><td>242 行</td><td>Java 粒度更细</td></tr>
+      <tr><td>分层抽象</td><td>有 Model/Proxy，但业务逻辑大量写进模板</td><td>有 Service，但 SQL 直写、无 Repository</td><td>都不理想，Java 略好</td></tr>
+      <tr><td>测试</td><td><b>0</b></td><td><b>1</b> 个测试类（等价 0）</td><td>两套都无回归网</td></tr>
+      <tr><td>SQL 注入面</td><td>104 处字符串内插值；但有 335 处绑定 + 表名白名单</td><td>84 处 <code>+ "</code> 拼接；核心是<b>通用 SQL 执行接口</b></td><td>PHP 面广但单点危害小；Java 单点危害极大</td></tr>
+      <tr><td>命令执行</td><td>无 <code>shell_exec/system/exec</code>（命中 0）</td><td><b><code>/common/doCmd</code> 直接 <code>Runtime.exec</code></b>，无白名单无鉴权</td><td class="win">PHP 优</td></tr>
+      <tr><td>认证授权</td><td>有完整登录、SSO、角色与数据权限、登录锁定</td><td><b>无认证框架</b>；<code>AuthFilter</code> 只校验 license 且异常吞没放行</td><td class="win">PHP 优</td></tr>
+      <tr><td>CSRF</td><td>令牌默认关闭（<code>OPEN_TOKEN_ON=false</code>），仅 6 处校验</td><td>无状态 REST，无 CSRF 概念（但无鉴权更严重）</td><td>均需补</td></tr>
+      <tr><td>密码存储</td><td>md5/sha256 双盐（弱、且注册路径用裸 md5）</td><td>不涉及用户密码；<code>manageUserDig=md5</code> 用于建全宗管理员</td><td>弱哈希集中在 PHP</td></tr>
+      <tr><td>会话安全</td><td>无 <code>session_regenerate_id</code>；Cookie 仅 httponly</td><td>无会话</td><td>PHP 需修</td></tr>
+      <tr><td>调试/日志</td><td><code>APP_DEBUG=true</code> 硬编码</td><td><code>printStackTrace</code> 87、<code>System.out</code> 46、<code>catch(Exception)</code> 112</td><td>两边都需整改</td></tr>
+      <tr><td>依赖版本</td><td>自研框架（黑盒）、无 composer</td><td>Spring Boot 1.4.5（EOL）、fastjson 1.2.83、jackson-asl 1.9.13</td><td>Java 漏洞面更"标准"、更易被扫描</td></tr>
+      <tr><td>传输安全</td><td>登录 RSA 加密传输（私钥配置缺失）</td><td>35 处明文 <code>http://</code>，服务间无 TLS</td><td>均需补</td></tr>
+    </tbody>
+  </table>
+  <div class="note danger">
+    <strong><span class="pill p-fact">事实</span> 安全画像结论：</strong>PHP 的风险是<b>「面向最终用户的面广」</b>（弱哈希、CSRF 关、调试开、明文 root），Java 的风险是<b>「面向内网的权限过大」</b>（任意命令执行 + 通用 SQL 执行 + 无鉴权）。两类风险性质不同，<b>不能简单比较"谁更安全"</b>；但若 8081/8070 端口暴露到可路由网络，Java 侧单点即可导致服务器与数据库完全失守。
+  </div>
+</section>
+
+<section id="c7">
+  <h2>7 迁移 / 重构成本</h2>
+  <table>
+    <thead><tr><th style="width:170px">成本项</th><th style="width:37%">PHP 侧</th><th style="width:37%">Java 侧</th></tr></thead>
+    <tbody>
+      <tr><td>理解成本</td><td><b>高</b>：68 控制器 + 92 模型 + 563 模板，业务规则散落在配置表与模板判断里</td><td><b>中</b>：33 控制器、按能力分包、类名语义清晰</td></tr>
+      <tr><td>重写工作量</td><td><b>大</b>：全部业务流与人机交互，约 26.7 万行</td><td><b>小</b>：约 7.5 万行，且能力边界天然可切</td></tr>
+      <tr><td>技术障碍</td><td>框架层缺失（<code>UnisFramework</code>）、动态分表、模板耦合、无 SQL 初始化</td><td>原生二进制（DLL/EXE/COM）、Windows 路径、system-scope jar、老 Spring Boot</td></tr>
+      <tr><td>数据迁移</td><td colspan="2" style="text-align:center">共用同一 MySQL 库，<b>无独立数据迁移</b>；真实难点是"谁能安全改表结构"（两边都在读写同一批表）</td></tr>
+      <tr><td>接口兼容</td><td>对外 SOAP 规范（2016 文档）</td><td>V4/V5/V6 三套 WSDL 在役，需长期兼容</td></tr>
+      <tr><td>可先动的部分</td><td>安全整改（调试开关、CSRF、密码算法）可独立进行</td><td>接口收口（<code>/db/*</code>、<code>/common/doCmd</code>）可独立进行，业务零改动</td></tr>
+      <tr><td>整体风险</td><td>高（改一处影响面大，缺测试）</td><td>中（可服务化、可灰度、可保留旧接口做兼容层）</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="c8">
+  <h2>8 数据缺口（影响对比结论可信度）</h2>
+  <table>
+    <thead><tr><th style="width:250px">缺口</th><th>影响</th><th style="width:220px">补齐方式</th></tr></thead>
+    <tbody>
+      <tr><td>真实库结构 <code>thams</code></td><td>第 4 节所有实体/关系为推断，表名不一致尚未解释</td><td><code>mysqldump --no-data</code></td></tr>
+      <tr><td>PHP → Java 实际调用清单</td><td>无法确定重构时哪些 Java 接口可下线</td><td>PHP 侧 <code>REST_BASEURL</code> 调用点 + 日志</td></tr>
+      <tr><td>PHP 框架层 <code>UnisFramework</code></td><td>PHP 侧权限/上传/DB 行为的最后一块黑盒</td><td>向厂商索取或现场打包</td></tr>
+      <tr><td><code>lib/*.jar</code>（license/hvocr/gridreport）</td><td>许可校验、OCR、报表实现不可见</td><td>反编译/厂商文档</td></tr>
+      <tr><td>运行环境（OS、JDK、端口暴露面）</td><td>决定 Java 侧风险等级与升级路径</td><td>现场勘查</td></tr>
+      <tr><td>两套源码的版本关系</td><td>PHP 3.8.20260817 vs Java 3.8.0.250619 vs unisInterface 5.0.0.191210，版本号体系不一致，无法判断是否同批次发布</td><td>厂商发布记录</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="c9">
+  <h2>9 决策建议与依据</h2>
+  <h3>9.1 结论</h3>
+  <div class="note ok">
+    <strong>采用双基线，不在两者中二选一：</strong>
+    <table>
+      <thead><tr><th style="width:190px">基线</th><th>以谁为准</th><th>理由（一句话）</th></tr></thead>
+      <tbody>
+        <tr><td>业务事实基线</td><td><b>PHP</b></td><td>它是唯一覆盖完整业务链路（收集→整理→库房→借阅→检索→统计→系统设置）的实现</td></tr>
+        <tr><td>技术底座基线</td><td><b>Java</b>（Spring 生态 + Java 语言）</td><td>代码量仅 PHP 的 1/3.6、按能力分包、可服务化、团队可持续维护</td></tr>
+        <tr><td>新系统形态建议</td><td>Java 技术栈重写业务层，Java 现有作业能力直接复用，PHP 退为对照与数据来源</td><td>避免把 PHP 的模板与动态分表逻辑原样搬进新系统</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>9.2 依据（均为可核验事实）</h3>
+  <ol>
+    <li><b>功能完备性</b>：PHP 有 10 个完整业务模块、68 控制器、92 模型、563 模板；Java 无登录、无权限、无著录、无 UI。→ 业务规则只能从 PHP 提取。</li>
+    <li><b>代码规模与结构</b>：PHP 125,317 行 + 141,706 行模板，单文件最大 6,730 行；Java 74,894 行，平均 242 行/文件，包分层清晰。→ 技术底座应从 Java 起。</li>
+    <li><b>能力不可替代性</b>：SIP/AIP（9,367 行）、转换（6,088 行）、OCR、ES 索引、电子章只在 Java 侧；这些是"重写代价最高、复用价值最大"的部分。</li>
+    <li><b>部署可行性</b>：PHP 缺 4 类关键资产（框架/静态资源/SQL/RSA 配置）导致不可部署；Java 缺本地 jar 与原生件但结构完整。→ 两者都需要先补基线，PHP 补的东西更多。</li>
+    <li><b>安全可控性</b>：PHP 无命令执行、有完整认证体系（虽弱）；Java 有 RCE 与通用 SQL 接口、无认证。→ <b>迁移前必须先收口 Java 的高危接口</b>，否则新系统会继承同样的洞。</li>
+    <li><b>耦合不可忽略</b>：Java 直接读写 PHP 目录与同一数据库。→ 任何"先重写一边"的方案都必须先画清调用边界，否则会同时打断两套系统。</li>
+  </ol>
+
+  <h3>9.3 建议路线（供评审，非既定计划）</h3>
+  <table>
+    <thead><tr><th style="width:120px">阶段</th><th>动作</th><th style="width:250px">完成标志</th></tr></thead>
+    <tbody>
+      <tr><td>第 0 步（前置）</td><td>补事实基线：库结构导出、PHP→Java 调用清单、<code>UnisFramework</code>/<code>lib/*.jar</code>、运行环境勘查</td><td>数据模型与接口清单可核验，本报告"推断"项全部闭环</td></tr>
+      <tr><td>第 1 步（并行，低风险）</td><td>安全收口：Java 侧 <code>/db/*</code>、<code>/common/doCmd</code> 改内网+token 或下线；PHP 侧关 <code>APP_DEBUG</code>、开 CSRF、改密码算法、凭据外置</td><td>两套系统的"致命项"清零，业务零改动</td></tr>
+      <tr><td>第 2 步</td><td>Java 能力服务化：转换/OCR/SIP-AIP/索引/通知/调度 六个边界拆出，去掉 Windows 原生依赖</td><td>可容器化部署，接口契约固定</td></tr>
+      <tr><td>第 3 步</td><td>业务层重写：以 PHP 为业务事实源，按模块迁移（建议先"检索+借阅+统计"这类读多写少、与分表耦合低的域）</td><td>新业务模块可独立上线，旧模块灰度下线</td></tr>
+      <tr><td>第 4 步</td><td>数据层收敛：把动态分表策略显式化（元数据 + 分区/分表中间件），统一表命名（解决 <code>fonds</code> vs <code>s_fonds</code> 歧义）</td><td>新老系统共享同一份可维护的 schema 定义</td></tr>
+    </tbody>
+  </table>
+  <div class="note warn">
+    <span class="pill p-rec">建议</span> 不建议现在就决定"以 PHP 为基础重构"或"以 Java 为基础重写"——因为两边各缺一半事实基线（PHP 缺框架与 DDL，Java 缺认证与实体）。<b>先补齐基线，再评审方案</b>，是本项目当前性价比最高的动作。
+  </div>
+</section>
+
+<section id="c10">
+  <h2>附录 对比所用关键事实</h2>
+  <table>
+    <thead><tr><th style="width:230px">事实</th><th>PHP</th><th>Java</th></tr></thead>
+    <tbody>
+      <tr><td>文件 / 代码行</td><td>821 / 125,317 行（+模板 141,706）</td><td>383 / 74,894 行（310 个 .java）</td></tr>
+      <tr><td>控制器 / 模型</td><td>68 / 92</td><td>33 / 3 实体</td></tr>
+      <tr><td>测试文件</td><td>0</td><td>1</td></tr>
+      <tr><td>依赖管理</td><td>无 composer</td><td>Maven，103 依赖 + 10 个 system-scope jar</td></tr>
+      <tr><td>最大文件</td><td><code>Logs/StatController</code> 6,730 行</td><td><code>util/EncodingDetect</code> 4,838 行</td></tr>
+      <tr><td>版本标识</td><td>3.8.20260817(101348)</td><td>3.8.0.250619(95383) / 5.0.0.191210(49528)</td></tr>
+      <tr><td>服务端口</td><td>Web 80/443（惯例）</td><td>8081（/rest）、8070（SOAP）</td></tr>
+      <tr><td>数据库</td><td colspan="2" style="text-align:center"><code>thams</code> @ 127.0.0.1:3306，utf8mb4，root + 明文口令（两套共用）</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">取数方式：Gitee 插件文件接口；PHP 侧解压 <code>docphp.zip</code> 全量静态分析，Java 侧逐层遍历并读取全部 310 个 .java 文件。未 clone、未构建、未运行、未写入仓库。口令类配置一律脱敏，报告不记录明文。</p>
+</section>
+
+<footer>PHP vs Java 对比分析 v0.1 · 2026-12-23 · 事实与建议已分别标注 · 数据缺口见第 8 节</footer>
+</div>
+</body>
+</html>
