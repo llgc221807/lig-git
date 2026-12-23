@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>存量档案系统前端界面焕新与安全加固方案 v1.0（不改功能）· 2026-12-23</title>
+<style>
+:root{
+  --ink:#1b232c;--muted:#5c6b78;--line:#dde3ea;--bg:#f4f6f9;--card:#fff;
+  --brand:#1a70cc;--brand-d:#14508f;--brand-w:#eaf2fb;
+  --p0:#b3261e;--p1:#c05621;--p2:#8a6d1a;--p3:#4a6572;
+  --ok:#1d6b4f;--warn:#8a6d1a;--bad:#b3261e;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.75}
+a{color:var(--brand-d);text-decoration:none}
+a:hover{text-decoration:underline}
+code,.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.86em}
+code{background:#eef2f6;padding:1px 5px;border-radius:3px;color:#0f3c52;overflow-wrap:break-word}
+pre{background:#0f2536;color:#dce6ee;padding:16px 18px;border-radius:6px;overflow:auto;font-size:12.5px;line-height:1.7;margin:14px 0}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.layout{display:grid;grid-template-columns:258px minmax(0,1fr);gap:34px;max-width:1380px;margin:0 auto;padding:0 26px 80px}
+nav.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:26px 10px 40px 0;font-size:13.5px}
+nav.toc h2{font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin:0 0 12px}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid transparent;color:#33474f;border-radius:0 4px 4px 0}
+nav.toc a:hover{background:#e7eef6;text-decoration:none}
+nav.toc a.sub{padding-left:24px;font-size:12.5px;color:#5b6b73}
+nav.toc .cnt{float:right;color:#8b9aa1;font-size:11px}
+nav .read{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:#7b8b92;line-height:1.8}
+main{min-width:0}
+header.cover{background:linear-gradient(135deg,#0d2d47 0%,#14508f 52%,#1a70cc 100%);color:#fff;padding:54px 46px 44px;border-radius:0 0 6px 6px;margin-bottom:34px}
+header.cover .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;opacity:.72;margin-bottom:14px}
+header.cover h1{font-size:33px;line-height:1.32;margin:0 0 10px;font-weight:700}
+header.cover .sub{font-size:15.5px;opacity:.88;margin-bottom:26px;max-width:860px}
+header.cover .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;border-top:1px solid rgba(255,255,255,.24);padding-top:20px;font-size:13px}
+header.cover .grid b{display:block;opacity:.6;font-weight:400;font-size:11px;letter-spacing:.1em;margin-bottom:3px}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:34px 40px 40px;margin-bottom:26px}
+h2.sec{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+h2.sec .no{color:#9db0b8;font-weight:400;margin-right:10px;font-variant-numeric:tabular-nums}
+.sec-desc{color:var(--muted);font-size:13.5px;margin:0 0 24px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+h3{font-size:17.5px;margin:30px 0 12px}
+h4{font-size:12.5px;letter-spacing:.06em;color:var(--muted);margin:20px 0 6px;text-transform:uppercase}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+.lead{font-size:16px;line-height:1.85}
+.callout{border-left:4px solid var(--p0);background:#fdf3f2;padding:16px 20px;border-radius:0 5px 5px 0;margin:18px 0}
+.callout.ok{border-color:var(--ok);background:#f0f7f3}
+.callout.warn{border-color:#c9a227;background:#fbf7e8}
+.callout.info{border-color:var(--brand);background:#eef5fc}
+.callout b{color:#111}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:22px 0}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:16px 18px;background:#fafcfd}
+.kpi .n{font-size:29px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi .n.sm{font-size:22px}
+.kpi .l{font-size:12px;color:var(--muted);line-height:1.5}
+.kpi.a .n{color:var(--brand)}.kpi.b .n{color:var(--p0)}.kpi.c .n{color:var(--ok)}.kpi.d .n{color:var(--p1)}.kpi.e .n{color:var(--p3)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#edf3f9;font-weight:600;font-size:12.5px;color:#2b4149}
+tbody tr:nth-child(even) td{background:#fbfcfd}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.c,th.c{text-align:center}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:3px;color:#fff;vertical-align:1px}
+.b-P0{background:var(--p0)}.b-P1{background:var(--p1)}.b-P2{background:var(--p2)}.b-P3{background:var(--p3)}
+.st{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;letter-spacing:.02em;white-space:nowrap}
+.st.full{background:#e6f4ec;color:#1d6b4f;border:1px solid #bcdccb}
+.st.part{background:#fbf3e2;color:#7a5c12;border:1px solid #e6d2a8}
+.st.none{background:#f9e6e3;color:#8f1d15;border:1px solid #e8c2bd}
+.st.idle{background:#eef3f5;color:#4a6572;border:1px solid #d5dee2}
+.role{display:inline-block;font-size:11px;padding:1px 6px;border-radius:10px;background:#e8eef6;color:#2f4756;margin-right:4px;border:1px solid #d3dde8;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;background:#eef3f5;border:1px solid #d5dee2;border-radius:3px;padding:1px 6px;margin:2px 3px 2px 0;color:#33474f;white-space:nowrap}
+.tag.ok{background:#eaf5ef;border-color:#bcdccb;color:#1d6b4f}
+.tag.wait{background:#fbf0dc;border-color:#e6d2a8;color:#7a5c12}
+.tag.no{background:#f9e6e3;border-color:#e8c2bd;color:#8f1d15}
+.tag.b{background:#eaf2fb;border-color:#bcd5f0;color:#14508f}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.xs{font-size:11.5px}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+footer{color:var(--muted);font-size:12.5px;padding:10px 6px 40px;text-align:center;line-height:1.9}
+.top{position:fixed;right:22px;bottom:22px;background:var(--brand-d);color:#fff;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.top:hover{text-decoration:none;background:#0d3646}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.card{border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:4px;margin:20px 0;background:#fff;overflow:hidden}
+.card.warn{border-left-color:var(--p1)}
+.card.bad{border-left-color:var(--p0)}
+.card-h{padding:16px 22px 12px;background:#fbfcfe;border-bottom:1px solid var(--line)}
+.card-h h3{margin:4px 0 8px;font-size:17px;line-height:1.5}
+.card-id{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card-id .mono{font-size:12px;color:var(--muted)}
+.card-b{padding:8px 22px 18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12.5px;color:var(--muted)}
+.meta .mi b{color:#2c4149;font-weight:600;margin-right:6px}
+ul.tight{margin:6px 0;padding-left:20px;font-size:13.5px}
+ul.tight li{margin:3px 0}
+ul.ev{list-style:none;padding-left:0;font-size:13px}
+ul.ev li{border-left:2px solid #d5dee2;padding:3px 0 3px 12px;margin:6px 0;color:#33474f}
+ul.ev .loc{display:block;font-family:"SFMono-Regular",Consolas,monospace;font-size:11.8px;color:#0f5c72;word-break:break-all;margin-bottom:1px}
+.flow{display:grid;grid-template-columns:110px 1fr;gap:10px;font-size:12.8px}
+.flow .lane{font-weight:600;color:#2c4149;background:#f2f7fb;border:1px solid #dde7f1;border-radius:3px;padding:8px;display:flex;align-items:center}
+.flow .cells{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.flow .cell{background:#fbfcfd;border:1px solid var(--line);border-radius:3px;padding:7px 9px;line-height:1.7}
+.flow .cell b.ph{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.08em;font-weight:400}
+.matrix3 td.p1c{background:#eaf2fb}
+.matrix3 td.p2c{background:#f4f8fd}
+.matrix3 td.p3c{background:#fafcfe}
+.gate{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.gate .g{border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:4px;padding:14px 16px;background:#fbfcfd}
+.gate .g h4{margin:0 0 6px;text-transform:none;letter-spacing:0;font-size:14px;color:#22323c}
+.gate .g p{margin:4px 0;font-size:12.5px;color:#3d4f5a}
+.gate .g .st{margin-top:6px}
+.legend{font-size:12px;color:var(--muted);margin:8px 0}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.note{margin-top:12px;padding:10px 14px;background:#fbf7e8;border-left:3px solid #c9a227;font-size:12.8px;color:#5a4a12}
+.src{font-size:12px;color:var(--muted)}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}nav.toc{display:none}.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.gate{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.flow .cells{grid-template-columns:1fr}}
+@media (max-width:700px){header.cover{padding:32px 22px}header.cover h1{font-size:24px}header.cover .grid{grid-template-columns:1fr 1fr;gap:12px}section{padding:24px 18px 28px}h2.sec{font-size:20px}table{font-size:12.5px}}
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  nav.toc,.top{display:none}
+  .layout{display:block;max-width:none;padding:0}
+  section{border:0;padding:0 0 18px;margin:0 0 16px;break-inside:auto}
+  header.cover{border-radius:0;padding:26px 20px}
+  .card,.kpi,.gate .g{break-inside:avoid}
+  pre{background:#f2f4f6;color:#111;border:1px solid #ccc}
+  a{color:#000}
+  h2.sec{break-after:avoid}
+  table{font-size:9.5pt}
+}
+</style>
+</head>
+<body id="top">
+<div class="layout">
+<nav class="toc">
+<h2>目录</h2>
+<a href="#s1">1 执行摘要</a>
+<a href="#s2">2 “功能不变”的边界与判定</a>
+<a href="#s2-3" class="sub">2.3 四个冻结契约</a>
+<a href="#s3">3 视觉焕新方案<span class="cnt">11</span></a>
+<a href="#s4">4 安全加固方案<span class="cnt">15</span></a>
+<a href="#s4-4" class="sub">4.4 闭环状态总表</a>
+<a href="#s5">5 ActiveX / OCX 兼容处置</a>
+<a href="#s6">6 路线图与门禁</a>
+<a href="#s7">7 工作量与角色</a>
+<a href="#s8">8 验收与回归</a>
+<a href="#s8-6" class="sub">8.6 11 条 Hard Gate</a>
+<a href="#s9">9 风险与限制</a>
+<a href="#s10">10 决策清单</a>
+<a href="#sa">附录 A 编号对照</a>
+<a href="#sb">附录 B 口径与术语</a>
+<div class="read">阅读路径<br>管理层：§1 → §6 → §7 → §8.6 → §10<br>开发：§2 → §3/§4 → §6<br>测试：§2 → §8</div>
+</nav>
+<main>
+<header class="cover">
+<div class="kicker">lig-git · 存量档案系统 · 前端焕新与安全加固</div>
+<h1>存量档案系统前端界面焕新与安全加固方案 v1.0</h1>
+<div class="sub">只改界面风格与样式、不改功能，并在同一批次处理可闭环的风险漏洞：skin-v2 覆盖层换肤 + 出口/入口安全默认 + ActiveX 兼容处置 + 可证明“没有改坏”的验收门禁。</div>
+<div class="grid">
+<div><b>文档编号</b>SOL-FE-SEC-20261223-01</div>
+<div><b>版本 / 日期</b>v1.0 · 2026-12-23</div>
+<div><b>编制</b>项目经理（团队合成）</div>
+<div><b>状态</b>待决策评审</div>
+<div><b>输入</b>frontend-restyle / backend-security-nochange / test-nochange</div>
+<div><b>问题基线</b>186 条（前端 59：P0 3 / P1 11 / P2 29 / P3 16）</div>
+<div><b>动作合计</b>49 项（视觉 11 / 前端安全 8 / ActiveX 1 / 后端 7 / 验收 22）</div>
+<div><b>发布结论</b>换肤可发；“加固完成”须过门 3</div>
+</div>
+</header>
+
+<section id="s1">
+<h2 class="sec"><span class="no">01</span>执行摘要</h2>
+<p class="sec-desc">先给结论：这次改什么、明确不做什么、用什么办法保证“功能不变”、三段节奏各交付什么、什么条件下可以发、什么情况下不能发。证据与动作卡在后文各章。</p>
+
+<div class="callout">
+<p><b>一句话结论：</b>本次交付不是“重做前端”，而是在 563 个模板、141,706 行的存量基线上，<b>用一层新增 CSS 覆盖 + 一批行为等价的安全默认</b>，把“看起来旧”和“默认不安全”两件事同时往前推。视觉部分全部可独立上线、独立回退（<code>?ui=legacy</code>）；安全部分按 <b>off / log / enforce 三档</b>推进，凡是“会拒绝请求”的能力，默认档位与今天完全一致。发布结论分两段：<b>换肤版本在门 1 条件满足后可发；“安全加固完成”这一结论必须过门 3</b>，未过门 3 时测试门禁按“不通过”处理，不允许用“下版再修”替代。</p>
+</div>
+
+<div class="kpis">
+<div class="kpi a"><div class="n">563</div><div class="l">PHP 模板（141,706 行）</div></div>
+<div class="kpi b"><div class="n">5,078</div><div class="l">内联 <code>style=</code>，覆盖层无法全量接管</div></div>
+<div class="kpi c"><div class="n">2</div><div class="l">覆盖层注入点（486 + 77 页）</div></div>
+<div class="kpi d"><div class="n">3</div><div class="l">安全能力档位 off / log / enforce</div></div>
+<div class="kpi e"><div class="n">11</div><div class="l">发布 Hard Gate（缺一不可）</div></div>
+</div>
+
+<h3>1.1 范围：只动两层</h3>
+<table>
+<thead><tr><th style="width:10%">层</th><th style="width:44%">允许改动</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><b>视觉</b></td><td>颜色、字体、字号、行高、间距、圆角、阴影、图标、分割线、斑马纹、hover/focus/disabled 态、弹窗与遮罩外观、打印样式、最小分辨率适配</td><td>全部通过<b>新增覆盖层 CSS</b> 实现，不修改业务 HTML 结构；主色沿用现有品牌蓝，避免“换品牌”式陌生感</td></tr>
+<tr><td><b>安全</b></td><td>输出转义、CSRF 令牌传递、敏感/调试信息下线、点击劫持响应头、CSP、Cookie 属性约束、上传下载的前端校验与提示、前端依赖清理</td><td>均为“行为等价”改动；不新增/删除功能入口；后端只动出口、入口、传输、配置、失败行为五类边界</td></tr>
+</tbody>
+</table>
+
+<h3>1.2 明确不做（越界即视为功能变更）</h3>
+<div class="two">
+<div>
+<h4>业务与契约</h4>
+<ul class="tight">
+<li><b>业务逻辑</b>：任何 <code>*.php</code> 控制器/模型的分支、校验、事务、计算</li>
+<li><b>页面流程</b>：步骤顺序、弹窗层级、跳转链路、确认框数量</li>
+<li><b>字段集合</b>：表单字段增删、<code>name</code> 值、隐藏域、提交方式（GET/POST）</li>
+<li><b>权限规则</b>：按钮显隐、菜单裁剪、数据范围</li>
+<li><b>接口契约</b>：URL 路径、参数名与值域、响应结构、既有错误码取值</li>
+<li><b>数据库</b>：表、字段、索引、字符集</li>
+</ul>
+</div>
+<div>
+<h4>技术路线与他人范围</h4>
+<ul class="tight">
+<li><b>新前端栈与按域重做</b>：不在本方案内（见 <code>solutions/frontend.md</code> §3–§4）</li>
+<li><b>ActiveX/OCX 不强行移除</b>：作为兼容风险单列，只给“不改功能”的处置选项（§5）</li>
+<li><b>不启用</b> <code>OPEN_TOKEN_ON</code> / <code>TOKEN_RESET</code>：前者因隐藏域缺 <code>name</code> 会导致全站表单失败，后者破坏多标签页</li>
+<li><b>不改会话名、不改登录方式、不加“记住我”</b></li>
+<li><b>不重构 68 个 PHP 控制器、不升级 Spring Boot / JDK</b></li>
+<li><b>不做严格 CSP 强制、不去 <code>eval</code>、不删内联事件</b>（报告模式先摸底）</li>
+<li><b>不为新前端开发服务器开 CORS</b>；<b>不把 <code>/db/*</code> 直接下线</b></li>
+</ul>
+</div>
+</div>
+
+<h3>1.3 核心做法：三句话</h3>
+<table>
+<thead><tr><th style="width:22%">做法</th><th>具体形态</th><th style="width:26%">为什么能“不改功能”</th></tr></thead>
+<tbody>
+<tr><td><b>覆盖层换肤</b></td><td>新增 <code>Public/css/skin-v2/</code>（tokens / base / components / pages / print），所有规则包在 <code>html[data-ui="v2"]</code> 下；只在两处注入：<code>Public_style.utpl</code>（486 页）+ 77 个弹窗模板各加一行 <code>&lt;link&gt;</code></td><td>原 CSS 不在仓库、无法改，只能“叠加”；<code>?ui=legacy</code> 不设置 <code>data-ui</code> 即完全回到旧观感，无需回滚代码</td></tr>
+<tr><td><b>出口/入口安全默认</b></td><td>后端交付 5 个纯函数转义 helper（BE-S1）、并行 CSRF 校验器（BE-S2）、响应头与 Cookie 属性（BE-S3/S4）、关 debug + traceId（BE-S5）、上传下载断言（BE-S7）；前端接入转义热区与请求层注入</td><td>只做“原本会 500 / 原本静默成功 → 明确拒绝”的失败行为，且默认不开启；拒绝响应复用既有 <code>status:99</code> 形状，前端零新增分支</td></tr>
+<tr><td><b>三档上线</b></td><td>凡会拒绝请求的校验（CSRF、上传下载）以 <code>off → log → enforce</code> 发布；其余（响应头、Cookie、debug、凭据）最小集先上、严格集后置</td><td><code>off</code> 档随换肤版本一起发版、行为与今天一致；<code>log</code> 档只记日志收“误杀清单”，清单清零才切 <code>enforce</code></td></tr>
+</tbody>
+</table>
+
+<h3>1.4 三段节奏</h3>
+<table>
+<thead><tr><th style="width:13%">阶段</th><th style="width:30%">视觉（V）</th><th style="width:27%">前端安全（S）</th><th style="width:30%">后端支撑（BE-S）</th></tr></thead>
+<tbody>
+<tr><td><b>0–2 周</b><br><span class="xs muted">视觉地基 + 安全止血</span></td><td>V-01 覆盖层与两处注入<br>V-02 设计 token 与全局基线<br>V-03 页头/侧栏/子导航<br>V-04 按钮与表单控件</td><td>S-01 输出转义热区（启动，跨期）<br>S-02 调试信息与敏感标识下线<br>S-03 Cookie 与会话的前端侧约束</td><td>BE-S5 关 debug/错误回显<br>BE-S4 Cookie 标志<br>BE-S3 最小 CSP + 其余头<br>BE-S6 台账 + Redis/短信/邮件轮换<br>BE-S7 上传下载校验 <code>log</code> 档</td></tr>
+<tr><td><b>一个迭代</b><br><span class="xs muted">组件统一 + 安全机制化</span></td><td>V-05 表格与列表（CSS-only）<br>V-06 弹窗与遮罩<br>V-07 图标体系统一<br>V-08 空态/加载/错误三态</td><td>S-04 CSRF 前端落地<br>S-05 点击劫持防护 + CSP 报告<br>S-06 上传下载前端校验与提示<br>S-07 前端依赖清理（等价替换）</td><td>BE-S1 转义 helper 交付 + 前端 Top 20 接入<br>BE-S2 签发 + <code>log</code> 档<br>BE-S7 转 <code>enforce</code><br>BE-S6 DB 轮换 + 双账号</td></tr>
+<tr><td><b>两个迭代</b><br><span class="xs muted">收口与证明</span></td><td>V-09 打印样式统一<br>V-10 最小响应式适配<br>V-11 视觉基线与回归签收</td><td>S-08 CSP 强制与资源治理</td><td>BE-S2 转 <code>enforce</code><br>BE-S3 严格 CSP（随 S-08）<br>BE-S6 全外置 + SOAP 双令牌<br>BE-S7 旧下载 token 下线</td></tr>
+</tbody>
+</table>
+<p class="xs muted">说明：后端 BE-S6 / BE-S7 会跨波次重复出现（同一动作分阶段推进），§7 的工作量按“唯一动作”计，不重复计数。</p>
+
+<h3>1.5 发布结论</h3>
+<div class="callout ok">
+<p><b>可以发的：</b>换肤版本（V-01~V-11 按阶段）在“门 1”通过后可发布——条件是后端 BE-S5 + BE-S4 + BE-S3 最小集已生效，且 V-01 覆盖层与 <code>?ui=legacy</code> 回退已验证。<b>视觉改动本身不阻断业务</b>，任何一项都可在 5 分钟内回退。</p>
+</div>
+<div class="callout warn">
+<p><b>不能宣称的：</b>在门 3 之前，不能对外宣称“安全加固完成”。原因：CSRF 的“跨站被拒”（B 档）需前后端同批 enforce；上传下载的安全判据在后端（TC-07/14/15）；严格 CSP 依赖 ActiveX 处置决策；整表 HTML（154 处由 <code>UnisTable</code> 生成）需输出层配合。<b>测试门禁第 8 条明确：B 档未完成即判“不通过”，不允许“下版再修”。</b></p>
+</div>
+<div class="callout info">
+<p><b>需要先拍板的：</b>ActiveX/OCX 走 A+B 还是加 C；<code>SameSite</code> 取值依赖“跨站 POST 入口清单”这一外部事实；CSRF/上传的 enforce 时点；<code>?ui=legacy</code> 是长期保留还是限期下线。详见 <a href="#s10">§10 决策清单</a>。</p>
+</div>
+</section>
+<section id="s2">
+<h2 class="sec"><span class="no">02</span>“功能不变”的边界与判定</h2>
+<p class="sec-desc">“不改功能”不能靠口头承诺，必须给出可判定的口径：分三层定义“不变”，把允许出现的差异登记成册，再把不可触碰的 DOM / 事件 / URL / 字段写成四个冻结契约。任何未登记的差异，一律判失败。</p>
+
+<h3>2.1 三层“不变”的定义（验收基准）</h3>
+<table>
+<thead><tr><th style="width:8%">层</th><th style="width:16%">名称</th><th style="width:46%">判定内容</th><th>允许变化</th></tr></thead>
+<tbody>
+<tr><td><b>L1</b></td><td>业务行为不变</td><td>同一输入 → 同一数据结果（落库字段、状态流转、附件、日志）与同一接口调用语义</td><td><b>不允许</b>，任何变化即缺陷</td></tr>
+<tr><td><b>L2</b></td><td>交互路径不变</td><td>入口可达、菜单层级、表单字段名与顺序、必填校验时机、提交后跳转目标</td><td>仅允许“位置平移”并登记（AD-03）</td></tr>
+<tr><td><b>L3</b></td><td>视觉与文案</td><td>颜色、间距、字号、圆角、图标、阴影、空态插画</td><td>允许，但必须在“变更许可清单”内且经业务确认</td></tr>
+</tbody>
+</table>
+<div class="callout">
+<p><b>通过标准：</b>「L1 零变化 + L2 零非登记变化 + L3 差异可解释」。任何“顺手优化”（合并按钮、改字段名、改跳转、改校验顺序）都视为 <b>L2 破坏</b>，必须回退或走变更申请。视觉验收只判“是否放行”，不在会上讨论“再改什么”。</p>
+</div>
+
+<h3>2.2 变更许可清单（Allowed Deltas Register）</h3>
+<p>只有登记在册的差异才允许出现在视觉/功能比对结果里；未登记差异一律判失败。</p>
+<table>
+<thead><tr><th style="width:8%">编号</th><th style="width:8%">类型</th><th style="width:34%">允许的差异</th><th style="width:34%">判据</th><th>需谁确认</th></tr></thead>
+<tbody>
+<tr><td><b>AD-01</b></td><td>视觉</td><td>全局配色/字体/间距/圆角/图标/阴影</td><td>差异落在 CSS 变量与组件层，未改 DOM 层级</td><td>业务 + 前端</td></tr>
+<tr><td><b>AD-02</b></td><td>视觉</td><td>表格行高、分页器样式、空态插画</td><td>数据列数、列顺序、字段含义不变</td><td>业务</td></tr>
+<tr><td><b>AD-03</b></td><td>视觉</td><td>按钮位置微调（同一容器内 ≤ 24px）</td><td>关键元素相对位置不变、无遮挡</td><td>业务</td></tr>
+<tr><td><b>AD-04</b></td><td>安全</td><td>输出转义导致的文本呈现变化（<code>&lt;</code> 显示为 <code>&lt;</code> 字面量）</td><td>仅影响特殊字符页面的可见文本，不影响存储值</td><td>测试 + 前端</td></tr>
+<tr><td><b>AD-05</b></td><td>安全</td><td>新增 CSRF 隐藏域/请求头、静态资源指纹变化</td><td>业务参数与顺序不变，仅新增字段</td><td>接口 + 测试</td></tr>
+<tr><td><b>AD-06</b></td><td>安全</td><td>错误提示统一为通用文案 + 错误码</td><td>不再回显 SQL/路径/表名；提示仍可定位问题</td><td>测试 + 业务</td></tr>
+<tr><td><b>AD-07</b></td><td>交互</td><td>上传失败提示与重试按钮（原为无提示卡死）</td><td>成功路径交互不变</td><td>业务</td></tr>
+<tr><td><b>AD-08</b></td><td>交互</td><td>插件缺失时展示降级提示（ActiveX/Flash 页面）</td><td>原能力本就不可用，仅提示变化</td><td>业务 + 架构</td></tr>
+<tr><td><b>AD-09</b></td><td>性能</td><td>首屏静态资源合并导致加载顺序变化</td><td>首屏完成时间不退化（阈值见 §8.8）</td><td>测试</td></tr>
+</tbody>
+</table>
+
+<h3 id="s2-3">2.3 四个冻结契约（保证“不改功能”的可验证前提）</h3>
+<table>
+<thead><tr><th style="width:12%">契约</th><th style="width:48%">内容</th><th>违反即视为功能变更</th></tr></thead>
+<tbody>
+<tr><td><b>DOM 契约</b></td><td>现有 <code>id</code>、<code>name</code>、<code>class</code>、<code>data-*</code>、DOM 层级一律<b>只增不改</b>；新增样式钩子使用前缀 <code>ui2-</code> 且与旧 class 并存</td><td>删除或重命名任何 <code>id</code>/<code>name</code>（脚本、事件委托、服务端回显都依赖它们）</td></tr>
+<tr><td><b>事件契约</b></td><td>2,204 处内联 <code>onclick</code> 与框架内事件绑定保持不变；新增 CSS 不得使用会吞事件的属性（<code>pointer-events:none</code>、<code>display:none</code>、覆盖层 <code>z-index</code> 遮挡）</td><td>事件触发次数、触发元素发生变化</td></tr>
+<tr><td><b>URL 契约</b></td><td>页面路由、参数名、参数值域不变（静态资源 URL 可加版本指纹，不属此列）</td><td>任何 <code>getUrl(...)</code> 生成的路由或参数变化</td></tr>
+<tr><td><b>字段契约</b></td><td>表单 <code>name</code> 集合、隐藏域、默认值、<code>maxlength</code>、<code>disabled</code> 语义不变</td><td>提交报文中字段增减或取值语义变化</td></tr>
+</tbody>
+</table>
+<div class="callout info">
+<p><b>“只增不改”在验收上的落法：</b>改前/改后用同一脚本抓关键页 <code>outerHTML</code>（剔除样式相关属性）做 diff，必须为空——唯一允许的新增是 <code>&lt;link&gt;</code>、CSRF 隐藏域、<code>data-*</code> 与静态资源指纹。<code>class</code>/<code>style</code>/<code>aria-*</code> 属白名单可增项。</p>
+</div>
+
+<h3>2.4 判定流程：登记 → 比对 → 三选一</h3>
+<ol>
+<li><b>改前</b>：冻结基线环境（浏览器小版本、视口、DPR=1、缩放 100%、字体、时区、语言）与夹具 <code>fixtures/v{n}</code>，采集 50 页 × 2 分辨率截图与 DOM/字段快照。</li>
+<li><b>改后</b>：同环境重采，跑视觉 diff（阈值见 §8.2）、结构断言（字段名序列、按钮 id、表头顺序、URL 规则）与交互回归。</li>
+<li><b>结论三选一</b>：通过 / 通过但登记（登记项补进 AD 表并给到期复核日）/ 不通过（给回退要求）。<b>不留“待定”项。</b></li>
+</ol>
+<table>
+<thead><tr><th style="width:26%">情形</th><th style="width:34%">判定</th><th>处置</th></tr></thead>
+<tbody>
+<tr><td>差异落在 AD-01~AD-09 且已确认</td><td>通过</td><td>登记入册，附“在清单内”结论</td></tr>
+<tr><td>差异未登记、但属纯视觉（L3）</td><td>有条件通过</td><td>补登记 + 业务书面确认后方可发布</td></tr>
+<tr><td>字段名、接口参数、跳转 URL 发生未登记变化</td><td><b>不通过</b></td><td>回退该项，或走变更申请（不计入本次验收）</td></tr>
+<tr><td>出现“按钮点不动/弹窗不弹/上传不可用/表格不可操作”</td><td><b>不通过</b></td><td>立即回退该项（<code>?ui=legacy</code> 或按接口开关）</td></tr>
+</tbody>
+</table>
+
+<h3>2.5 本次不得“顺带做”的事</h3>
+<ul class="tight">
+<li>不改接口路径、参数名、响应结构、错误码语义；错误文案只从“异常派生”改为通用文案，显式业务提示原样保留。</li>
+<li>不改承载业务语义的 <code>id</code>/<code>name</code>/<code>class</code>（如 <code>name="archcode"</code>、<code>id="batchDeleteBtn"</code>）——表单提交、埋点、自动化脚本、后端取值都依赖它们；确需改必须提供映射层并全量回归。</li>
+<li>不改路由与 URL 结构（含 <code>.html</code> 伪静态规则）、打印模板、导出文件命名规则、水印参数。</li>
+<li>不做功能增强、字段合并、必填项调整；不把“新增入口”（如 ActiveX 页面的“下载后查看”链接）当作视觉改动，必须走产品书面确认（§5 选项 C）。</li>
+</ul>
+</section>
+
+<section id="s3">
+<h2 class="sec"><span class="no">03</span>视觉焕新方案（skin-v2 覆盖层）</h2>
+<p class="sec-desc">前提先说清：原 CSS 不在仓库（<code>Public/</code> 未落盘）、模板内联样式 5,078 处、表格 HTML 由框架 <code>UnisTable</code> 生成。因此本方案不“改样式”，而是“加一层样式”，靠选择器权重与加载顺序取胜，并保留一键回退。</p>
+
+<h3>3.1 覆盖层结构与两处注入点</h3>
+<div class="two">
+<div>
+<h4>文件结构</h4>
+<pre><code>Public/css/skin-v2/
+├── tokens.css      # 设计变量（唯一允许出现色值的文件）
+├── base.css        # 重置补充、字体栈、滚动条、焦点态
+├── components.css  # 按钮/表单/表格/弹窗/标签/分页/提示
+├── pages.css       # 少数页面定点微调（每条注明模板与原因）
+├── print.css       # 打印样式（@media print 内）
+└── index.css       # @import 串联上述 5 个文件</code></pre>
+</div>
+<div>
+<h4>注入方式（只加一行链接 + 一行开关脚本）</h4>
+<pre><code>&lt;!-- 追加到 Public_style.utpl 末尾（486 页生效） --&gt;
+&lt;link rel="stylesheet"
+      href="__CSS__/skin-v2/index.css?v=20261223"&gt;
+&lt;script&gt;
+  document.documentElement.setAttribute('data-ui','v2');
+&lt;/script&gt;</code></pre>
+<p class="xs muted">77 个弹窗模板在 <code>__PUBLIC__/skin/default/style.css</code> 之后批量追加同一行；脚本只允许“插入一行”，改后 <code>git diff</code> 必须为纯新增，并逐文件人工确认无 DOM 改动。</p>
+</div>
+</div>
+<table>
+<thead><tr><th style="width:22%">事实</th><th style="width:38%">数据</th><th>对本方案的影响</th></tr></thead>
+<tbody>
+<tr><td>注入覆盖面</td><td>486/563 个模板 <code>include</code> 了 <code>Common@Public:style</code>；其余 77 个为弹窗型页面（多引用 <code>__PUBLIC__/skin/default/style.css</code>）</td><td>两处注入即可覆盖全站；不需要批量改 563 个模板</td></tr>
+<tr><td>回退通道</td><td><code>?ui=legacy</code> 时不设置 <code>data-ui</code>；<code>index.css</code> 内所有规则以 <code>[data-ui="v2"]</code> 为前缀</td><td><b>不加载即完全回到旧观感</b>，无需回滚代码；另支持 <code>document.cookie ui=legacy</code> 双通道（前端只读，不写业务 Cookie）</td></tr>
+<tr><td>换肤机制已存在</td><td><code>changeSkin()</code> 通过 <code>?skin=</code> 重载页面，<code>config.php</code> 的 <code>SKIN_DEFAULT</code> 生效</td><td>新视觉作为<b>第 5 套皮肤</b>接入，<b>不替换 default</b>，保证可回退</td></tr>
+</tbody>
+</table>
+
+<h3>3.2 设计 token（一次定义，后续动作只引用变量）</h3>
+<table>
+<thead><tr><th style="width:12%">类别</th><th style="width:26%">变量</th><th style="width:34%">建议值</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>主色</td><td><code>--c-primary</code> / <code>--c-primary-hover</code> / <code>--c-primary-weak</code></td><td><code>#1a70cc</code> / <code>#155ba6</code> / <code>#eaf2fb</code></td><td>主按钮、选中态、链接；选中行与标签底</td></tr>
+<tr><td>状态色</td><td><code>--c-success</code> / <code>--c-warning</code> / <code>--c-danger</code></td><td><code>#2e8b57</code> / <code>#c87f0a</code> / <code>#c0392b</code></td><td>提示与状态、必填与错误态</td></tr>
+<tr><td>文本</td><td><code>--c-text</code> / <code>--c-text-2</code> / <code>--c-text-3</code></td><td><code>#1f2328</code> / <code>#5b6573</code> / <code>#8a94a2</code></td><td>正文/次要/占位（<code>--c-text-3</code> 对比度 ≥ 4.5:1）</td></tr>
+<tr><td>背景</td><td><code>--c-bg</code> / <code>--c-bg-2</code> / <code>--c-bg-3</code></td><td><code>#f5f7fa</code> / <code>#ffffff</code> / <code>#eef1f5</code></td><td>页面/卡片/表头</td></tr>
+<tr><td>边框</td><td><code>--c-border</code> / <code>--c-border-strong</code></td><td><code>#e3e8ef</code> / <code>#cbd3dd</code></td><td>分割线、输入框</td></tr>
+<tr><td>字体</td><td><code>--font-sans</code></td><td><code>"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif</code></td><td>全局</td></tr>
+<tr><td>字号</td><td><code>--fs-12 / 13 / 14 / 16 / 18 / 20</code></td><td>12 / 13 / 14 / 16 / 18 / 20 px</td><td>表格 13px、正文 14px、标题 16–18px</td></tr>
+<tr><td>行高</td><td><code>--lh-tight</code> / <code>--lh-normal</code></td><td>1.35 / 1.6（表格行高走 36px 固定）</td><td>紧凑区/正文</td></tr>
+<tr><td>间距</td><td><code>--sp-1..6</code></td><td>4 / 8 / 12 / 16 / 24 / 32 px（8px 网格）</td><td>仅 V-10 阶段启用</td></tr>
+<tr><td>圆角</td><td><code>--r-1 / 2 / 3</code></td><td>2 / 4 / 6 px</td><td>输入 4、按钮 4、卡片 6</td></tr>
+<tr><td>阴影</td><td><code>--sh-1 / 2 / 3</code></td><td><code>0 1px 2px rgba(16,24,40,.06)</code> / <code>0 4px 12px rgba(16,24,40,.08)</code> / <code>0 12px 32px rgba(16,24,40,.12)</code></td><td>卡片/弹窗/下拉</td></tr>
+<tr><td>层级</td><td><code>--z-dropdown / dialog / overlay</code></td><td>1000 / 1100 / 1200</td><td>仅新组件；<b>不动</b>旧遮罩 <code>z-index:100003</code></td></tr>
+</tbody>
+</table>
+<div class="callout warn">
+<p><b>为什么主色不改：</b>本次目标是“焕新”而非“换品牌”。主色一改会牵连 5,078 处内联样式与 15+ 个不可见 CSS 中所有硬编码蓝色，回归成本不可控。字号/间距的调整也刻意后置（见 3.4）。</p>
+</div>
+
+<h3>3.3 页面与组件清单</h3>
+<table>
+<thead><tr><th style="width:13%">对象</th><th style="width:25%">现状锚点</th><th style="width:34%">做法（CSS-only 优先）</th><th style="width:10%">动作</th><th>不可碰</th></tr></thead>
+<tbody>
+<tr><td><b>页头</b></td><td><code>#header</code>、消息角标、换肤下拉、用户区</td><td>统一内边距/图标间距/分割线/角标配色；<b>不改高度</b>（被 <code>top.winHeight</code> 引用）</td><td>V-03</td><td><code>changePartname/entercart/enterApplyCar</code> 绑定</td></tr>
+<tr><td><b>侧栏树</b></td><td><code>#leftnav</code>、<code>zTree</code> 的 <code>#leftdl dt/dd</code></td><td>节点行高 32px、选中态左侧 3px 主色条、hover 浅底；只改颜色与间距</td><td>V-03</td><td>展开/收起与滚动条行为</td></tr>
+<tr><td><b>子导航</b></td><td><code>&lt;unis-sub-nav&gt;</code></td><td>标签间距与选中下划线统一</td><td>V-03</td><td>菜单层级与权限裁剪</td></tr>
+<tr><td><b>按钮</b></td><td><code>button0</code>（617）/ <code>button1</code>（574）</td><td><code>.button0</code>=次要（白底描边）、<code>.button1</code>=主要（主色实底）；补齐 hover/active/disabled/focus-visible 四态</td><td>V-04</td><td>按钮文案、宽度自适应、点击绑定</td></tr>
+<tr><td><b>表单控件</b></td><td><code>.text/.select/.textarea/checkbox/radio</code></td><td>统一高度 30px、内边距 0 8px、边框与聚焦环；<code>select</code> 箭头用 CSS 背景图；<code>appearance</code> 微调保留原生可点区</td><td>V-04</td><td><code>label for</code> 结构、<code>name</code>、必填标记语义</td></tr>
+<tr><td><b>表格/列表</b></td><td>95 张表；<code>#archTable</code>、<code>#messageTable</code>、<code>.T_content</code>、<code>table.list</code></td><td>表头 40px / 字重 600、行高 36px、斑马纹、hover 主色浅底、仅横向 1px 边框、数字列 <code>tabular-nums</code>、<code>sticky</code> 表头（不支持则降级）</td><td>V-05</td><td>列宽、列显隐、排序、拖拽、勾选、右键菜单</td></tr>
+<tr><td><b>弹窗/遮罩</b></td><td>7 档固定尺寸：480（153 处）、960（101）、720（72）、1114（14）、640（8）、1110（2）、320（1）</td><td>标题栏 44px（<b>不变</b>）、圆角 6px、阴影 <code>--sh-3</code>、按钮区右对齐；遮罩 <code>rgba(16,24,40,.45)</code> + 轻模糊</td><td>V-06</td><td>尺寸、定位、<code>z-index:100003</code>、<code>closeDialog()</code></td></tr>
+<tr><td><b>图标</b></td><td><code>__IMAGES__</code> 功能图标 + <code>iconfont</code>（33 处）</td><td><code>background-image</code>/<code>mask-image</code> 替换，保留 <code>&lt;img src&gt;</code> 与 <code>&lt;i class&gt;</code>；尺寸 16/20/24 三档、<code>currentColor</code> 着色、补 <code>alt</code></td><td>V-07</td><td>图标点击区域（需 ≥24×24）与绑定</td></tr>
+<tr><td><b>三态</b></td><td>空态由服务端生成空容器；<code>showOverlay()</code>/<code>#shade</code>；<code>promptBox('error',...)</code></td><td>空态 <code>:empty::after</code>（逐容器登记，禁全局）、加载态统一遮罩外观、错误态统一标题色与图标</td><td>V-08</td><td>请求次数、跳转、判断分支、文案与交互</td></tr>
+<tr><td><b>打印</b></td><td><code>Report_prinReport</code>、<code>Collect_printdata</code>、<code>PortCollect_printReport</code></td><td><code>@page A4 / margin 12mm</code>、隐藏页头侧栏按钮、<code>thead</code> 跨页重复、<code>tr{break-inside:avoid}</code></td><td>V-09</td><td>报表版式由锐浪控件生成的部分（不承诺）</td></tr>
+<tr><td><b>分辨率</b></td><td>写死 <code>width:1000px/960px</code> 的容器、7 档弹窗</td><td>最小支持宽度 1280；用 <code>min/max-width</code> 弹性替换；表格容器 <code>overflow-x:auto</code>；弹窗 <code>max-width:calc(100vw-32px)</code>、<code>max-height:90vh</code></td><td>V-10</td><td>列可见性、DOM 顺序、移动端适配</td></tr>
+</tbody>
+</table>
+
+<h3>3.4 “先装饰后几何”：顺序本身就是风险控制</h3>
+<div class="callout">
+<p><b>核心判断：几何类改动（间距、内边距、高度）风险显著高于装饰类改动（颜色、圆角、阴影、字体）。</b>因为 <code>resetDialogHeight</code>、<code>setScrollBar</code> 用 <code>winHeight - height</code> 计算，弹窗有 7 档固定尺寸，页头高度被 <code>top.winHeight/winWidth</code> 引用。改高度会让“列表高度算错、弹窗出现多余滚动条”，表现为“功能坏了”。</p>
+</div>
+<table>
+<thead><tr><th style="width:18%">动作</th><th style="width:30%">本档只做</th><th style="width:26%">推迟到</th><th>推迟理由</th></tr></thead>
+<tbody>
+<tr><td>V-03 页头/侧栏</td><td>颜色、边框、字号、分割线</td><td>高度与间距 → V-10</td><td>页头高度被 <code>top.winHeight</code> 引用</td></tr>
+<tr><td>V-04 按钮/表单</td><td>四态配色、边框、圆角、焦点环</td><td>输入框高度与表单纵向间距 → V-10</td><td>固定高度弹窗会因高度变化产生滚动条</td></tr>
+<tr><td>V-06 弹窗</td><td>圆角、阴影、遮罩、关闭按钮 hover</td><td>标题栏高度与按钮间距 → 需评审同步 JS 常量</td><td><code>resetDialogHeight('auto')</code> 依赖标题栏高度</td></tr>
+<tr><td>V-05 表格</td><td>表头底色、行高、斑马纹、hover、边框</td><td>列宽 → <b>永不动</b></td><td>列宽由内联样式或 JS 计算，覆盖 <code>padding</code> 会挤断列宽</td></tr>
+</tbody>
+</table>
+<p class="xs muted">配套要求：<code>!important</code> 只允许按“具体 class”点杀并登记清单，<b>禁止全局 <code>!important</code></b>；每个视觉动作的验收都包含“撤回 <code>?ui=legacy</code> 后计算样式与改前一致”。</p>
+<h3>3.5 四类高风险视觉项的落地细节</h3>
+<h4>3.5.1 表格：只能 CSS-only</h4>
+<p>表格与列表 HTML 由服务端 <code>UnisTable::createTablelist()</code> 生成（该实现不在仓库内），前端<b>不能</b>加 <code>&lt;thead&gt;</code>、不能加空态 DOM。因此：</p>
+<ul class="tight">
+<li>样式只作用于容器类：<code>#archTable</code>、<code>#messageTable</code>、<code>.T_content</code>、<code>.t_top</code>、<code>table.list</code>，逐模板枚举后登记。</li>
+<li>内容溢出用 <code>text-overflow:ellipsis</code>，<b>不新增 <code>title</code> 属性</b>（已有则复用），避免改 DOM。</li>
+<li><code>position:sticky</code> 表头必须提供降级：与 <code>mCustomScrollbar</code> 冲突时关闭 <code>sticky</code>（不改功能），验收以“覆盖后列宽拖拽仍可用”为准。</li>
+<li>数字列等宽对齐依赖 <code>font-variant-numeric: tabular-nums</code>，不改 <code>th</code> 语义与对齐规则。</li>
+</ul>
+
+<h4>3.5.2 空态：伪元素实现，但只作视觉补充</h4>
+<pre><code>#archTable:empty::after{
+  content:"暂无数据";
+  display:block;
+  padding:48px 0;
+  text-align:center;
+  color:var(--c-text-3);
+}</code></pre>
+<ul class="tight">
+<li>按容器<b>逐条登记</b>，禁止全局 <code>:empty</code>；对含空白文本节点的容器不生效，需逐容器实测。</li>
+<li>伪元素文字无法被读屏朗读 → 仅作视觉补充，<b>不承诺 a11y 完整</b>；语义空态仍由框架输出。</li>
+<li>“有数据 → 无数据”切换后 <code>:empty</code> 自动失效，不残留。</li>
+</ul>
+
+<h4>3.5.3 响应式：最小适配，不做移动端</h4>
+<table>
+<thead><tr><th style="width:22%">项</th><th>做法</th><th style="width:32%">不做</th></tr></thead>
+<tbody>
+<tr><td>支持范围</td><td>1366×768、1920×1080、浏览器缩放 100% / 125%；最小支持宽度 1280（更低给提示条，不阻断）</td><td>移动端、平板专项</td></tr>
+<tr><td>宽度</td><td>覆盖层用 <code>min-width</code>/<code>max-width</code> 弹性替换写死的 <code>width:1000px/960px</code></td><td>改模板内联宽度（列入“不碰清单”）</td></tr>
+<tr><td>表格窄屏</td><td>容器 <code>overflow-x:auto</code>，允许横向滚动</td><td><b>隐藏列</b>（属功能变化）</td></tr>
+<tr><td>弹窗窄屏</td><td><code>max-width:calc(100vw - 32px)</code>、<code>max-height:90vh</code> + 内部滚动</td><td>改弹窗尺寸档位与 JS 计算</td></tr>
+</tbody>
+</table>
+<p class="xs muted">与几何计算的共同回归：<code>winHeight/winWidth</code> 由 <code>top</code> 窗口测量，缩放变化可能导致列表高度算错 → 验收保留“列表高度 ±20px 容差”，并在 125% 缩放专项回归。</p>
+
+<h4>3.5.4 打印：CSS 承接“页眉页脚”，但不承诺控件打印</h4>
+<pre><code>@page{ size:A4; margin:12mm }
+@media print{
+  #header,#leftnav,.t_top,.pager,.button0,.button1{ display:none }
+  thead{ display:table-header-group }   /* 跨页重复表头 */
+  tr{ break-inside:avoid }
+}</code></pre>
+<ul class="tight">
+<li>三类打印页各出 3 份样本对拍：<code>Report_prinReport</code>、<code>Collect_printdata</code>、<code>PortCollect_printReport</code>。</li>
+<li><b>边界必须写明</b>：报表版式由锐浪控件生成，CSS 打印只覆盖“网页打印”，<b>不覆盖控件打印</b>；ActiveX 相关打印见 §5 选项 B。</li>
+<li>打印样式全部写在 <code>@media print</code> 内，屏幕样式不受影响；IE 与 Chrome 差异记录清单，不承诺完全一致。</li>
+</ul>
+
+<h3>3.6 现实约束（决定实施方式，不是困难清单）</h3>
+<table>
+<thead><tr><th style="width:24%">约束</th><th style="width:38%">事实</th><th>影响</th></tr></thead>
+<tbody>
+<tr><td>现有 CSS 不在仓库</td><td><code>Public/</code> 未落盘；模板引用 <code>__CSS__/style.css</code>（455 次）、<code>table.css</code>（294 次）等 15+ 个文件</td><td>无法修改原样式，只能新增覆盖层并靠选择器权重与加载顺序取胜</td></tr>
+<tr><td>覆盖层注入点只有两处</td><td>486/563 模板 <code>include</code> <code>Common@Public:style</code>；77 个弹窗页多引用 <code>__PUBLIC__/skin/default/style.css</code></td><td>两处注入覆盖全站；77 个弹窗批量改必须“纯新增一行”</td></tr>
+<tr><td>内联样式极多</td><td><code>style="..."</code> 5,078 处</td><td>覆盖层无法覆盖内联样式 → 占比高的区域列入“不碰清单”，或用 <code>!important</code> 精准点杀（列清单）</td></tr>
+<tr><td>表格 HTML 由服务端生成</td><td><code>UnisTable::createTablelist()</code> 在缺失框架内</td><td>表格视觉只能 CSS-only，空态用 <code>:empty::after</code></td></tr>
+<tr><td>JS 依赖像素尺寸</td><td><code>resetDialogHeight</code>、<code>setScrollBar</code> 用 <code>winHeight - height</code>；7 档弹窗固定尺寸</td><td>先装饰后几何；V-10 最后做；逐页回归</td></tr>
+<tr><td>换肤功能已存在</td><td><code>changeSkin()</code> + <code>SKIN_DEFAULT</code></td><td>新视觉作为第 5 套皮肤接入，不替换 default</td></tr>
+</tbody>
+</table>
+
+<h3>3.7 视觉动作清单（V-01 ~ V-11）</h3>
+<table>
+<thead><tr><th style="width:7%">编号</th><th style="width:12%">动作</th><th style="width:36%">目标</th><th style="width:7%">工作量</th><th>退出标准（要点）</th></tr></thead>
+<tbody>
+<tr><td>V-01</td><td>覆盖层与两处注入</td><td>不碰原 CSS、不批量改 563 模板即可全站覆盖</td><td class="c">M</td><td>486 页 + 77 弹窗均加载 <code>index.css</code>；<code>?ui=legacy</code> 计算样式与改前一致；diff 仅新增</td></tr>
+<tr><td>V-02</td><td>token 与全局基线</td><td>后续组件全部引用变量，避免色值散落</td><td class="c">M</td><td>色值仅 <code>tokens.css</code> 命中；正文对比度 ≥4.5:1；表格数字等宽</td></tr>
+<tr><td>V-03</td><td>页头/侧栏/子导航</td><td>把“三套观感”收敛为同一视觉语言</td><td class="c">M</td><td>两分辨率无遮挡；菜单/岗位切换/换肤/退出回归通过；<b>不改容器高度</b></td></tr>
+<tr><td>V-04</td><td>按钮与表单控件</td><td><code>button0/button1</code> 与输入控件四态一致</td><td class="c">M</td><td>抽查 30 页视觉一致；提交/重置/必填/错误提示不变；禁用态可辨识</td></tr>
+<tr><td>V-05</td><td>表格与列表（CSS-only）</td><td>95 张表统一观感，不改 DOM</td><td class="c">L</td><td>20 页表头/行高/斑马纹一致；拖拽/排序/勾选/右键/固定列可用；打印不错位</td></tr>
+<tr><td>V-06</td><td>弹窗与遮罩</td><td>7 档弹窗统一观感，尺寸与定位逻辑不变</td><td class="c">M</td><td>每档抽 5 个弹窗内容不裁切；<code>openDialog/closeDialog/setDialogReturnValue</code> 全链路回归</td></tr>
+<tr><td>V-07</td><td>图标体系统一</td><td>图片图标 + iconfont + 字符收敛为一致风格</td><td class="c">M</td><td>顶栏 8 + 侧栏 10 个图标一致；命中区 ≥24×24；有 <code>alt</code>/<code>aria-label</code>；无 404</td></tr>
+<tr><td>V-08</td><td>空/加载/错误三态</td><td>三态“看得见、分得清”，不加请求与分支</td><td class="c">M</td><td>三种场景截图可辨；空态不残留；diff 只有 CSS</td></tr>
+<tr><td>V-09</td><td>打印样式统一</td><td>版式、分页、隐藏元素统一，承接页眉页脚替代</td><td class="c">M</td><td>20 份真实报表分页正确、表头重复；屏幕样式不受影响</td></tr>
+<tr><td>V-10</td><td>最小响应式适配</td><td>1366/1920/125% 无遮挡、无非预期横向滚动</td><td class="c">L</td><td>三档分辨率 × 两档缩放 50 页无遮挡；列表/弹窗高度仍由原 JS 计算正确；列不消失</td></tr>
+<tr><td>V-11</td><td>视觉基线与签收</td><td>把“改完了”变成“可证明没改坏”</td><td class="c">L</td><td>50 页 × 2 分辨率基线入库且 CI 可跑；8 模块签收表全勾；遗留清单经 PM 确认</td></tr>
+</tbody>
+</table>
+<div class="note"><b>排序硬约束：</b>V-01 不完成，其余视觉项全部无法验证；V-10 必须最后（几何改动会推翻前面所有截图基线）；V-11 是签收门，未过不得宣称视觉交付完成。</div>
+</section>
+
+<section id="s4">
+<h2 class="sec"><span class="no">04</span>安全加固方案（前端可闭环 + 后端 7 项支撑）</h2>
+<p class="sec-desc">换肤只改“看起来”，但换肤必须动模板输出、请求封装与静态资源——这三处正是 XSS、CSRF、信息泄露的既有入口。所以安全不是“配合改样式”，而是<b>把出口与入口的默认行为改成安全默认</b>，并明确每一项在本期是“全闭环 / 部分闭环 / 未闭环”。</p>
+
+<h3>4.1 前端六类加固</h3>
+<table>
+<thead><tr><th style="width:11%">主题</th><th style="width:9%">动作</th><th style="width:44%">关键做法（含现状锚点）</th><th style="width:9%">闭环</th><th>依赖</th></tr></thead>
+<tbody>
+<tr><td><b>输出转义</b></td><td>S-01</td><td>只处理“纯文本字段”：题名、档号、分类名、部门名、用户名、附件名、消息标题；富文本/HTML 字段<b>一律不动</b>并进白名单。模板 <code>{$x}</code> → <code>{$x|htmlspecialchars}</code>；属性位用 <code>ENT_QUOTES</code>；JS 字符串位不内插，改 <code>data-*</code> + 事件委托（<code>SearchMine_getArchiveTreea.utpl:11</code> 已有正例）。全站 <code>htmlspecialchars</code> 仅 39 处 / 141,706 行，必须脚本枚举 + 清单核销。</td><td class="c"><span class="st part">部分</span></td><td>整表 HTML（154 处）由 <code>UnisTable</code> 生成 → 需 BE-S1/输出层；<code>htmlspecialchars_qwotes</code> 不可见 → 统一原生函数</td></tr>
+<tr><td><b>CSRF</b></td><td>S-04</td><td>请求层一处 <code>$.ajaxPrefilter</code> 统一注入 <code>X-CSRF-Token</code>，覆盖 811 处 <code>ajaxPostData</code> + 56 处裸 <code>$.ajax</code>；173 个 <code>&lt;form&gt;</code> 经统一 include 补隐藏域（只增一个字段）；移除 URL 中 <code>?token=</code>（约 56 处）改 header；上传组件（FormData）单独注入。令牌缺失/失配时后端复用 <code>status:99</code>，前端零新增分支。</td><td class="c"><span class="st part">部分</span></td><td>后端 BE-S2 校验必须同步；<code>Public/</code> 可写（G-FE-1）</td></tr>
+<tr><td><b>敏感信息/调试</b></td><td>S-02</td><td>删除 15 处 <code>debug:"&lt;?=APP_DEBUG?'true':'false'?&gt;"</code>、30 处 <code>console.log</code>（保留 <code>console.error</code> 且只输出错误码）；清理 <code>session('userID'/'comid'/'fondsid')</code> 明文输出（<code>Public_header.utpl:367-369</code>、<code>Option_waterMarkMain.utpl:848-850</code>）。发布检查单加三条 grep：<code>APP_DEBUG</code>、<code>console.log</code>、<code>fondsid</code>。</td><td class="c"><span class="st part">部分</span></td><td>后端关闭 <code>APP_DEBUG</code>（BE-S5）；“标识清理”依赖后端“当前上下文”接口</td></tr>
+<tr><td><b>Cookie</b></td><td>S-03</td><td>全库排查模板内 <code>document.cookie</code> 读写，业务判断不依赖 JS 可读的敏感 Cookie；移除 <code>Public_header.utpl:349</code> 一带 <code>$.base64.encode(...)</code> 的“伪加密”参数（需后端兼容，行为不变）；输出“前端 Cookie 使用清单”（名称/用途/是否敏感/期望属性）交后端设属性；登录页 <code>localStorage</code> 口令字段按 S-02 同批删除。</td><td class="c"><span class="st part">部分</span></td><td>后端 BE-S4 设 <code>HttpOnly/Secure/SameSite</code>；HTTPS 就绪</td></tr>
+<tr><td><b>响应头 / 点击劫持</b></td><td>S-05</td><td>服务端统一加 <code>X-Frame-Options: SAMEORIGIN</code> 与 <code>frame-ancestors 'self'</code>（本系统自身用 iframe 弹窗，必须保留 <code>'self'</code>）；以 <code>Content-Security-Policy-Report-Only</code> 上线基线策略（<code>default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'self'</code>），只收集不拦截；按“内联脚本/内联样式/外部域/object”出违规清单与 Top 20 页。</td><td class="c"><span class="st part">部分</span></td><td>后端/运维可配响应头与日志；严格 CSP 归 S-08</td></tr>
+<tr><td><b>上传/下载</b></td><td>S-06</td><td>大小限制数值化：把 <code>"1024MB"</code> 字符串改字节数并由服务端配置下发（<code>UPLOADFILESIZENUMBER</code>/<code>BLODSIZE</code> 已在配置中）；“后缀 + MIME + 图片尺寸”三重预检，提示语带允许格式与上限；<code>JSON.parse</code> 包 <code>try/catch</code>、绑定 <code>Error/UploadComplete/fail</code>、遮罩放 <code>always</code>、<code>stop()</code> 后清队列；下载保留 <code>window.open</code> 交互，只统一失败文案。</td><td class="c"><span class="st part">部分</span></td><td>前端校验仅体验层；安全判据在后端 BE-S7 与 TC-07/14/15</td></tr>
+<tr><td><b>依赖清理</b></td><td>S-07</td><td><code>jquery.artDialog.source.js</code>（482 处）→ 改引 min 版，验证 API 一致并保留 <code>?skin=blue</code>；删除 <code>swfobject.js</code>/<code>flexpaper_flash.js</code> 引用<b>仅在对应功能已有非 Flash 路径时</b>，否则保留并在 §5 登记；去掉 <code>Option_waterMarkMain</code> 页重复的第二套上传组件（保留实际生效那套）；静态资源加 <code>?v=</code> 指纹。</td><td class="c"><span class="st full">全</span></td><td>条件：min 版与 source 版 API 一致；无法比对则<b>不替换</b></td></tr>
+</tbody>
+</table>
+<p class="legend"><i style="background:#1d6b4f"></i>全闭环：前端独立可证明　<i style="background:#8a6d1a"></i>部分闭环：缺后端/运维/外部事实　<i style="background:#b3261e"></i>未闭环：本期不承诺（见 §4.5）</p>
+
+<h3>4.2 前端安全动作清单（S-01 ~ S-08）</h3>
+<table>
+<thead><tr><th style="width:7%">编号</th><th style="width:14%">动作</th><th style="width:36%">目标</th><th style="width:7%">工作量</th><th>退出标准（要点）</th></tr></thead>
+<tbody>
+<tr><td>S-01</td><td>输出转义热区（收窄版）</td><td>掐断最高频存储型 XSS（M-P0-16），且不改变任何正常文本显示</td><td class="c">L</td><td>题名写 <code>&quot;&gt;&lt;img src=x onerror=alert(1)&gt;</code> 在列表/树/日志三处不执行且原样显示；20 条特殊字符样本逐字一致（无双转义）</td></tr>
+<tr><td>S-02</td><td>调试信息与敏感标识下线</td><td>页面源码不再泄露调试开关、内部 ID、控制台日志（M-P0-11 前端侧）</td><td class="c">S</td><td>构建产物与源码三条 grep 零命中；全宗/岗位/消息中心回归通过；控制台无业务数据</td></tr>
+<tr><td>S-03</td><td>Cookie 与会话前端约束</td><td>前端不成为 Cookie 安全属性的破坏者，停止“base64 当加密”</td><td class="c">S</td><td>Cookie 清单经后端确认；模板内 <code>document.cookie</code> 仅剩偏好类；登录后 <code>localStorage</code> 无口令</td></tr>
+<tr><td>S-04</td><td>CSRF 前端落地</td><td>写操作携带不可预测令牌，令牌不出现在 URL/源码</td><td class="c">L</td><td>TC-06 通过；URL 与源码 <code>token=</code> 零命中；811 处调用点 100% 覆盖；无 403 误伤</td></tr>
+<tr><td>S-05</td><td>点击劫持防护 + CSP 报告模式</td><td>补“可被嵌入”缺口，同时用报告模式摸清内联脚本家底</td><td class="c">M</td><td>外部站点 iframe 嵌入被拒；系统自身弹窗 iframe 正常；报告模式收 1 周并出分类清单</td></tr>
+<tr><td>S-06</td><td>上传下载前端校验与提示</td><td>“选择文件”环节挡住非法文件，失败有明确提示，步骤与接口不变</td><td class="c">M</td><td>200MB 文件选择后立即提示（不发请求）；改后缀 <code>.php</code> 被拒；三种异常遮罩 5s 内消失</td></tr>
+<tr><td>S-07</td><td>前端依赖清理（等价替换）</td><td>去掉“不可能执行”与“重复”的依赖，减少攻击面与加载开销</td><td class="c">M</td><td>20 个抽样页弹窗正常；网络面板无 404/无重复加载；首屏请求数下降可量化</td></tr>
+<tr><td>S-08</td><td>CSP 强制与资源治理</td><td>报告模式收敛为强制，静态资源可缓存可校验</td><td class="c">M</td><td>强制 CSP 上线 1 周无功能阻断；<code>object-src 'none'</code> 生效且 §5 处置完成；依赖白名单入库</td></tr>
+</tbody>
+</table>
+<div class="callout warn">
+<p><b>S-05 与 S-08 的关键区别：</b>报告模式下 <code>object-src 'none'</code> <b>不阻断</b> ActiveX；只有在“强制”阶段才会打断插件，因此 <b>S-08 必须排在 §5 的 X-01 决策之后</b>。同理，<code>style-src 'unsafe-inline'</code> 因 5,078 处内联样式必须保留，属已知例外并登记到期时间。</p>
+</div>
+
+<h3>4.3 后端 7 项支撑（交什么、能不能独立上线、默认档是什么）</h3>
+<table>
+<thead><tr><th style="width:7%">编号</th><th style="width:15%">支撑项</th><th style="width:27%">一句话目标</th><th style="width:6%">工作量</th><th style="width:9%">前端配合</th><th style="width:11%">后端可独立上线</th><th style="width:9%">三档默认</th><th>对应</th></tr></thead>
+<tbody>
+<tr><td>BE-S1</td><td>输出转义 helper</td><td>出口有默认安全函数，模板不再直出原始数据</td><td class="c">M</td><td>必须</td><td>交付可独立，<b>生效否</b></td><td class="c">—</td><td>R2-6 / H-04、I-03、J-06</td></tr>
+<tr><td>BE-S2</td><td>CSRF 签发与校验</td><td>写操作带不可预测令牌，跨站表单失效</td><td class="c">L</td><td>强制档必须</td><td>签发 + <code>log</code> 可独立</td><td class="c">off</td><td>B-17 / R1-3 / I-02、J-06</td></tr>
+<tr><td>BE-S3</td><td>安全响应头</td><td>消掉点击劫持、MIME 嗅探、信息头泄露</td><td class="c">S</td><td>否</td><td><b>是</b></td><td class="c">生效（最小集）</td><td>R2-6 / J-06</td></tr>
+<tr><td>BE-S4</td><td>Cookie 标志</td><td>会话 Cookie 具备 <code>HttpOnly/Secure/SameSite</code></td><td class="c">S</td><td>否</td><td><b>是</b></td><td class="c">生效</td><td>B-16 / R1-3 / I-05</td></tr>
+<tr><td>BE-S5</td><td>关 debug 与错误回显</td><td>响应不含 SQL、堆栈、路径、配置</td><td class="c">S</td><td>否</td><td><b>是</b></td><td class="c">生效</td><td>B-20/B-21 / R0-4 / H-05、H-06</td></tr>
+<tr><td>BE-S6</td><td>明文凭据轮换</td><td>源码与发布包不再含可用口令</td><td class="c">M</td><td>否</td><td>部分（第三方需配合）</td><td class="c">生效</td><td>B-15 / R0-5</td></tr>
+<tr><td>BE-S7</td><td>上传下载服务端校验</td><td>文件落盘与读取都过服务端断言</td><td class="c">M</td><td>否（复用既有错误码）</td><td><b>是</b>（log→enforce）</td><td class="c">off（首轮 log）</td><td>B-11/12/13 / R0-8、R1-4、R1-7</td></tr>
+</tbody>
+</table>
+
+<h4>各项的关键事实与不可踩的坑</h4>
+<ul class="tight">
+<li><b>BE-S1 转义 helper</b>：在 <code>Application/Common/Common/function.php</code> 追加 5 个纯函数 <code>e / e_attr / e_js / e_url / e_json</code>（只新增，不改既有函数）。语义定死：<code>null → ''</code>、数字/布尔原样、数组递归、无 <code>__toString</code> 的对象抛异常。文本转义用 <code>htmlspecialchars($v, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8', false)</code>——<b><code>double_encode=false</code> 是必须的</b>，存量数据可能已带 <code>&amp;amp;</code>，否则页面显示 <code>&amp;lt;</code>；非 UTF-8 数据先 <code>mb_check_encoding</code> 只读转换再转义（不回写库）。富文本逃生口 <code>e_rich()</code> 默认空=纯文本，白名单未定稿前一律纯文本。</li>
+<li><b>BE-S2 CSRF</b>：<b>不要启用 <code>OPEN_TOKEN_ON</code></b>（<code>config.php:222</code>）——<code>autoCheckToken()</code> 在关闭时直接返回 true（<code>function.php:889-908</code>），且现令牌是 <code>md5(fondsid-comid-unis)</code> 的确定性值（<code>:76-83</code>）；<code>Public_header.utpl:104</code> 的 <code>&lt;input id="token"&gt;</code> <b>没有 <code>name</code></b>，即便开开关表单也提交不上。做法：改签发为 <code>bin2hex(random_bytes(32))</code> + 会话内环形缓冲（默认 5 个，支持多标签页），补 <code>name="__hash__"</code>；新增 <code>CsrfGuardBehavior</code> 挂 <code>app_begin</code>，仅对 <code>POST/PUT/DELETE/PATCH</code> 生效，取值顺序 <code>X-CSRF-Token</code> → <code>__hash__</code> → <code>token</code>，比较用 <code>hash_equals</code>。四类豁免必须登记“调用方 + 原因 + 复核日”：服务间回环、第三方入站（SOAP/SSO/OA/短信）、客户端、无会话的登录/验证码（按“无 session 即跳过”）。</li>
+<li><b>BE-S3 响应头</b>：全仓检索四类安全头<b>零命中</b>。最小强制集只写不触发脚本违规的指令：<code>nosniff</code>、<code>SAMEORIGIN</code>、<code>Referrer-Policy: same-origin</code>、<code>Permissions-Policy</code>、<code>CSP: frame-ancestors 'self'; base-uri 'self'; object-src 'self'</code>（<b>不写 <code>script-src/style-src</code></b>，避免 2,204 处内联事件与 45 处 <code>eval</code> 违规）、HTTPS 站点 <code>HSTS max-age=15552000</code>（半年，不带 <code>includeSubDomains/preload</code>）。新皮肤字体/图标必须带正确 MIME（<code>text/css</code>、<code>font/woff2</code>、<code>image/svg+xml</code>），否则 <code>nosniff</code> 下直接加载失败。</li>
+<li><b>BE-S4 Cookie</b>：<code>index.php:23</code> 仅用 <code>PHP_SELF</code> 判断设 <code>HttpOnly</code>，无 <code>Secure</code>/<code>SameSite</code>，且判断可被路径变形绕过。改为框架加载前统一 <code>session_set_cookie_params</code>（或 PHP &lt;7.3 用 <code>ini_set</code> 四项，<code>SameSite</code> 由 Web 层 <code>Header edit</code> 补）；<b>保留 <code>PHPSESSID</code> 名称不变</b>（改名会使所有在线会话失效）；登录成功 <code>session_regenerate_id(true)</code>。</li>
+<li><b>BE-S5 debug/回显</b>：<code>index.php:18</code> <code>APP_DEBUG=true</code>、<code>config.php:60/62</code> <code>REST_DEBUG/APP_DEBUG=true</code>；下载 404 把服务端路径回显（<code>ExportController.class.php:420</code>）、上传失败把异常原文塞 <code>subMessage</code>（<code>OfflineCollectionController.class.php:427</code>）、Java 回显 SQL（<code>DbController.java:89-95</code> 等）。规则要逐条比对：<b>异常派生文案</b>（SQL/路径/堆栈/类名）→ 通用文案；<b>显式业务提示</b>（如“请上传扩展名为 xml 的文件”）→ 原样保留。<code>traceId</code> 只进响应头 <code>X-Trace-Id</code> 与日志，<b>不加响应体字段</b>。</li>
+<li><b>BE-S6 凭据</b>：<code>config.php:32-38</code> <code>root/123456</code>、<code>:66-79</code> SOAP <code>wwwwww/abcdefg</code>、<code>application.yml:8</code> Redis <code>unisAdmin123</code>、<code>:67-68</code> <code>root/ziguangruanjian</code>、<code>SmsController.java:413-415</code> 硬编码 <code>appKey/appSecret</code> 且 <code>nonce="123456"</code>、<code>function.php:656-667</code> <code>BACKUP_MYSQL_PWD</code> 残留。台账 9 类（DB/Redis/短信/邮箱/FTP/SOAP/PageOffice/SSO/ES）。<b>关键取舍</b>：系统有“建门类/建表/改字段”能力（<code>createtable.xml</code>、<code>SetColumnModel::doAlter</code>），一刀切只给 DML 会直接打断功能 → 必须与 DBA 定“运行账号（DML）+ 迁移账号（DDL）”双账号，否则属功能变更。</li>
+<li><b>BE-S7 上传下载</b>：PHP 上传 <code>OfflineCollectionController.class.php:402-430</code> 有扩展名白名单但 <code>mkdir(...,0777)</code>、文件名含 <code>urlsafe_b64encode(userid)</code>、无服务端大小与 MIME 校验；<code>WorkFlowController.class.php:2091-2112</code> <code>extractTo</code> 无条目校验；下载 <code>ExportController.class.php:412-443</code> <code>basename()</code> 直进 <code>content-disposition</code>（CR/LF 注入面）；Java <code>DocController.java:171-211</code> 可穿越写。做法：统一 <code>validate_upload($file,$profile)</code>（大小/扩展名沿用各接口白名单/MIME <code>finfo_file</code>/文件名清洗）、目录 <code>0777→0755</code>、zip 逐条 <code>realpath</code> 前缀断言、下载 <code>realpath</code> 必须在根下 + 归属校验 + HMAC token（<b>下载链接由后端生成，前端无需改动</b>）。</li>
+</ul>
+
+<h3 id="s4-4">4.4 三档上线与契约影响</h3>
+<div class="gate">
+<div class="g"><h4><code>off</code> · 默认档</h4><p>代码在包里，逻辑不执行，行为与今天一致。</p><p class="xs muted">随换肤版本一起发版，不改变任何行为。</p><span class="st idle">BE-S2 / BE-S7 默认</span></div>
+<div class="g"><h4><code>log</code> · 观测档</h4><p>执行校验但只记日志，不拒绝、不改响应。</p><p class="xs muted">用 1 个或 5 个业务日收集“本会被拒”的误杀清单。</p><span class="st part">收清单阶段</span></div>
+<div class="g"><h4><code>enforce</code> · 强制档</h4><p>校验失败即拒绝，可一键回退 <code>log</code>。</p><p class="xs muted">误杀清单清零后切换，需过门 3。</p><span class="st full">门 3 之后</span></div>
+</div>
+<div class="callout">
+<p><b>纪律：</b>任何一项在 <code>enforce</code> 前，必须有一份“本会被拒”的清单和处置结论（补白名单 / 改前端 / 确认误杀），<b>不接受“直接开”</b>。拒绝响应复用既有形状（AJAX <code>{status:99, info:'非法请求'}</code>，页面沿用 <code>RefererCheckBehavior</code> 的 3 秒跳转），前端已有错误处理可直接兜住。</p>
+</div>
+<table>
+<thead><tr><th style="width:22%">项</th><th style="width:12%">请求字段</th><th style="width:14%">响应体</th><th style="width:16%">状态码</th><th style="width:10%">前端必改</th><th>外部方必改</th></tr></thead>
+<tbody>
+<tr><td>BE-S1 转义 helper</td><td>无</td><td>无</td><td>无</td><td><b>是</b>（模板接入才生效）</td><td>否</td></tr>
+<tr><td>BE-S2 CSRF</td><td>新增可选头 <code>X-CSRF-Token</code>、表单域 <code>__hash__</code></td><td>无新增字段（失败复用 <code>status:99</code>）</td><td>新增拒绝分支（403 或既有 <code>status:99</code>）</td><td><b>是</b>（强制档）</td><td>否（第三方走豁免清单）</td></tr>
+<tr><td>BE-S3 响应头</td><td>无</td><td>无</td><td>无</td><td>否（静态资源 MIME 需自查）</td><td>否</td></tr>
+<tr><td>BE-S4 Cookie</td><td>无</td><td>无</td><td>无</td><td>否（需确认无 JS 读会话 Cookie）</td><td>否（SSO 需确认）</td></tr>
+<tr><td>BE-S5 debug/回显</td><td>无</td><td>字段不变，仅异常文案变通用</td><td>无</td><td>否（错误页样式随换肤）</td><td>否</td></tr>
+<tr><td>BE-S6 凭据轮换</td><td>无</td><td>无</td><td>无</td><td>否</td><td><b>是</b>（SOAP token 需对接方换值）</td></tr>
+<tr><td>BE-S7 上传下载</td><td>无（沿用 <code>path</code> 与既有参数）</td><td>无（复用既有错误码）</td><td>无</td><td>否（下载链接后端生成）</td><td>否</td></tr>
+</tbody>
+</table>
+
+<h3>4.5 闭环状态总表（本期可达成口径）</h3>
+<table>
+<thead><tr><th style="width:16%">安全域</th><th style="width:8%">前端</th><th style="width:8%">后端</th><th style="width:10%">状态</th><th>闭环条件 / 依赖 / 阻断规则</th></tr></thead>
+<tbody>
+<tr><td>依赖清理</td><td>S-07</td><td>—</td><td class="c"><span class="st full">全闭环</span></td><td>条件：min 版 API 与 source 版一致；不一致则<b>不替换</b>（宁可不优化）</td></tr>
+<tr><td>CSRF 令牌携带（A 档）</td><td>S-04</td><td>BE-S2 签发</td><td class="c"><span class="st full">全闭环</span></td><td>811 处调用点 100% 覆盖、令牌随机且不出现在 URL/源码</td></tr>
+<tr><td>输出转义</td><td>S-01</td><td>BE-S1</td><td class="c"><span class="st part">部分</span></td><td>热区可闭环；154 处整表 HTML 由 <code>UnisTable</code> 生成，需后端输出层；未接入前按“部分闭环”报告</td></tr>
+<tr><td>CSRF 跨站被拒（B 档）</td><td>S-04</td><td>BE-S2 <code>enforce</code></td><td class="c"><span class="st part">部分</span></td><td>需前后端同批上线；<b>B 档未完成即判发布不通过</b>（Hard Gate 8）</td></tr>
+<tr><td>敏感信息 / 调试</td><td>S-02</td><td>BE-S5</td><td class="c"><span class="st part">部分</span></td><td>前端可闭环项（调试/日志/口令）必须 100%；<code>fondsid</code> 类需后端“当前上下文”接口；错误回显在后端</td></tr>
+<tr><td>Cookie 属性</td><td>S-03</td><td>BE-S4</td><td class="c"><span class="st part">部分</span></td><td>依赖全站 HTTPS、跨站 POST 入口清单（决定 <code>SameSite</code> 取值）、确认无 JS 读会话 Cookie</td></tr>
+<tr><td>响应头 / 点击劫持</td><td>S-05</td><td>BE-S3</td><td class="c"><span class="st part">部分</span></td><td>静态资源头需运维在 Web 层加；Java 需先确认实际启动类（R0-7）；外部 OA 是否 iframe 嵌入待确认</td></tr>
+<tr><td>上传</td><td>S-06</td><td>BE-S7</td><td class="c"><span class="st part">部分</span></td><td>前端校验仅体验层；安全以 <code>log→enforce</code> 与 TC-14 结论为准</td></tr>
+<tr><td>下载 / 预览</td><td>S-06</td><td>BE-S7</td><td class="c"><span class="st part">部分</span></td><td>HMAC token 由后端生成；旧 token 兼容期后下线；越权以 TC-07 为准；水印缺失即失败</td></tr>
+<tr><td>CSP 强制</td><td>S-08</td><td>BE-S3 严格集</td><td class="c"><span class="st none">未闭环</span></td><td>待 S-05 违规数据 + §5 ActiveX 处置完成；本期只承诺报告模式与路线图</td></tr>
+</tbody>
+</table>
+<p class="legend">口径：本期可达成 <b>全闭环 2 项 / 部分闭环 7 项 / 未闭环 1 项</b>。验收报告每一项都要写“闭环状态：全闭环 / 部分闭环（缺后端 X）/ 未闭环”，<b>不允许用“前端已经加校验了”替代“服务端已拒绝”</b>。</p>
+
+<h3>4.6 建议顺序与一句话判断</h3>
+<p><b>顺序：</b>BE-S5 → BE-S4 → BE-S3（最小集）→ BE-S6（台账 + 低风险项）→ BE-S7（<code>log</code>）→ BE-S1（交付 + 前端接入）→ BE-S2（签发 + <code>log</code>）→ BE-S7/BE-S2 转 <code>enforce</code> → BE-S3 严格 CSP 与 BE-S6 全外置随换肤二期。</p>
+<div class="callout ok">
+<p><b>一句话：</b>S3/S4/S5 可以在换肤当周、<b>零前端改动</b>地全部生效；S7 也能零前端改动独立上线，但必须先跑 <code>log</code> 档；S6 必须 DBA 与外部对接方参与；<b>S1/S2 的“生效”必须前端配合</b>，否则只能停在交付/观测阶段。</p>
+</div>
+</section>
+
+<section id="s5">
+<h2 class="sec"><span class="no">05</span>ActiveX / OCX 兼容处置（单列，不强行移除）</h2>
+<p class="sec-desc">这一类既不是纯视觉问题，也不是“加个样式就能修”的问题。本方案的态度是：<b>不强行移除、不改功能流程</b>，把风险显性化，并给出三档可选择的处置路径；唯一必须单独处理的是“页面加载即写注册表”这一安全项。</p>
+
+<h3>5.1 需要业务方知情的三件事</h3>
+<table>
+<thead><tr><th style="width:24%">事实</th><th>具体内容</th></tr></thead>
+<tbody>
+<tr><td><b>涉及四类功能</b></td><td>① 附件预览（金格 / Adobe / WMP）；② 打印页眉页脚（<code>WScript.Shell</code> 写注册表）；③ 年报在线编辑（WebOffice）；④ 报表打印（锐浪）</td></tr>
+<tr><td><b>新浏览器下“静默失败”</b></td><td>在 Chrome / Edge 下这些控件<b>根本不加载</b>，页面表现为“点了没反应”，用户会认为系统故障——这是比“功能不可用”更坏的体验</td></tr>
+<tr><td><b>一个必须单独处理的安全项</b></td><td><code>pagesetup_null()</code> 会在页面加载时<b>无条件</b>写 HKCU 注册表（M-P0-18）。这是安全项而非视觉项，因此该函数<b>必须单独删除并改用 CSS <code>@page</code></b>，其余控件保持原状</td></tr>
+</tbody>
+</table>
+
+<h3>5.2 三档处置选项（三选一或组合，均不改功能流程）</h3>
+<table>
+<thead><tr><th style="width:13%">选项</th><th style="width:30%">做法</th><th style="width:14%">改动面</th><th style="width:14%">优点</th><th style="width:17%">代价 / 风险</th><th>适用条件</th></tr></thead>
+<tbody>
+<tr><td><b>A 提示型</b><br><span class="xs muted">最小</span></td><td>在相关页面顶部加一条<b>非阻断</b>提示条：“当前浏览器不支持内嵌预览/编辑，建议使用 IE 或下载文件后查看”；不新增按钮、不新增跳转</td><td>每个相关模板 +1 行提示 DOM（视觉层，不改流程）</td><td>改动最小、可立即上线、用户不再误判故障</td><td>功能仍未解决，只是“说清楚”</td><td>短期止血，或 IE 仍是主用终端</td></tr>
+<tr><td><b>B 部署型</b><br><span class="xs muted">不改前端逻辑</span></td><td>运维统一分发插件安装包（cab/msi）与 IE 配置（受信任站点、ActiveX 允许策略）；前端<b>同时删除 <code>pagesetup_null()</code> 的注册表写入</b>，改用 CSS <code>@page</code> 实现同等打印效果</td><td>前端仅删 1 个函数 + 加打印样式；IT 侧做分发</td><td>前端零风险，功能完全保留</td><td>依赖 IT 管控能力；非 IE 终端仍不可用</td><td>内网终端可集中管控、甲方不改浏览器要求</td></tr>
+<tr><td><b>C 旁路型</b><br><span class="xs muted">需产品确认</span></td><td>在提示条上增加“下载后查看”文字链接（复用现有下载接口，不新增接口），原“内嵌预览”入口与流程完全不变</td><td>每个相关模板 +1 个链接</td><td>用户有可用出路，投诉显著下降</td><td>属“新增入口”，严格说<b>超出“不改功能”</b>，需产品/项目经理书面确认</td><td>终端无法统一管控、且用户投诉压力大</td></tr>
+</tbody>
+</table>
+
+<h3>5.3 推荐组合：A + B</h3>
+<div class="callout ok">
+<p><b>推荐 A + B：</b>提示条（让用户知道“不是系统坏了”）+ 统一部署（保留 IE 下完整能力）+ 删除注册表写入（消掉 P0 安全项，用 <code>@page</code> 承接页眉页脚）。<b>C 作为“若投诉持续”的后备选项</b>，单独走变更确认，不并入本次发布。</p>
+</div>
+<div class="two">
+<div>
+<h4>实施要点（前端侧）</h4>
+<ul class="tight">
+<li>删除 <code>ErecordManage_browseFiles.utpl:175-190</code> 的 <code>pagesetup_null()</code> 定义与 <code>:187</code> 调用、<code>:180</code> 的 <code>new ActiveXObject</code>。</li>
+<li>在 <code>Public_style.utpl</code> 增加一次能力探测（<code>!!window.ActiveXObject</code>），结果挂 <code>window.__legacyIE</code>，各页统一判断，避免每页各写一套。</li>
+<li>提示条复用 <code>Public_FileNotFount.utpl</code> 的提示样式，文案必须写清“<b>功能未变，仅浏览器限制</b>”。</li>
+<li>打印页眉页脚改由 <code>@page{margin:12mm}</code> + <code>@media print{thead{display:table-header-group}}</code> 承接（V-09）。</li>
+</ul>
+</div>
+<div>
+<h4>验收与风险</h4>
+<ul class="tight">
+<li>四类功能在 IE 下行为与改前一致（打印页眉页脚改 CSS 实现，需 <b>10 份打印对拍</b>）。</li>
+<li>Chrome 下出现明确提示而非静默失败。</li>
+<li><code>new ActiveXObject("WScript.Shell")</code> 与 <code>RegWrite</code> 全库零命中。</li>
+<li>风险清单进入项目风险台账并抄送业务方。</li>
+<li>风险：业务方误以为“焕新后功能变少”；删注册表后打印行为变化 → 用 <code>@page</code> 对拍并保留回退开关；C 若未走变更被执行，会被认定为功能变更。</li>
+</ul>
+</div>
+</div>
+<div class="note"><b>与 CSP 的耦合：</b>BE-S3 最小集里的 <code>object-src 'self'</code> 在 IE 下被忽略、在 Chrome 下本就不支持 OCX；只有 S-08 的强制 <code>object-src 'none'</code> 才会真正打断插件。<b>S-08 必须在 X-01 决策之后</b>，且强制前要确认“IE 专用功能是否保留”这一业务结论。</div>
+</section>
+
+<section id="s6">
+<h2 class="sec"><span class="no">06</span>路线图：三段节奏、关键路径与门禁</h2>
+<p class="sec-desc">排期只按“可交付结果”组织，不按日历填满。三条硬约束决定顺序：<b>样式上线前头与 Cookie 就绪、模板改动前 helper 就绪、请求层改动前 token 契约就绪</b>。</p>
+
+<h3>6.1 三段 × 四条工作流</h3>
+<table class="matrix3">
+<thead><tr><th style="width:13%">工作流</th><th style="width:29%">0–2 周：地基 + 止血</th><th style="width:29%">一个迭代：组件统一 + 机制化</th><th>两个迭代：收口 + 证明</th></tr></thead>
+<tbody>
+<tr><td class="lane"><b>视觉焕新</b></td>
+<td class="p1c"><span class="tag b">V-01</span> 覆盖层与两处注入<br><span class="tag b">V-02</span> token 与全局基线<br><span class="tag b">V-03</span> 页头/侧栏/子导航<br><span class="tag b">V-04</span> 按钮与表单控件</td>
+<td class="p2c"><span class="tag b">V-05</span> 表格与列表（CSS-only）<br><span class="tag b">V-06</span> 弹窗与遮罩<br><span class="tag b">V-07</span> 图标体系<br><span class="tag b">V-08</span> 空/加载/错误三态</td>
+<td class="p3c"><span class="tag b">V-09</span> 打印样式<br><span class="tag b">V-10</span> 最小响应式<br><span class="tag b">V-11</span> 基线签收</td></tr>
+<tr><td class="lane"><b>前端安全</b></td>
+<td class="p1c"><span class="tag wait">S-01</span> 转义热区（启动，跨期）<br><span class="tag ok">S-02</span> 调试与敏感标识下线<br><span class="tag ok">S-03</span> Cookie 前端约束</td>
+<td class="p2c"><span class="tag wait">S-04</span> CSRF 前端落地<br><span class="tag wait">S-05</span> 点击劫持 + CSP 报告<br><span class="tag ok">S-06</span> 上传下载校验与提示<br><span class="tag ok">S-07</span> 依赖清理</td>
+<td class="p3c"><span class="tag no">S-08</span> CSP 强制（需 X-01 决策）</td></tr>
+<tr><td class="lane"><b>后端支撑</b></td>
+<td class="p1c"><span class="tag ok">BE-S5</span> 关 debug/回显<br><span class="tag ok">BE-S4</span> Cookie 标志<br><span class="tag ok">BE-S3</span> 最小 CSP + 其余头<br><span class="tag">BE-S6</span> 台账 + Redis/短信/邮件<br><span class="tag wait">BE-S7</span> 上传下载 <code>log</code></td>
+<td class="p2c"><span class="tag">BE-S1</span> helper 交付 + Top 20 接入<br><span class="tag">BE-S2</span> 签发 + <code>log</code><br><span class="tag ok">BE-S7</span> 转 <code>enforce</code><br><span class="tag">BE-S6</span> DB 轮换 + 双账号</td>
+<td class="p3c"><span class="tag no">BE-S2</span> 转 <code>enforce</code><br><span class="tag no">BE-S3</span> 严格 CSP<br><span class="tag">BE-S6</span> 全外置 + SOAP 双令牌<br><span class="tag ok">BE-S7</span> 旧 token 下线</td></tr>
+<tr><td class="lane"><b>验收与门禁</b></td>
+<td class="p1c">V-01 基线稳定性（3 次 &lt;0.1%）<br>V-02 页面清单与分层抽样<br>V-03 阈值标定<br>BR-01 浏览器矩阵定义</td>
+<td class="p2c">V-04 结构断言 · V-05 视觉验收会<br>F-01 40 条冒烟 · F-02 HAR<br>F-03 落库对账 · F-04/F-05<br>SEC-01~06 · BR-02/BR-03</td>
+<td class="p3c">AC-01 视觉判定 · AC-02 功能判定<br>AC-03 安全与发布准入<br>回滚演练 · 上线后 48h 观察</td></tr>
+</tbody>
+</table>
+<p class="legend"><span class="tag ok">前端可独立闭环</span> <span class="tag wait">需观测/清单先行</span> <span class="tag no">需门 3 或外部决策</span> <span class="tag b">视觉项</span></p>
+
+<h3>6.2 关键路径</h3>
+<ol>
+<li><b>视觉主链：</b>V-01 → V-02 →（V-03 / V-04）→（V-05 / V-06 / V-07 / V-08）→ V-09 → V-10 → V-11。<b>V-01 不完成，其余视觉项全部无法验证</b>；V-10 必须最后，因为它涉及几何。</li>
+<li><b>前端安全链：</b>S-01（需 BE-S1 + 白名单）→ S-04（需 BE-S2 签发）→ S-05 报告 → S-08 强制（需 X-01 决策）。S-02 / S-03 / S-06 / S-07 相互独立，可并行。</li>
+<li><b>后端上线链：</b>BE-S5 → BE-S4 → BE-S3（最小集）→ <b>换肤版本上线（门 1）</b>；BE-S1 → 模板 Top 20 接入 → 探针验证（门 2）；BE-S2 签发 → 前端注入 → <code>log</code> → <code>enforce</code>（门 3）。</li>
+<li><b>兼容链：</b>X-01 决策（A/B/C）→ 提示条与部署 → 删注册表写入 → 才允许 S-08 / BE-S3 严格 CSP。</li>
+</ol>
+<div class="callout warn">
+<p><b>四条硬约束：</b>① V-01 不完成，其余视觉项全部无法验证；② V-10 必须最后（几何改动会推翻前面所有截图基线）；③ S-08 必须在 X-01 决策之后；④ <b>S-04 必须与 BE-S2 同步上线</b>——前端单方面改会 403。</p>
+</div>
+
+<h3>6.3 三道门（不过门不得进入下一档）</h3>
+<div class="gate">
+<div class="g">
+<h4>门 1 · 换肤上线前</h4>
+<p>BE-S5 + BE-S4 + BE-S3 最小集全部通过 <code>curl -I</code> 与异常响应断言；V-01 完成且 <code>?ui=legacy</code> 回退验证通过。</p>
+<p class="xs muted">阻塞：换肤版本不得上线。</p>
+<span class="st idle">零前端改动可达成</span>
+</div>
+<div class="g">
+<h4>门 2 · 模板改造前</h4>
+<p>BE-S1 单测全绿 + 3 条真实样本对拍通过；BE-S2 <code>log</code> 档缺失率收敛到 &lt;0.5%，清单里没有“正常业务动作”。</p>
+<p class="xs muted">阻塞：前端 Top 20 转义接入与请求层注入不开始。</p>
+<span class="st part">需前后端同批</span>
+</div>
+<div class="g">
+<h4>门 3 · 强制前</h4>
+<p>BE-S2 <code>enforce</code> 后 403 率 &lt;0.1%；BE-S7 <code>enforce</code> 误杀为零；<code>gitleaks</code> 全仓零命中；TC-06 / TC-07 / TC-14 / TC-15 全部通过。</p>
+<p class="xs muted">阻塞：任何能力不得转 <code>enforce</code>。</p>
+<span class="st none">未过门 = 不宣称闭环</span>
+</div>
+</div>
+<div class="note"><b>不允许的推进方式：</b>“先强制再看误杀”“边跑边补白名单”“用测试环境通过代替生产观测”。凡会拒绝请求的能力，必须先有“本会被拒”的清单和处置结论。</div>
+</section>
+
+<section id="s7">
+<h2 class="sec"><span class="no">07</span>工作量与角色</h2>
+<p class="sec-desc">工作量用 T 恤码表达（S / M / L，无 XL），只用于比较相对投入与拆分粒度，不是日历承诺。</p>
+
+<h3>7.1 动作数量与工作量分布</h3>
+<table>
+<thead><tr><th style="width:18%">类别</th><th style="width:24%">编号</th><th class="num" style="width:9%">数量</th><th class="c" style="width:8%">S</th><th class="c" style="width:8%">M</th><th class="c" style="width:8%">L</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>视觉焕新</td><td>V-01 ~ V-11</td><td class="num">11</td><td class="c">0</td><td class="c">8</td><td class="c">3</td><td>3 个 L 分别是表格、响应式、基线签收（跨页回归重）</td></tr>
+<tr><td>前端安全</td><td>S-01 ~ S-08</td><td class="num">8</td><td class="c">2</td><td class="c">4</td><td class="c">2</td><td>L 为转义热区与 CSRF 注入（跨模板批量）</td></tr>
+<tr><td>ActiveX 兼容</td><td>X-01</td><td class="num">1</td><td class="c">0</td><td class="c">1</td><td class="c">0</td><td>决策与前端提示，部署由运维承担</td></tr>
+<tr><td>后端支撑</td><td>BE-S1 ~ BE-S7</td><td class="num">7</td><td class="c">3</td><td class="c">3</td><td class="c">1</td><td>L 为 CSRF（签发 + 观测 + 全量强制）</td></tr>
+<tr><td>验收与回归</td><td>V / F / SEC / BR / AC</td><td class="num">22</td><td class="c">10</td><td class="c">10</td><td class="c">2</td><td>L 为 40 条冒烟与 XSS 三型回归</td></tr>
+<tr style="background:#eef5fc"><td><b>合计</b></td><td>—</td><td class="num"><b>49</b></td><td class="c"><b>15</b></td><td class="c"><b>26</b></td><td class="c"><b>8</b></td><td>无 XL；可在两迭代内分批交付，前提是基线环境先可用</td></tr>
+</tbody>
+</table>
+<p class="xs muted">口径提示：前端输入文档原汇总表写“18 个动作 / S4 M9 L6”，但其逐项枚举为一迭代段 8 项（V-05~V-08、S-04~S-07）；本方案按<b>编号</b>统计（视觉 11 + 前端安全 8 + X-01 1 = 20），并按逐项标注汇总 T 恤码。后端与验收动作按各自文档逐项标注统计。</p>
+
+<h3>7.2 角色分工（主责 / 协作）</h3>
+<table>
+<thead><tr><th style="width:12%">角色</th><th style="width:40%">主责</th><th>协作与关键交付</th></tr></thead>
+<tbody>
+<tr><td><span class="role">前端开发</span></td><td>V-01~V-11（11）、S-01~S-08（8）、X-01 前端部分</td><td>交付 skin-v2 样式包、转义白名单、Cookie 使用清单、页面清单与稳定选择器；与后端联调 CSRF 注入</td></tr>
+<tr><td><span class="role">后端开发</span></td><td>BE-S1~BE-S7（7）</td><td>转义函数用法对照表、CSRF 契约、响应头与 Web 配置片段、上传 profile 表、下载 token 规范、<code>traceId</code> 规范</td></tr>
+<tr><td><span class="role">测试工程师</span></td><td>V-01~V-05、F-01~F-05、SEC-01~SEC-06、BR-01~BR-03、AC-01~AC-03（22）</td><td>基线环境与阈值、冒烟/HAR/对账、安全回归结论、发布准入判定</td></tr>
+<tr><td><span class="role">运维</span></td><td>—</td><td>静态资源发布与 MIME/缓存、Web 层响应头与 <code>SameSite</code> 补充、上传目录权限与临时目录、配置中心与插件分发、回退演练</td></tr>
+<tr><td><span class="role">DBA</span></td><td>BE-S6 账号与授权（共同主责）</td><td>运行账号 + 迁移账号（DDL）双账号；BE-S7 归属字段确认；F-03 对账 SQL 模板与复核</td></tr>
+<tr><td><span class="role">架构师</span></td><td>—</td><td>转义白名单（列级）、CSP 策略评审、ActiveX“是否维持 IE 专用功能”结论、外部嵌入方式确认</td></tr>
+<tr><td><span class="role">接口开发</span></td><td>豁免清单与对接文档</td><td>跨站 POST 入口清单（SSO/OA/离线客户端/移动端）、SOAP token 对接、HAR 差异解释</td></tr>
+<tr><td><span class="role">项目经理</span></td><td>决策组织与门禁</td><td>ActiveX A/B/C 拍板、停机与凭据轮换窗口、阶段门与发布签字、风险台账抄送业务方</td></tr>
+</tbody>
+</table>
+
+<h3>7.3 前置物料与降级路径（不满足则动作降级，不硬做）</h3>
+<table>
+<thead><tr><th style="width:16%">前提</th><th style="width:42%">影响</th><th>不满足时怎么办</th></tr></thead>
+<tbody>
+<tr><td><b>G-FE-1</b> <code>Public/</code> 静态资源可取得可改</td><td>S-04 集中注入、S-07 依赖清理、S-06 遮罩兜底、V-01 注入点落地</td><td>降级为“逐模板补丁”，成本 ×2–3 且易漏；CSRF 只能页内注入，覆盖率下降，<b>不硬推 <code>enforce</code></b>，登记为 Gate 0 风险</td></tr>
+<tr><td><b>G-FE-2</b> <code>UnisFramework</code> 与本地可启动</td><td>S-01 转义验证、整表 HTML 出口、所有“改完能否跑”的判断</td><td>只做“模板文本级补丁 + 静态扫描”，转义改动带风险上线（可能双重转义）；<b>不建议</b>执行</td></tr>
+<tr><td>可部署到测试环境且能回滚</td><td>全部视觉与前端安全动作</td><td>只能走查、无法验证 → 不执行；基线稳定性无法证明</td></tr>
+<tr><td>工作副本 + 分支策略（禁止改基线）</td><td>全部</td><td>停止；只读基线被误改会让证据链失效</td></tr>
+<tr><td>全站 HTTPS</td><td>BE-S4 <code>Secure</code>、HSTS、Cookie 属性验证</td><td><code>Secure</code> 按环境判定（生产强制），测试环境 http 下不强制</td></tr>
+</tbody>
+</table>
+
+<h3>7.4 交付物</h3>
+<div class="two">
+<div>
+<h4>视觉与前端</h4>
+<ul class="tight">
+<li>skin-v2 样式包（tokens/base/components/pages/print + 引入说明）</li>
+<li>设计 token 冻结表（色值/字号/间距/圆角/阴影）</li>
+<li>组件视觉规范（按钮/表单/表格/弹窗/三态/图标 6 类含状态截图）</li>
+<li>转义白名单（允许 HTML 的字段清单 + 清洗规则）</li>
+<li>Cookie 使用清单（名称/用途/是否敏感/期望属性）</li>
+<li>CSP 违规分类清单（四类 + Top 20 页）</li>
+<li>ActiveX 处置决策单（A/B/C + 业务方确认记录）</li>
+<li>截图基线 + 8 模块签收表</li>
+<li>遗留问题清单（内联样式、控件打印、<code>style-src</code> 例外）</li>
+</ul>
+</div>
+<div>
+<h4>后端与交接</h4>
+<ul class="tight">
+<li>转义函数用法对照表（文本/属性/JS/JSON/富文本）</li>
+<li>CSRF 契约：头名、表单域名、失败形状、豁免清单格式、log 指标</li>
+<li>响应头清单 + Web 服务器配置片段</li>
+<li>跨站 POST 入口清单（SSO/OA/离线客户端/移动端）</li>
+<li>凭据台账（9 类，含到期复核日）</li>
+<li>上传 profile 表（每个入口的扩展名/大小/MIME）</li>
+<li>下载 token 规范（HMAC 输入、有效期、兼容期）</li>
+<li><code>traceId</code> 规范（响应头名、日志字段）</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="s8">
+<h2 class="sec"><span class="no">08</span>验收与回归：怎么证明“没改坏”</h2>
+<p class="sec-desc">验收不是“点一遍看起来正常”，而是三件事同时成立：<b>结构没变（DOM/字段/URL）、交互没变（冒烟 + HAR + 落库对账）、安全没变差（SEC 回归）</b>。视觉差异只是其中一项，且必须可量化。</p>
+
+<h3>8.1 变更面五关（每个 PR 都要过）</h3>
+<table>
+<thead><tr><th style="width:16%">关卡</th><th style="width:52%">做法</th><th>失败处理</th></tr></thead>
+<tbody>
+<tr><td>1. 变更面审查</td><td>每个 PR 只允许“新增 CSS / 新增 <code>&lt;link&gt;</code> / 新增隐藏域 / 新增 <code>data-*</code>”；禁止删除节点、改 <code>id/name</code>、改事件</td><td>打回重做</td></tr>
+<tr><td>2. DOM 快照比对</td><td>改前/改后用同一脚本抓关键页 <code>outerHTML</code>（去掉样式相关属性）做 diff，必须为空</td><td>定位到具体节点修正</td></tr>
+<tr><td>3. 交互回归清单</td><td>每页固定 8 项：进入、查询、翻页、勾选、打开弹窗、保存、取消、导出（按页裁剪）</td><td>任一项失败即回滚该项</td></tr>
+<tr><td>4. 视觉基线</td><td>1080p / 768p 两套截图基线（关键 50 页），改后逐页 diff 并人工签收</td><td>差异超阈值需说明理由</td></tr>
+<tr><td>5. 灰度与回退</td><td><code>?ui=legacy</code> 与按部门灰度；安全项按接口维度开关</td><td>5 分钟内可回退</td></tr>
+</tbody>
+</table>
+
+<h3>8.2 视觉 diff：阈值、稳定性与结构断言</h3>
+<table>
+<thead><tr><th style="width:22%">项</th><th>规则</th></tr></thead>
+<tbody>
+<tr><td><b>基线稳定性（前置）</b></td><td>同一页面在同环境连续采集 <b>3 次</b>，像素差异 <b>&lt;0.1%</b> 才算环境稳定；不达标不得进入后续视觉验收</td></tr>
+<tr><td><b>环境锁定</b></td><td>Chrome / Edge 各锁一个小版本号；视口 1920×1080 与 1366×768；DPR=1；缩放 100%；系统字体、时区、语言固定；夹具 <code>fixtures/v{n}</code>（双单位/双全宗/特殊字符/长标题/空列表各一页）</td></tr>
+<tr><td><b>采集方式</b></td><td>Playwright + <code>pixelmatch</code>；禁用动画（<code>prefers-reduced-motion</code> + 注入 <code>*{animation:none!important;transition:none!important}</code>）；等 <code>networkidle</code> 与 <code>document.fonts.ready</code>；掩膜验证码/时间/随机排序/图表动画/水印</td></tr>
+<tr><td><b>阈值</b></td><td>&lt;0.5% 自动通过；0.5%–2% 人工复核（须给出“差异是否在 AD 清单内”的结论）；&gt;2% 失败。<b>阈值调整需测试负责人签字并记录理由</b></td></tr>
+<tr><td><b>双轨判定</b></td><td><b>结构轨优先</b>：关键元素存在性 + 边界框位置偏差 ≤4px + 文本内容一致；<b>像素轨辅助</b>：差异比例</td></tr>
+<tr><td><b>抽样规模</b></td><td>P0 核心 20 页 × 8 状态（空/单条/多条/超长文本/特殊字符/无权限/加载中/错误态）= 160 张基线；P1 60 页；P2 抽样 40 页</td></tr>
+<tr><td><b>结构断言</b></td><td>每页 5–10 个断言：表单 <code>name</code>、按钮 <code>id</code>、表头顺序、分页器、上传控件、必填标记；<code>form.elements</code> 名称序列 diff 只允许新增 <code>__hash__</code> 类令牌字段；提交后 URL 规则一致</td></tr>
+</tbody>
+</table>
+
+<h3>8.3 功能侧证：40 条冒烟 + HAR + 落库对账 + 控制台</h3>
+<table>
+<thead><tr><th style="width:14%">动作</th><th style="width:44%">内容</th><th>退出标准</th></tr></thead>
+<tbody>
+<tr><td><b>F-01</b><br>冒烟 40 条</td><td>覆盖：登录/登出/会话过期跳转（4）；列表分页/排序/筛选/列显隐（6）；检索简单/组合/结果导出（3）；新增/编辑/必填校验/取消（5）；上传单/多/大/失败（4）；下载/预览/水印（3）；批量操作（3）；回收站删除/还原（2）；审批流转（2）；导出 AIP/Excel（2）；打印预览（2）；特殊字符与超长文本（2）；无权限访问（2）。每条写“前置数据 + 步骤 + L1 断言（落库/状态）+ L2 断言（URL/跳转）+ 截图”</td><td>40 条全部有明确通过判据；不允许“看起来正常”；P0 页面全覆盖</td></tr>
+<tr><td><b>F-02</b><br>HAR 比对</td><td>同一操作序列改前/改后各录一次 HAR；比对 method、path、query 参数集合、body 业务字段、调用顺序、调用次数。<b>允许差异</b>：静态资源指纹/合并、新增 CSRF 头或隐藏域、时间戳/随机数；<b>不允许差异</b>：业务参数缺失/改名、调用次数变化、顺序变化、新增写接口调用</td><td>≥30 条有 HAR 比对；不允许差异 = 0；剩余 10 条（纯 UI）说明理由</td></tr>
+<tr><td><b>F-03</b><br>落库对账</td><td>每条写操作前后执行对账 SQL（记录数、关键字段、状态、附件数、日志条数），与改造前基线比对；重点覆盖新增档案、批量修改、删除/还原、上传附件、导出任务；对账 SQL 版本化随用例走</td><td>写操作类 100% 有前后对账；差异 = 0；出现“界面成功但无数据”即判失败并升级</td></tr>
+<tr><td><b>F-04</b><br>控制台基线</td><td>采集每条用例的 console（error/warning）与 pageerror，与基线比对；检查资源 404（字体/图标/背景图/CSS 变量拼错）、混合内容、CSP 报告</td><td>新增 console error = 0；资源 404 = 0；CSP 违规 = 0（或全在报告模式无阻断）</td></tr>
+<tr><td><b>F-05</b><br>边界场景</td><td>空列表/单条/200 字长标题/特殊字符 <code>&lt; &gt; &amp; " '</code>/超多列横向滚动/超多分页；限速 3G、接口 500、超时、未登录、会话过期；弹窗嵌套、按钮换行、打印分页</td><td>8 类场景均有截图与结论；无“白屏/无提示/按钮被遮挡”</td></tr>
+</tbody>
+</table>
+<div class="note"><b>“样式改造最容易引入看不见的 JS 报错”：</b>所以 F-04 只认“无报错 <b>且</b> 功能通过”双条件，不接受用 <code>try/catch</code> 吞掉报错。</div>
+
+<h3>8.4 安全回归（SEC-01 ~ SEC-06）</h3>
+<table>
+<thead><tr><th style="width:8%">编号</th><th style="width:12%">主题</th><th style="width:46%">做法</th><th style="width:7%">量</th><th>退出标准</th></tr></thead>
+<tbody>
+<tr><td><b>SEC-01</b></td><td>XSS 三型</td><td>存储型：题名/备注/公告/分类名写入 <code>&quot;&gt;&lt;img src=x onerror=alert(1)&gt;</code> 与 <code>&lt;/script&gt;&lt;svg onload=alert(1)&gt;</code>，在列表、详情、打印、导出四处查看；反射型：<code>?keyword=</code>、<code>?msg=</code>；DOM 型：<code>location.hash</code>、<code>innerHTML</code>、模板字符串渲染路径（错误提示/弹窗/下拉）。判定：<code>querySelectorAll('img[onerror],svg[onload]')</code> 为空 + 无 alert + 文本以字面量呈现（AD-04）。<b>抽检 154 处整表 HTML 输出中的 10 个高频列表页</b></td><td class="c">L</td><td>三型全部不执行；抽检 10 页无脚本节点；报告标注“整表出口：全闭环/部分闭环（依赖后端）”</td></tr>
+<tr><td><b>SEC-02</b></td><td>CSRF</td><td>遍历写操作检查令牌（隐藏域或 <code>X-CSRF-Token</code>），记录缺失清单；外部页面自动提交删除/批量/审批；判定分两档：<b>A 档</b>=令牌已携带且随机（前端可闭环），<b>B 档</b>=跨站请求被拒 403（需后端）；同时检查 Cookie 的 <code>SameSite/HttpOnly/Secure</code>，<b>单独验证 <code>MobileLogin</code> 例外逻辑</b>（<code>index.php:23</code>）</td><td class="c">M</td><td>A 档覆盖率 100%；B 档 100% 被拒；<b>B 档未完成必须在报告标“未闭环，阻断发布”</b></td></tr>
+<tr><td><b>SEC-03</b></td><td>敏感信息</td><td>源码/JS 检索硬编码口令、默认账号、内部 IP、内网域名、<code>debug</code>/测试标识、注释掉的接口地址；登录页 <code>autocomplete</code>、记住密码、密码是否写入 Cookie/localStorage；构建产物是否发布 sourcemap、是否残留 <code>console.log</code>；错误响应是否回显 SQL/路径（引用 TC-19/TC-02）；登录页与含个人信息页面是否 <code>Cache-Control: no-store</code></td><td class="c">M</td><td>前端可闭环项（源码/登录页/产物/缓存）100%；第 4 项标注闭环状态；<code>gitleaks</code> 对前端产物零命中</td></tr>
+<tr><td><b>SEC-04</b></td><td>上传</td><td>类型/大小提示（<b>不作为安全判据</b>）；伪装文件 <code>.php→.png</code>、<code>.exe→.jpg</code> 期望后端拒绝（TC-14）；200MB 与断网不卡死、有进度、可恢复（AD-07）；多文件并发不串文件；上传后跳转与刷新一致（L2）</td><td class="c">M</td><td>体验项 5/5 通过；安全项以 TC-14 为准；无“上传成功但列表不刷新/文件串号”</td></tr>
+<tr><td><b>SEC-05</b></td><td>下载/预览</td><td>检查链接是否暴露磁盘路径、真实文件名、可枚举 id；下载是否走一次性 token（TC-07 结论）；预览（pdf.js/图片/水印）换肤后水印是否仍生效、是否“原图直出”；A 账号取 B 的附件 id 期望 403；导出/下载文件名规则不变（L2 禁止变更项）</td><td class="c">S</td><td>页面无明文磁盘路径；水印/预览与基线一致；越权以 TC-07 为准并标注闭环状态</td></tr>
+<tr><td><b>SEC-06</b></td><td>总判定</td><td>汇总 SEC-01~05 闭环状态表；检查新引入第三方库/字体/CDN 是否可信、是否带 SRI；是否新增 <code>eval</code>/<code>new Function</code>/<code>document.write</code>；对新增 DOM 出口做一次转义审查（模板 diff 抽样）；输出《安全回归结论》挂发布门禁</td><td class="c">S</td><td>无新增危险 API；第三方依赖有来源与版本锁定；结论明确写“是否阻断发布”</td></tr>
+</tbody>
+</table>
+
+<h3>8.5 浏览器矩阵</h3>
+<table>
+<thead><tr><th style="width:20%">维度</th><th>规则</th></tr></thead>
+<tbody>
+<tr><td><b>浏览器</b></td><td>Chrome（最新及前一版）、Edge（最新及前一版）<b>必测</b>；Firefox <b>观察</b>；国产双核（360/QQ）仅在兼容模式抽查 1 个版本</td></tr>
+<tr><td><b>分辨率与缩放</b></td><td>1920×1080、1366×768、1280×720；缩放 100% / 125%</td></tr>
+<tr><td><b>每格标注</b></td><td>必测（P0 20 页）/ 抽测（P1 10 页）/ 不测（说明理由）；<b>未测格必须标“未测”而不是“通过”</b></td></tr>
+<tr><td><b>已知不可用</b></td><td>依赖 ActiveX/Flash 的页面（年报编辑、锐浪报表、flexpaper 预览）在新浏览器下本就不可用，<b>不属于本次回归失败</b>，但必须有降级提示（AD-08）并经架构/业务签字</td></tr>
+<tr><td><b>差异判定</b></td><td><b>功能差异 = 失败</b>（按钮点不动、弹窗不弹、上传不可用、表格错位导致无法操作）；<b>渲染差异 = 记录</b>（字体、滚动条、圆角、阴影、间距 ≤2px）；每条差异给“是否影响操作”结论</td></tr>
+<tr><td><b>布局重点</b></td><td>表格横向滚动、固定列、日期控件、下拉层级（<code>z-index</code>）、弹窗遮挡、打印分页；1366 与 125% 下“不可用”必须为 0</td></tr>
+</tbody>
+</table>
+
+<h3 id="s8-6">8.6 必须全部满足（Hard Gate，缺一不可）</h3>
+<ol>
+<li>V-01 基线稳定性验证通过（同环境 3 次差异 &lt;0.1%）。</li>
+<li>P0 20 页视觉差异全部在阈值内，且 <b>AD 清单外差异 = 0</b>（AC-01 通过）。</li>
+<li>结构断言 P0 100% 通过：表单字段名 / 按钮 id / 表头顺序 / URL 规则与基线一致（V-04）。</li>
+<li>F-01 40 条冒烟 100% 通过，且<b>写操作对账差异 = 0</b>（AC-02）。</li>
+<li>HAR diff 不允许差异 = 0（仅允许静态资源指纹、CSRF 令牌、时间戳）。</li>
+<li>新增 console error = 0、资源 404 = 0、CSP 违规 = 0。</li>
+<li>SEC-01 XSS 三型不执行；SEC-03 前端可闭环敏感信息项 100%；SEC-04/05 体验项全绿、安全项有后端结论。</li>
+<li>SEC-02：令牌覆盖率 100%（A 档）；<b>若服务端校验（B 档）未完成，则必须按发布门禁判“不通过”</b>（不允许“下版再修”）。</li>
+<li>Chrome / Edge 两浏览器 P0 页面功能差异 = 0；1366×768 与 125% 缩放“不可用” = 0。</li>
+<li>已知不可用清单（ActiveX/Flash/加密狗相关）有业务与架构签字，且页面有降级提示（AD-08）。</li>
+<li>回滚方案可执行：旧前端静态资源可一键切回，切回后 F-01 抽 10 条通过。</li>
+</ol>
+
+<h3>8.7 立即判“不通过”的情形（No-Go）</h3>
+<div class="callout">
+<ol>
+<li>任一 P0 页面出现“按钮点不动 / 弹窗不弹 / 上传不可用 / 表格不可操作”。</li>
+<li>表单字段名、接口参数、跳转 URL 发生<b>未登记</b>变化（哪怕功能“看起来正常”）。</li>
+<li>出现新的 XSS 可执行点，或敏感信息（口令/内部地址/调试信息）出现在页面或产物中。</li>
+<li>跨站请求可触发写操作且无任何防护（SEC-02 B 档未完成）。</li>
+<li>上传/下载出现越权（TC-07 / TC-14 判为 FAIL）。</li>
+<li><b>无法回滚</b>（旧资源不可用 / 回滚后功能异常）。</li>
+</ol>
+</div>
+
+<h3>8.8 有条件通过（需书面风险接受）</h3>
+<table>
+<thead><tr><th style="width:16%">项</th><th style="width:40%">允许的有条件项</th><th>条件</th></tr></thead>
+<tbody>
+<tr><td>性能</td><td>首屏退化 10%–20%</td><td>有对比数据 + 优化计划 + 到期日</td></tr>
+<tr><td>可访问性</td><td>对比度或键盘可达未达标</td><td>列出页面清单，两迭代内修复</td></tr>
+<tr><td>观察浏览器</td><td>Firefox / 国产浏览器存在渲染差异</td><td>已确认不影响操作，记录在案</td></tr>
+</tbody>
+</table>
+
+<h3>8.9 发布检查单（门禁汇总，逐条打勾）</h3>
+<table>
+<thead><tr><th style="width:18%">门禁</th><th style="width:52%">内容</th><th>关联</th></tr></thead>
+<tbody>
+<tr><td>DOM 契约</td><td>关键 50 页 <code>outerHTML</code> 结构 diff 为空（除新增 <code>&lt;link&gt;</code>/隐藏域/<code>data-*</code>）</td><td>§2.3 / §8.1</td></tr>
+<tr><td>字段契约</td><td>表单 <code>name</code> 集合快照对比无变化</td><td>§2.3</td></tr>
+<tr><td>视觉基线</td><td>50 页 × 2 分辨率截图 diff，差异逐条说明</td><td>V-11 / §8.2</td></tr>
+<tr><td>转义对拍</td><td>20 条含特殊字符样本显示逐字一致</td><td>S-01 / BE-S1</td></tr>
+<tr><td>安全用例</td><td>XSS 不执行、CSRF（TC-06）被拒、上传（TC-14）被拒、越权（TC-07）被拒</td><td>SEC-01/02/04/05</td></tr>
+<tr><td>响应头</td><td><code>X-Frame-Options</code>/<code>frame-ancestors</code> 生效；CSP 无阻断；Cookie 三属性齐全</td><td>BE-S3 / BE-S4</td></tr>
+<tr><td>发布包</td><td><code>APP_DEBUG</code>、<code>console.log</code>、<code>token=</code>、<code>127.0.0.1</code>、明文口令 零命中</td><td>S-02 / BE-S5 / BE-S6</td></tr>
+<tr><td>回退演练</td><td><code>?ui=legacy</code> 5 分钟内恢复旧观感；安全项按接口开关可关</td><td>V-01 / §8.1</td></tr>
+<tr><td>三道门</td><td>门 1（S5+S4+S3 最小集）/ 门 2（S1 单测 + S2 log&lt;0.5%）/ 门 3（403&lt;0.1% + 误杀零 + gitleaks 零 + TC 通过）</td><td>§6.3</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s9">
+<h2 class="sec"><span class="no">09</span>风险与限制</h2>
+<p class="sec-desc">风险按“会不会被误判为功能坏了”排序——这正是本次改造最容易翻车的地方。限制部分把“不承诺的事”写明，避免验收时扯皮。</p>
+
+<h3>9.1 风险登记（合并三份输入，按影响排序）</h3>
+<table>
+<thead><tr><th style="width:4%">#</th><th style="width:22%">风险</th><th style="width:18%">信号</th><th style="width:16%">影响</th><th style="width:30%">应对</th><th>责任</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>CSRF 强制造成 403 洪水</td><td><code>log</code> 档缺失率居高不下</td><td>用户“点按钮没反应”，业务停摆</td><td>三档上线 + 分批 + 有到期日的旁路 + 403 率看板；前后端同批</td><td>后端/前端/PM</td></tr>
+<tr><td>2</td><td>几何改动破坏 JS 高度计算</td><td>列表/弹窗高度错位</td><td>功能看似损坏</td><td>先装饰后几何；V-10 最后；±20px 容差验收；7 档弹窗各抽 5 页</td><td>前端/测试</td></tr>
+<tr><td>3</td><td>原 CSS 不可见，覆盖不生效或覆盖过头</td><td>组件样式时好时坏</td><td>视觉不一致、返工</td><td>组件级 DevTools 确认；<code>!important</code> 仅白名单；逐组件签收</td><td>前端</td></tr>
+<tr><td>4</td><td>转义造成双重转义或富文本被当纯文本</td><td>页面出现 <code>&amp;lt;</code>、公告排版丢失</td><td>数据展示错误，用户不信任</td><td><code>double_encode=false</code> + 3 条样本对拍 + 单模块灰度 + 快速回滚</td><td>前端/后端</td></tr>
+<tr><td>5</td><td><code>SameSite=Lax</code> 打断跨站 POST（SSO/OA）</td><td>登录跳转失败、OA 待办打不开</td><td>单点登录不可用</td><td>先出跨站 POST 清单，按入口设计而非整站放宽</td><td>接口/后端</td></tr>
+<tr><td>6</td><td>CSP 强制导致白屏</td><td>灰度部门报错</td><td>不可用</td><td>报告模式先跑 1 周收清单，强制前累计不少于 2 周；单部门灰度 48h；保留报告模式回退</td><td>前端/运维</td></tr>
+<tr><td>7</td><td>内联样式 5,078 处无法覆盖</td><td>局部仍是旧观感</td><td>“焕新”不彻底</td><td>列“不碰清单”，在方案中明示范围，<b>不承诺 100% 统一</b></td><td>前端</td></tr>
+<tr><td>8</td><td>ActiveX 提示被理解为“功能缺失”</td><td>业务投诉</td><td>信任下降</td><td>提示文案写明“功能未变，浏览器限制”；风险台账抄送业务方</td><td>PM</td></tr>
+<tr><td>9</td><td>77 个弹窗批量注入出错</td><td>弹窗白屏</td><td>功能不可用</td><td>脚本只新增一行 + 逐文件 diff + 抽测 20 个</td><td>前端</td></tr>
+<tr><td>10</td><td>图标/字体替换触发换行错位</td><td>表格列错位</td><td>观感与可用性</td><td>表格列宽不动；字体栈先在 3 页灰度</td><td>前端</td></tr>
+<tr><td>11</td><td>最小权限砍掉 DDL 打断建门类</td><td>建门类/改字段报错</td><td><b>违反“功能不变”</b></td><td>双账号方案先验证再切；保留迁移账号</td><td>DBA/后端</td></tr>
+<tr><td>12</td><td>上传校验误杀正常文件</td><td><code>log</code> 档出现 CAD/超大/无扩展名条目</td><td>用户无法上传</td><td><code>log</code> 5 个业务日 + 类型全集 + 白名单补充</td><td>后端/测试</td></tr>
+<tr><td>13</td><td><code>Public/</code> 拿不到导致 CSRF 无法集中注入</td><td><code>log</code> 档缺失率不下降</td><td>只能长期停在 <code>log</code></td><td>退化为页内注入 + 只保新增页面；登记为 Gate 0 风险</td><td>前端/PM</td></tr>
+<tr><td>14</td><td>响应头阻断外部嵌入</td><td>OA 页面空白、iframe 报错</td><td>集成功能受损</td><td>先确认嵌入方式，必要时 <code>frame-ancestors</code> 加白名单</td><td>架构/后端</td></tr>
+<tr><td>15</td><td>凭据轮换窗口内业务中断</td><td>连接失败、短信/邮件不可用</td><td>业务中断</td><td>低峰窗口 + 双写 + 双人复核 + 配置版本回滚</td><td>后端/DBA/PM</td></tr>
+<tr><td>16</td><td>环境/字体/DPR 漂移</td><td>视觉基线不可比，误报爆发</td><td>验收结论不可信</td><td>V-01 锁定 + 3 次稳定性验证；差异先归因环境再归因代码</td><td>测试</td></tr>
+<tr><td>17</td><td>前端“顺手优化”改功能</td><td>L1/L2 被破坏且难发现</td><td>违约且返工</td><td>禁止清单 + PR 模板强制声明 + V-04/F-02 双检</td><td>测试/PM</td></tr>
+<tr><td>18</td><td>“部分闭环”被当成“通过”</td><td>质量结论虚假</td><td>带洞上线</td><td>三态结论模板 + 发布门禁硬约束（Hard Gate 8）</td><td>测试/PM</td></tr>
+<tr><td>19</td><td>只读基线被误改</td><td><code>git status</code> 有改动</td><td>证据链失效</td><td>全部动作在工作副本；基线只读挂载</td><td>全员</td></tr>
+</tbody>
+</table>
+
+<h3>9.2 限制与明确不承诺</h3>
+<div class="two">
+<div>
+<h4>视觉侧</h4>
+<ul class="tight">
+<li><b>不承诺 100% 视觉统一</b>：5,078 处内联样式覆盖层改不动，占比高的容器列入“不碰清单”。</li>
+<li><b>不承诺控件打印</b>：锐浪报表版式由控件生成，CSS 打印只覆盖网页打印。</li>
+<li><b>不承诺完整可访问性</b>：<code>:empty::after</code> 空态伪元素无法被读屏朗读，仅作视觉补充。</li>
+<li><b>不做移动端</b>：最小支持宽度 1280，低于此宽度只给提示条。</li>
+<li><b>不改列宽与列显隐</b>：列宽由内联样式或 JS 计算，隐藏列属功能变化。</li>
+</ul>
+</div>
+<div>
+<h4>安全侧</h4>
+<ul class="tight">
+<li><b>严格 CSP 本期不强制</b>：只做 Report-Only + 收紧路线图，<code>style-src 'unsafe-inline'</code> 属已知例外并登记到期时间。</li>
+<li><b>整表 HTML（154 处）不在前端闭环内</b>：由 <code>UnisTable</code> 生成，需后端输出层或框架改造。</li>
+<li><b>ActiveX 在 Chromium 下“没有改造解，只有换实现”</b>：本期只做提示与部署，不承诺功能迁移。</li>
+<li><b>前端校验不等于安全</b>：上传/下载的安全判据在服务端，报告必须标注闭环状态。</li>
+<li><b>大文件仍可能失败</b>：S-06 只治“卡死与提示”，分片缺失等问题由后续方案承接。</li>
+<li><b>令牌在页面源码中可读</b>：XSS 后可失效，需 BE-S1 兜底，属“不改流程”前提下的已知残余风险。</li>
+</ul>
+</div>
+</div>
+
+<h3>9.3 证据缺口（结论强度必须随缺口降级）</h3>
+<table>
+<thead><tr><th style="width:20%">缺口</th><th style="width:38%">影响</th><th>替代验证</th></tr></thead>
+<tbody>
+<tr><td><code>UnisFramework</code> 缺失</td><td><code>app_begin</code> 钩子顺序、框架异常页、模板过滤器均不可见</td><td>纯函数单测（BE-S1）、<code>curl -I</code>（S3/S4）、代码检索门禁（S5）；CSRF 只能“代码走查 + 单请求构造”</td></tr>
+<tr><td><code>Public/</code> 缺失</td><td><code>ajaxPostData</code> 无法集中注入 token；原 CSS 不可见</td><td>S-04 先做“签发 + <code>log</code>”，<code>enforce</code> 依赖前端拿到 <code>Public/</code>；视觉靠 DOM 快照与计算样式比对</td></tr>
+<tr><td><code>lib/*.jar</code> 缺失</td><td>Java 不可编译，测试基座跑不起来</td><td>Java 侧只做“代码级改动 + 启动日志断言”的验收，用例随 R1-9 补</td></tr>
+<tr><td><code>rsaConfig.php</code> 缺失</td><td>RSA 登录链路不可复现</td><td>本方案不触碰登录加密链路（属 B-18）</td></tr>
+<tr><td>Java <code>rest</code> 启动类未确认（R0-7）</td><td><code>SecurityHeaderFilter</code> 注册方式可能不生效</td><td>用 <code>FilterRegistrationBean</code> 显式注册 <code>/*</code>，不依赖 <code>@ServletComponentScan</code> 是否生效</td></tr>
+<tr><td>外部集成事实未知</td><td>OA/SSO 是否 iframe 嵌入、是否存在跨站 POST 入口、第三方 SOAP token 归属</td><td>由接口开发出“跨站 POST 入口清单”，架构师确认嵌入方式；未确认前 <code>SameSite</code> 与 <code>frame-ancestors</code> 先按最小集灰度</td></tr>
+</tbody>
+</table>
+<p class="src">证据强度：全部为<b>静态审查结论（未构建、未运行）</b>。凡依赖缺失物料的判断已在“依赖”中显式标注，并给出不依赖物料也能验证的替代手段。</p>
+</section>
+
+<section id="s10">
+<h2 class="sec"><span class="no">10</span>决策清单</h2>
+<p class="sec-desc">以下 5 项必须在对应时点前拍板，否则会阻塞排期或让“闭环状态”无法定义。每项给出选项、建议与不决策的后果。</p>
+
+<table>
+<thead><tr><th style="width:6%">编号</th><th style="width:15%">决策</th><th style="width:24%">选项</th><th style="width:19%">建议</th><th style="width:22%">不决策 / 拖延的后果</th><th style="width:9%">决策人</th><th>时点</th></tr></thead>
+<tbody>
+<tr><td><b>D-01</b></td><td>ActiveX / OCX 处置</td><td>A 提示型（最小）/ B 部署型（不改前端逻辑）/ C 旁路型（新增“下载后查看”，需书面确认）</td><td><b>A + B</b>；C 作为投诉持续时的后备，单独走变更</td><td>Chrome 下继续“静默失败”，用户误判系统故障；<code>object-src</code> 无法收紧，S-08 永久阻塞</td><td>PM + 业务方 + 架构</td><td>一迭代内</td></tr>
+<tr><td><b>D-02</b></td><td><code>SameSite</code> 与 iframe 外部事实</td><td>① 全站 <code>Lax</code>；② 整站 <code>None</code>；③ 按入口设计（<code>Lax</code> + 个别入口引导页）</td><td><b>③</b>：先出跨站 POST 入口清单与“是否被 OA iframe 嵌入”结论，再定值；<b>不整站 <code>None</code></b></td><td>要么单点登录/ OA 待办打不开，要么 Cookie 防护形同虚设；测试无法判定 SEC-02 是否通过</td><td>接口 + 架构 + PM</td><td>BE-S4 上线前</td></tr>
+<tr><td><b>D-03</b></td><td>CSRF <code>enforce</code> 时机</td><td>① 一迭代内直接强制；② <code>log</code> 一个业务日后强制；③ 两迭代（门 3 后）强制</td><td><b>③</b>：签发 + <code>log</code> 放一迭代，<code>enforce</code> 放两迭代并过门 3（403&lt;0.1%）</td><td>过早强制会大面积 403，用户“点按钮没反应”；过晚则 B 档一直未闭环，按门禁无法发布</td><td>后端 + 前端 + PM</td><td>门 2 后</td></tr>
+<tr><td><b>D-04</b></td><td>上传/下载 <code>enforce</code> 时机</td><td>① 随包直接强制；② <code>log</code> 5 个业务日后强制；③ 延到下一版本</td><td><b>②</b>：先跑满 5 个业务日误杀清单，清零后强制；下载旧 token 保留兼容期</td><td>直接强制会误杀 CAD/超大/无扩展名文件；拖延则 SEC-04/05 长期“部分闭环”</td><td>后端 + 测试 + PM</td><td>一迭代内</td></tr>
+<tr><td><b>D-05</b></td><td>是否保留 <code>?ui=legacy</code> 开关</td><td>① 长期保留；② 限期（如 1 个版本 / 30 天）；③ 签收后关闭</td><td><b>②</b>：至少保留到 V-11 签收 + 上线 48h 观察，之后按版本限期并公告</td><td>长期保留会让“两套观感”长期并存、回归成本翻倍；过早关闭则失去 5 分钟回退能力</td><td>PM + 前端</td><td>V-11 签收时</td></tr>
+</tbody>
+</table>
+
+<h3>10.1 需要同步确认的外部事实（不是本方案能自行决定的）</h3>
+<ul class="tight">
+<li><b>跨站 POST 入口清单</b>：SSO / SAML POST、OA 表单投递、短信回调、离线客户端、移动端登录——决定 BE-S2 豁免清单与 BE-S4 的 <code>SameSite</code>。</li>
+<li><b>外部嵌入方式</b>：OA 是否 iframe 嵌入本系统、本系统是否嵌入外部——决定 <code>frame-ancestors</code> 是否需要域名白名单。</li>
+<li><b>SOAP / 归档 token 的对接方</b>：轮换需“双令牌窗口 + 到期提醒 + 联系人”，属外部依赖。</li>
+<li><b>DDL 双账号</b>：DBA 是否接受“运行账号 + 迁移账号”，否则“建门类/改字段”会被最小权限打断。</li>
+<li><b>HTTPS 与证书窗口</b>：<code>Secure</code> 与 HSTS 的前置；测试环境需按环境判定。</li>
+<li><b>Gate 0 物料</b>：<code>Public/</code>（G-FE-1）与 <code>UnisFramework</code>（G-FE-2）到位时间，直接决定 S-04 能否 <code>enforce</code>、S-01 能否安全验证。</li>
+</ul>
+
+<h3>10.2 建议的决策节奏</h3>
+<table>
+<thead><tr><th style="width:16%">时点</th><th>必须已决策</th><th>可以后置</th></tr></thead>
+<tbody>
+<tr><td><b>开工前</b></td><td>G-FE-1 / G-FE-2 物料计划；测试环境与工作副本；分支与发布策略</td><td>D-05（回退开关保留期）</td></tr>
+<tr><td><b>0–2 周内</b></td><td>D-02 的“跨站 POST 入口清单”启动；HTTPS 窗口</td><td>D-01（可先上 A 提示型）</td></tr>
+<tr><td><b>一迭代内</b></td><td>D-01 ActiveX 选项定稿；D-04 上传 <code>enforce</code> 时点</td><td>D-03（CSRF 强制仍在两迭代）</td></tr>
+<tr><td><b>两迭代前</b></td><td>D-03 CSRF <code>enforce</code>；D-05 开关保留期</td><td>—</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="sa">
+<h2 class="sec"><span class="no">A</span>附录 A　编号对照</h2>
+<p class="sec-desc">本方案不新造编号体系：动作沿用三份输入的编号，仅在跨文档处加统一前缀，便于回溯到原始方案与问题清单。</p>
+
+<h3>A.1 动作编号来源</h3>
+<table>
+<thead><tr><th style="width:22%">本方案编号</th><th style="width:34%">来源文档</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>V-01 ~ V-11</td><td><code>frontend-restyle.md</code> §2 / §3 / §6</td><td>视觉动作，按 0–2 周（4）/ 一迭代（4）/ 两迭代（3）分布；§1.2 为 token 基线</td></tr>
+<tr><td>S-01 ~ S-08</td><td><code>frontend-restyle.md</code> §2 / §3 / §6</td><td>前端安全动作，与后端 BE-S1~S7 一一对应或相邻</td></tr>
+<tr><td>X-01</td><td><code>frontend-restyle.md</code> §4</td><td>ActiveX/OCX 兼容风险与 A/B/C 处置选项，单列</td></tr>
+<tr><td>BE-S1 ~ BE-S7</td><td><code>backend-security-nochange.md</code> §2</td><td>后端 7 项支撑，含三档上线、契约影响矩阵、三波排期与阶段门</td></tr>
+<tr><td>V-01~V-05 / F-01~F-05 / SEC-01~SEC-06 / BR-01~BR-03 / AC-01~AC-03</td><td><code>test-nochange.md</code> §1–§5</td><td>验收与回归 22 项；其中 V-01~V-05 与视觉动作重号，属不同文档体系（测试的 V 指“基线”，视觉的 V 指“焕新”），引用时须带“验收”前缀</td></tr>
+</tbody>
+</table>
+
+<h3>A.2 问题、用例与既有动作的对应</h3>
+<table>
+<thead><tr><th style="width:16%">类别</th><th>编号与本方案的落点</th></tr></thead>
+<tbody>
+<tr><td><b>问题（报告）</b></td><td><code>M-P0-11</code> 调试/内部标识 → S-02 + BE-S5；<code>M-P0-16</code> 存储型 XSS → S-01 + BE-S1；<code>M-P0-18</code> 页面加载写注册表 → X-01 选项 B；<code>M-P1-17/18</code> CSRF → S-04 + BE-S2；<code>M-P1-19</code> 记住密码 → S-02/S-03（与 H-03 对齐）；<code>M-P1-20</code> 硬编码口令 → BE-S6；<code>M-P1-22</code> 错误出口拼接 → S-02 + BE-S5；<code>M-P1-25</code> 上传卡死 → S-06</td></tr>
+<tr><td><b>用例（TC）</b></td><td><code>TC-06</code> 跨站提交被拒 → BE-S2 / SEC-02；<code>TC-07</code> 越权下载 → BE-S7 / SEC-05；<code>TC-13/14</code> 上传拒绝 → S-06 + BE-S7 / SEC-04；<code>TC-15</code> zip 越界 → BE-S7；<code>TC-19</code> 错误回显 → BE-S5 / SEC-03；<code>TC-02</code> 回环端点 → 触发条件中的证据</td></tr>
+<tr><td><b>既有动作（R / B / H / I / J）</b></td><td><code>R0-4</code> 关 debug → BE-S5；<code>R0-5</code> 凭据 → BE-S6；<code>R0-7</code> Java 启动类 → BE-S3；<code>R0-8</code> zip → BE-S7；<code>R1-3</code> CSRF/会话 → BE-S2/S4；<code>R1-4</code> 下载 → BE-S7；<code>R1-7</code> 逻辑标识 → 后续；<code>R1-8</code> XML → BE-S7；<code>R1-9</code> 五件套 → BE-S5 门禁；<code>R2-6</code> 响应头/转义 → BE-S1/S3；<code>R2-7</code> 上传 → BE-S7；<code>B-11/12/13</code> 上传 → BE-S7；<code>B-15</code> 凭据 → BE-S6；<code>B-16</code> Cookie → BE-S4；<code>B-17</code> token → BE-S2；<code>B-20/21</code> debug → BE-S5；<code>H-04/H-05/H-06/H-07</code> → S-01/S-02/S-06；<code>I-02/I-03/I-05/I-06</code> → S-04/S-01/S-03、S-06；<code>J-06</code> CSP → S-05/S-08</td></tr>
+<tr><td><b>Gate 0 前置</b></td><td><code>G-FE-1</code> 取得 <code>Public/</code>；<code>G-FE-2</code> 取得 <code>UnisFramework</code> 并可本地启动；<code>G0-1</code> 框架源码（对应 <code>app_begin</code> 与模板过滤器）</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="sb">
+<h2 class="sec"><span class="no">B</span>附录 B　口径与术语</h2>
+<p class="sec-desc">同一份文档里出现多套编号时，以下口径保证“说的是一件事”。</p>
+
+<table>
+<thead><tr><th style="width:18%">术语</th><th>口径</th></tr></thead>
+<tbody>
+<tr><td><b>T 恤码</b></td><td><b>S</b> 单文件/单配置，1 人独立完成并自验；<b>M</b> 跨 1–2 模块或需 1 次联调、含兼容期；<b>L</b> 跨模块，需灰度或分批上线；本方案不设 XL。仅表相对工作量，非日历承诺</td></tr>
+<tr><td><b>三档（off / log / enforce）</b></td><td>凡会拒绝请求的校验能力必须三档发布：<code>off</code> 行为与今天一致；<code>log</code> 只记日志不拒绝；<code>enforce</code> 失败即拒绝，可一键回退 <code>log</code></td></tr>
+<tr><td><b>闭环三态</b></td><td><b>全闭环</b>=前端/单一责任方可独立证明；<b>部分闭环</b>=缺后端/运维/外部事实，须注明缺什么；<b>未闭环</b>=本期不承诺。禁止二态表述</td></tr>
+<tr><td><b>L1 / L2 / L3</b></td><td>L1 业务行为不变（不允许任何变化）；L2 交互路径不变（仅允许登记过的位置平移）；L3 视觉与文案（允许在 AD 清单内变化）</td></tr>
+<tr><td><b>AD 清单</b></td><td>Allowed Deltas Register，变更许可清单 AD-01~AD-09；未登记差异一律判失败</td></tr>
+<tr><td><b>四个冻结契约</b></td><td>DOM、事件、URL、字段。只增不改是判定“功能未变”的最小可验证前提</td></tr>
+<tr><td><b>门 1 / 2 / 3</b></td><td>门 1 换肤上线前（S5+S4+S3 最小集）；门 2 模板改造前（S1 单测 + S2 <code>log</code> &lt;0.5%）；门 3 强制前（403&lt;0.1% + 误杀零 + gitleaks 零 + TC 通过）</td></tr>
+<tr><td><b>Hard Gate / No-Go</b></td><td>Hard Gate 11 条必须全部满足；No-Go 6 条任一命中即判不通过；有条件通过 3 类需书面风险接受与到期日</td></tr>
+<tr><td><b>基线</b></td><td>固定环境 + 固定夹具下的截图、DOM、字段、HAR 与落库快照；同环境连续 3 次差异 &lt;0.1% 才被视为可信</td></tr>
+<tr><td><b>主色不变</b></td><td>沿用 <code>#1a70cc</code> 品牌蓝；目的是“焕新”而非“换品牌”，避免牵连 5,078 处内联样式与不可见 CSS</td></tr>
+</tbody>
+</table>
+
+<h3>B.1 来源与只读声明</h3>
+<table>
+<thead><tr><th style="width:26%">输入</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td><code>/home/trae/lig-code/solutions/frontend-restyle.md</code></td><td>视觉动作 V-01~V-11、前端安全 S-01~S-08、X-01、token 基线、注入点与回退机制</td></tr>
+<tr><td><code>/home/trae/lig-code/solutions/backend-security-nochange.md</code></td><td>后端 7 项支撑 BE-S1~S7、三档上线、契约影响矩阵、三波排期与阶段门、交接物</td></tr>
+<tr><td><code>/home/trae/lig-code/solutions/test-nochange.md</code></td><td>L1/L2/L3、AD-01~09、验收 22 项、视觉阈值、11 条 Hard Gate、6 种 No-Go、浏览器矩阵</td></tr>
+<tr><td><code>/home/trae/lig-code/solutions/frontend.md</code></td><td>前置物料 G-FE-1/G-FE-2、H/I/J 系列动作的编号与含义（参照，不重复排期）</td></tr>
+<tr><td><code>/home/trae/reports/v1.0-20261223-存量档案系统代码分析报告.html</code></td><td>问题基线：186 条（前端 59：P0 3 / P1 11 / P2 29 / P3 16）、M-P0/M-P1 编号与证据位置</td></tr>
+</tbody>
+</table>
+<div class="note"><b>只读声明：</b>本方案全程只读编写，未修改 <code>php/</code>、<code>java/</code> 或任何仓库内容，未执行构建。落地需在独立工作副本上执行，并经项目经理批准分支与发布策略；<b>选项 C（新增“下载后查看”入口）需产品书面确认后方可实施</b>。所有涉及外部事实（跨站 POST、iframe 嵌入、第三方 token、HTTPS 窗口、Gate 0 物料）的结论，均以标注的“待确认”为准，不在本文中臆断。</div>
+</section>
+
+</main>
+</div>
+<a class="top" href="#top" title="回到顶部">↑</a>
+<footer>
+<p>《存量档案系统前端界面焕新与安全加固方案 v1.0》· 2026-12-23 · 项目经理（团队合成）· 文档编号 SOL-FE-SEC-20261223-01</p>
+<p>本方案全程只读编写：未修改 <code>php/</code>、<code>java/</code> 或任何仓库内容，未执行构建。落地需在独立工作副本上执行，并经项目经理批准分支与发布策略；<code>?ui=legacy</code> 之外的回退均需运维配合。</p>
+</footer>
+</body>
+</html>
